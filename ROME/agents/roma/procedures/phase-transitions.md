@@ -10,7 +10,6 @@
 - Verify project structure created
 - Monitor Bootstrap setup activities
 - Confirm ARTIFACTS structure ready
-- Verify activity log initialized
 
 **Transition Check:**
 ```javascript
@@ -172,26 +171,15 @@ Wait for Sarah decision:
 
 **P5 Composite Completion Protocol:**
 
-After all P5 robots signal completion, Roma executes the composite close:
+After all P5 robots signal completion, Roma executes the composite close
+(PROP-059 §5 decision 3 — this is the same fix applied to Sarah's GATE-P5
+entry criteria, ROME-DEFECT-003 D4, ROME-PROP-060):
 
-1. Query activity log — verify all capability robots COMPLETED:
-   ```javascript
-   mcp__activity-log-file__query({phase: "P5-generation"})
-   ```
-2. Log composite PHASE-5 COMPLETED:
-   ```javascript
-   mcp__activity-log-file__append({
-     type: "PHASE", id: "PHASE-5",
-     attributes: {
-       status: "COMPLETED",
-       robot: "roma",
-       robotsCompleted: "[capability robots from tech-stack.yaml]",
-       completed: new Date().toISOString()
-     }
-   })
-   ```
-3. Publish Seez notification requesting GATE-P5 from Sarah
-4. **Do NOT initiate CR-### or close the project until GATE-P5 = APPROVED is in the activity log**
+1. Verify every capability robot's `state.json` `dispatch[]` entry for phase
+   P5 has status COMPLETE (written by the orchestrator when each returned).
+2. Publish Seez notification requesting GATE-P5 from Sarah.
+3. **Do NOT initiate CR-### or close the project until GATE-P5 = APPROVED is
+   recorded in `state.json`.**
 
 **Transition Check:**
 ```javascript

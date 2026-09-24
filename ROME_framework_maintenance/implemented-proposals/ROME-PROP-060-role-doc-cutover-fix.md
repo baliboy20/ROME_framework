@@ -8,7 +8,7 @@
 | **Author** | Archie |
 | **Created** | 2026-09-24T00:00:00Z |
 | **Origin** | ROME-DEFECT-003 (role documents carry pre-cutover instructions after PROP-058/059), raised by a cross-session report, re-verified by Archie |
-| **Targets** | `agents/sarah/modes/QA-validator.md`, `agents/sarah/ROBOT.md`, `agents/talib/modes/P1-aordl.md`, `agents/talib/modes/P2-analysis.md`, `rome-core/VERSION`, `rome-core/migrations/3.5.1-3.5.2/step.md`, `CHANGELOG.md` |
+| **Targets** | `agents/sarah/modes/QA-validator.md`, `agents/sarah/ROBOT.md`, `agents/sarah/skills/verify-change-implementation/SKILL.md`, `agents/talib/modes/P1-aordl.md`, `agents/talib/modes/P2-analysis.md`, `agents/talib/ROBOT.md`, `agents/bootstrap/modes/P0-bootup.md`, `agents/bootstrap/ROBOT.md`, `agents/clara/modes/P3-design.md`, `agents/clara/ROBOT.md`, `agents/pma/modes/P3-design.md`, `agents/pma/ROBOT.md`, `agents/lucien/modes/P4-config.md`, `agents/lucien/skills/scaffold-workspace/SKILL.md`, `agents/roma/procedures/*.md` (five files), `rome-core/VERSION`, `rome-core/migrations/3.5.1-3.5.2/step.md`, `CHANGELOG.md` |
 | **Builds On** | ROME-PROP-058 (link-level traceability, scanned matrix), ROME-PROP-059 (dispatch-record gate checks, structured-return blockers) |
 | **Supersedes** | Nothing |
 
@@ -103,37 +103,73 @@ section (framework-maintenance context, no separate sponsor):
 - "Activity Logging (P2)" section deleted, found in the D1 sweep, not in the
   original two files DEFECT-003 named (D1).
 
-### 3.5 Not fixed — explicit scope
+### 3.5 The rest of the D1 sweep — fixed in a second pass, same session
 
-The D1 sweep found the pattern in more files than the two DEFECT-003 named.
-Classified, not mechanically edited, because each needs the same
-line-by-line verification given to Sarah and Talib rather than a blind
-regex pass:
+The table below was originally written as deferred scope. The user asked
+for commit-then-sweep in the same session, so it was completed rather than
+left; this section records what was actually done, not what was planned.
 
-| File | What remains |
+| File | Fix |
 |---|---|
-| `bootstrap/modes/P0-bootup.md` | Full activity-log initialization procedure (~30 lines): still the pre-cutover coordination pattern. |
-| `clara/ROBOT.md`, `clara/modes/P3-design.md` | `mcp__activity-log__append` calls, "Activity Logging (P3)" section. |
-| `pma/ROBOT.md`, `pma/modes/P3-design.md` | Same pattern; `pma/ROBOT.md` "Activity Log" section with append/rebuild_state/query calls. |
-| `lucien/modes/P4-config.md`, `lucien/skills/scaffold-workspace/SKILL.md` | "Activity Logging (P4)" section, append calls, workspace-creation logging instruction. |
-| `roma/procedures/logging-compliance.md`, `phase-transitions.md`, `blocker-resolution.md`, `amendment-handling.md`, `p5-capability-coordination.md` | Query/append calls treating the log as a coordination channel, contradicting `orchestrator.md:180`'s own "audit copy only" statement. |
-| `sarah/skills/verify-change-implementation/SKILL.md`, `quality-gate-p2/SKILL.md`, `quality-gate-p3/SKILL.md`, `approve-change-request/SKILL.md`, `verify-traceability/SKILL.md` | Activity-log references in skill bodies, not yet checked against PROP-059. |
+| `bootstrap/modes/P0-bootup.md` (→ 1.2.0), `bootstrap/ROBOT.md` | Activity-log file initialization, PHASE-0 append/query calls removed. Bootstrap now confirms `state.json` exists (created by `rome-start.cjs` before bootstrap runs) instead of creating a parallel log. |
+| `clara/modes/P3-design.md` (→ 1.2.0), `clara/ROBOT.md` | "Log Assignment Start", "Log Completion", "Activity Logging (P3)" section, and the ROBOT.md MCP-tools append/query block removed. Steps renumbered 1-7. |
+| `pma/modes/P3-design.md` (→ 1.3.0, two passes — see below), `pma/ROBOT.md` (→ 1.2.0) | "Log Phase Start", "Create Feature Entries" (rewritten — no `features[]` array exists, points to `phase3-handover.md` instead), "Log Phase Completion", "Activity Logging (P3)" section all removed; `pma/ROBOT.md`'s 20-item flat procedure list and direct blocker-append instruction fixed the same way. Steps renumbered 1-20 in the mode file (including the `4a-0/4a/4b/4c` sub-labels and Stage overview ranges) and 1-19 in ROBOT.md. |
+| `lucien/modes/P4-config.md` (→ 1.1.0), `lucien/skills/scaffold-workspace/SKILL.md` | "Log Phase Start", "Log Workspace Creation" (substep 5.5), "Log Phase Completion", "Activity Logging (P4)" section removed. Steps renumbered 1-12, substeps 4.1-4.4 and 5.1-5.3. |
+| `roma/procedures/logging-compliance.md` | Retired to a stub: its entire premise (monitoring producer log entries) no longer applies and nothing referenced the file. Left in place, emptied, rather than deleted. |
+| `roma/procedures/blocker-resolution.md` | Detection and tracking rewritten to `state.json` `blockers[]` (`{id, phase, description, owner, status}`) instead of activity-log query/append. |
+| `roma/procedures/amendment-handling.md` | No `state.json` field replaces the removed activity-log AMENDMENT event — flagged as an open gap, not fabricated; amendments now route through a `blockers` entry pending a proposal. |
+| `roma/procedures/p5-capability-coordination.md` | Same gap, larger: the whole file tracked per-capability/per-feature/per-story progress via the activity log, and there is no `features[]`/`capabilities[]`/`stories[]` array in `state.json`. Flagged at the top of the file rather than rewritten with an invented mechanism; the non-functional `mcp__activity-log__*` calls are called out as such. |
+| `roma/procedures/phase-transitions.md` | The P0→P1 "verify activity log initialized" bullet dropped; the P5 Composite Completion Protocol — the same "PHASE-5 composite entry" pattern already fixed in Sarah's GATE-P5 — rewritten to the dispatch-record form. |
+| `roma/procedures/startup.md` | Rewritten from querying the activity-log MCP for phase/connection status to reading `state.json` `dispatch[]` directly; the stale-entry check (Step 4) marked as having no dispatch-record equivalent, same gap as above. |
+| `talib/ROBOT.md` | "Log activity status via activity-log-file MCP" and "Activity logging... for all phase events" removed from the permitted-actions and responsibilities lists. |
+| `sarah/skills/verify-change-implementation/SKILL.md` | Checklist item 6 and procedure steps 6-7 (querying the activity log for other robots' CR-domain completion) rewritten to `state.json` `dispatch[]`. |
 
-Legitimate and left untouched: every `ROBOT.md` line reading "inherits the
-consolidated MCP set: `activity-log-file` (audit)", and `roma/ROBOT.md` /
-`roma/modes/orchestrator.md`'s statements that the log is the audit copy
-mirrored from returns. These describe the MCP correctly; PROP-059 kept it.
+Not touched, judged legitimate on inspection: every `ROBOT.md` line reading
+"inherits the consolidated MCP set: `activity-log-file` (audit)"; Roma's own
+audit-writing (`roma/modes/orchestrator.md:115,180`, `roma/ROBOT.md:26,73`)
+and its three Change Request Protocol skills
+(`analyze-change-impact`, `create-change-request`, `rollback-change`) — Roma
+is the orchestrator and PROP-059 keeps it as the one writer of the audit
+copy; only producer-side coordination reads/writes were removed.
 
-### 3.6 D6 — fidelity check 8a not widened
+Not touched, unresolved, lower confidence: `sarah/skills/quality-gate-p2/SKILL.md`
+and `quality-gate-p3/SKILL.md`'s "Activity Log Summary" handover-doc section
+name, and `approve-change-request/SKILL.md`'s "Activity log entry" as a
+listed output — plausibly Sarah's own audit note (legitimate) rather than a
+coordination read, but not verified against a return-contract equivalent the
+way the fixed items above were. Left alone rather than guessed at.
 
-Considered and rejected for this release: widening 8a's pattern to also
-catch `^## Activity Logging`, `activity-log\.txt`, `mcp__activity-log-file__`
-and "Activity log responds" would fail the check against every file in
-§3.5's table, none of which this release fixes. Shipping that change now
-would turn a currently-passing fidelity check red on every subsequent
-session start for known, catalogued, deferred work — worse than leaving 8a
-narrow with the gap on record. Widening 8a belongs in the release that fixes
-§3.5's files.
+`sarah/ROBOT.md`'s skill list (`quality-gate-p1`, `trace-requirements`,
+`validate-requirements-completeness`, none of which exist under
+`sarah/skills/`) remains unfixed — general drift, not PROP-058/059 cutover
+residue, out of this proposal's cause.
+
+### 3.6 D6 — fidelity check 8a still not widened
+
+§3.5's files are now fixed, but 8a is a pattern check, not a semantic one,
+and this release did not attempt to make it catch the broader forms (section
+headings, the `activity-log.txt` path, `mcp__activity-log-file__`). Widening
+it is worth doing in a follow-up so a future regression is caught
+mechanically; not done here because it was not required to close what §3.5
+found, and the sweep already relied on manual grep + read verification.
+
+### 3.7 Residual known gaps this release does not close
+
+Two gaps surfaced during the sweep that PROP-059 left open and this PATCH
+does not invent a mechanism for:
+
+1. **No `features[]`/`capabilities[]`/`stories[]` tracking in `state.json`.**
+   `roma/procedures/p5-capability-coordination.md` and PMA's "Create Feature
+   Entries" step depended on the activity log for this; there is currently no
+   replacement, only the handover document as a static list.
+2. **No stale-dispatch detection.** A `dispatch[]` entry has a single
+   `timestamp`, not an update history, so nothing can mechanically detect an
+   agent that was dispatched and never returned (`roma/procedures/startup.md`,
+   the retired `logging-compliance.md`).
+3. **No `amendments[]` tracking in `state.json`.** `amendment-handling.md`
+   now routes amendment requests through a `blockers` entry as a stopgap.
+
+These are candidates for a future proposal, not defects in this one's scope.
 
 ## 4. Convention level
 
@@ -143,12 +179,16 @@ prose to match what PROP-058/059 already made the runtime do.
 
 ## 5. Verification
 
-- `check-framework-fidelity.sh --quick`: unchanged, all checks pass (8a was
-  already passing before this fix — it does not see the class of defect
-  fixed here; see §3.6).
-- Grep confirms no remaining `TRACEABILITY.md`, `activity-log.txt`,
-  `mcp__activity_log__append`, `P5-ASHOK`, or `traceabilityEdges`-as-remedy
-  reference in the four target files.
+- `check-framework-fidelity.sh --quick`: all checks pass, after both the
+  first pass (§3.1-3.4) and the sweep (§3.5).
+- Full residue grep across `ROME/agents/**/*.md`, filtered against known-
+  legitimate forms (MCP-set descriptions, Roma's audit-writing, this
+  proposal's own prose): empty except the three items named in §3.5 as
+  "not touched, unresolved, lower confidence" and `sarah/ROBOT.md`'s
+  separate skill-list drift.
+- No `TRACEABILITY.md`, `mcp__activity_log__append`, `P5-ASHOK`, or
+  `traceabilityEdges`-as-remedy reference remains anywhere under
+  `ROME/agents/`.
 
 ## 6. Acceptance Criteria
 
@@ -156,13 +196,14 @@ prose to match what PROP-058/059 already made the runtime do.
    dispatch records, not a composite/per-robot phase record. ✓
 2. `sarah/modes/QA-validator.md` P5 matrix remedy names the scanned
    source-comment mechanism, not a `traceabilityEdges` return. ✓
-3. No `TRACEABILITY.md` reference remains in `sarah/modes/QA-validator.md`. ✓
-4. No producer-log-write instruction remains in the four target files. ✓
-5. Every `/skill` invoked in the four target files' "When to Use Skills"
-   and skills-list sections resolves to a directory under the role's
+3. No `TRACEABILITY.md` reference remains anywhere under `ROME/agents/`. ✓
+4. No producer-log-write instruction remains anywhere under `ROME/agents/`,
+   except the three unresolved items named in §3.5. ✓ (with that exception)
+5. Every `/skill` invoked in the four DEFECT-003 target files' "When to Use
+   Skills" and skills-list sections resolves to a directory under the role's
    `skills/`, or is explicitly marked as not existing with a fallback. ✓
-6. §3.5's table lists every file the D1 sweep found still carrying the
-   pattern, for the next release to pick up. ✓
+6. Every file the D1 sweep found is either fixed (§3.5) or its remaining gap
+   is named, not silently dropped (§3.7). ✓
 
 ---
 
@@ -171,3 +212,4 @@ prose to match what PROP-058/059 already made the runtime do.
 | Rev | Date (ISO 8601) | Summary |
 |-----|------------------|---------|
 | v1.0 | 2026-09-24T00:00:00Z | Initial: implements ROME-DEFECT-003 D1–D5 for `sarah/modes/QA-validator.md`, `sarah/ROBOT.md`, `talib/modes/P1-aordl.md`, `talib/modes/P2-analysis.md`. D6 (fidelity check) and the remaining twelve files from the D1 sweep scoped and deferred, not fixed. |
+| v1.1 | 2026-09-24T00:00:00Z | Sweep completed in the same session (§3.5): bootstrap, clara, pma, lucien, five roma procedures, talib/ROBOT.md and one sarah skill file fixed. Two residual gaps in `state.json` (no feature/capability tracking, no stale-dispatch detection, no amendment tracking) named in §3.7 rather than invented around. D6 (fidelity check 8a) still not widened — noted in §3.6. |

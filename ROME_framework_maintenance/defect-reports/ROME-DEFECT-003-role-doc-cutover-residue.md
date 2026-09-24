@@ -5,7 +5,7 @@
 | **Document UID** | ROME-DEFECT-003 |
 | **Version** | 1.0 |
 | **Date** | 2026-09-24T00:00:00Z |
-| **Status** | Draft — open; raised for sponsor triage. No PROP number claimed. |
+| **Status** | Draft — D1–D5 closed by ROME-PROP-060 (v3.5.1, then a same-session sweep of every file D1's secondary sweep named); D6 (fidelity check 8a not widened) still open. |
 | **Document Type** | Defect Report |
 | **Author** | Archie |
 | **Changes Approved** | false |
@@ -156,20 +156,29 @@ with an allowlist for the standard's MCP-set description.
 
 ---
 
-## 3. Suggested resolution
+## 3. Resolution
 
-One proposal covering D1–D6, PATCH (no state schema or artifact format
-change):
+Done, via ROME-PROP-060 §3.1–3.5 (v3.5.1, PATCH, completed same-session):
 
-1. Sarah: delete lines 91, 500, 509–523; rewrite line 55 to the scan-based
-   remedy; rewrite GATE-P5 entry criteria to the dispatch-record form used by
-   GATE-P1–P4; resolve D3 per sponsor decision.
-2. Talib: delete line 63 and the section at line 344.
-3. D5: sponsor decision, then either author the skills or rewrite the
-   invocations.
-4. Widen check 8a; add a check 8d that every `/name` invoked in a
-   `modes/*.md` resolves to `<role>/skills/<name>/`.
-5. Read-through of the 37 files in the D1 secondary sweep.
+1. Sarah and Talib's mode/robot docs rewritten to the dispatch-record and
+   scanned-matrix forms; `TRACEABILITY.md` retired (D3 sponsor decision:
+   retire, not clarify).
+2. D5: skill invocations rewritten to what exists under each role's
+   `skills/`, rather than authoring the ~20 missing skills.
+3. The D1 secondary sweep's every file fixed or its residual gap named
+   (PROP-060 §3.5, §3.7) — bootstrap, clara, pma, lucien, five roma
+   procedures, talib/ROBOT.md, one sarah skill file.
+
+Still open:
+
+4. D6 — check 8a not widened (PROP-060 §3.6); no check 8d added comparing
+   invoked skills to `<role>/skills/<name>/`.
+5. Three items in `sarah/skills/{quality-gate-p2,quality-gate-p3,
+   approve-change-request}` left unresolved at lower confidence (PROP-060
+   §3.5, "not touched, unresolved, lower confidence").
+6. `sarah/ROBOT.md`'s separate skill-list drift (`quality-gate-p1`,
+   `trace-requirements`, etc.), judged not cutover residue — a new, not yet
+   registered finding.
 
 ---
 

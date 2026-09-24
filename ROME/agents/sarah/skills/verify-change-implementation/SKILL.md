@@ -28,7 +28,7 @@ After CR implementation (or rollback), verify the traceability chain remains int
 | 3 | All source files in `ImpactAnalysis.code` have been modified (git diff confirms) | HIGH |
 | 4 | All source file git commits reference `CR-###` in commit message | HIGH |
 | 5 | REQ→FUNC→UC→Code chain still resolves for all affected requirements | CRITICAL |
-| 6 | Activity log shows all implementing robots logged COMPLETED for their domain | HIGH |
+| 6 | `state.json` `dispatch[]` shows all implementing robots' CR-related dispatches COMPLETE | HIGH |
 | 7 | If `migrationRequired:true`: Ashok confirms migration ran successfully | CRITICAL |
 | 8 | Tests pass (existing test suite + any new tests added for this CR) | HIGH |
 
@@ -49,8 +49,8 @@ After CR implementation (or rollback), verify the traceability chain remains int
 3. For each listed design file: verify ChangeHistory contains CR-### entry
 4. For each listed source file: verify file modified + commit message contains CR-###
 5. Run /verify-traceability for all affected REQ-### to confirm chain intact
-6. Check activity log: all robots that owned domain changes show COMPLETED
-7. If migrationRequired: query Ashok's activity log entries for migration confirmation
+6. Check `state.json` `dispatch[]`: all robots that owned domain changes show COMPLETE
+7. If migrationRequired: confirm Ashok's dispatch record and the migration script's own output
 8. If all checks pass:
    a. Update CR-###.yaml: Status: COMPLETED, VerifiedBy: sarah, VerifiedDate: [ISO-8601]
    b. Log: CHANGE_REQUEST | CR-### | status:COMPLETED | robot:sarah | traceabilityVerified:true

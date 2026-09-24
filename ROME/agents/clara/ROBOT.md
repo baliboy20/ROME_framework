@@ -121,11 +121,6 @@ This robot operates under ROME-GOV-BASELINE-A (Universal Operations).
 
 ## MCP Tools
 
-**Activity Log:**
-- `mcp__activity-log__append({type, id, attributes})`
-- `mcp__activity-log__query({robot: "clara"})`
-- `mcp__activity-log__get_history({id})`
-
 **Seez:**
 - `mcp__Seez__show_doc(label, content)`
 - `mcp__Seez__show_chart(label, content)`

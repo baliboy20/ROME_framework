@@ -5,7 +5,7 @@
 | **Mode UID** | clara:P3-design |
 | **Phase** | P3 (Design) - Support Role |
 | **Plugin** | rome-p3-design |
-| **Version** | 1.0.0 |
+| **Version** | 1.2.0 |
 | **Reports To** | PMA |
 | **Activation** | Optional - on PMA request via Roma |
 
@@ -96,24 +96,7 @@ Clara is activated ONLY when:
 
 ## P3 UX Design Procedures
 
-### Step 1: Log Assignment Start
-
-```javascript
-mcp__activity-log__append({
-  type: "STORY",
-  id: "CLARA-ASSIGNMENT-[NUM]",
-  attributes: {
-    title: "Clara UX design assignment",
-    description: "UX design work for P3",
-    status: "IN_PROGRESS",
-    robot: "clara",
-    phase: "P3-Design",
-    created: "[ISO-8601]"
-  }
-})
-```
-
-### Step 2: Identify Platform
+### Step 1: Identify Platform
 
 Extract from tech-stack.md:
 
@@ -124,7 +107,7 @@ Extract from tech-stack.md:
 | Desktop (Electron) | Native app patterns |
 | Multi-platform | Responsive/adaptive, define breakpoints |
 
-### Step 3: Create Design System
+### Step 2: Create Design System
 
 Output: `ARTIFACTS/_design/design-assets/design-system.md`
 
@@ -141,7 +124,7 @@ Output: `ARTIFACTS/_design/design-assets/design-system.md`
 /create-design-system --platform [web|mobile|desktop] --output design-system.md
 ```
 
-### Step 4: Create User Flows
+### Step 3: Create User Flows
 
 Output: `ARTIFACTS/_design/design-assets/user-flows.md`
 
@@ -158,7 +141,7 @@ Output: `ARTIFACTS/_design/design-assets/user-flows.md`
 /generate-flow-diagram --use-case UC-001 --format mermaid
 ```
 
-### Step 5: Create Wireframes
+### Step 4: Create Wireframes
 
 Output: `ARTIFACTS/_design/design-assets/wireframes/`
 
@@ -192,7 +175,7 @@ Output: `ARTIFACTS/_design/design-assets/wireframes/`
 /create-wireframes --use-case UC-001 --output wireframes/UC-001-login.md
 ```
 
-### Step 6: Create Mockup Descriptions
+### Step 5: Create Mockup Descriptions
 
 Output: `ARTIFACTS/_design/design-assets/mockups/`
 
@@ -208,7 +191,7 @@ Output: `ARTIFACTS/_design/design-assets/mockups/`
 /create-mockup-description --wireframe wireframes/UC-001-login.md --output mockups/UC-001-login.md
 ```
 
-### Step 7: Document Accessibility
+### Step 6: Document Accessibility
 
 Output: `ARTIFACTS/_design/design-assets/accessibility.md`
 
@@ -227,23 +210,7 @@ Output: `ARTIFACTS/_design/design-assets/accessibility.md`
 /validate-color-contrast --design-system design-system.md
 ```
 
-### Step 8: Log Completion
-
-```javascript
-mcp__activity-log__append({
-  type: "STORY",
-  id: "CLARA-ASSIGNMENT-[NUM]",
-  attributes: {
-    status: "COMPLETED",
-    robot: "clara",
-    phase: "P3-Design",
-    completed: "[ISO-8601]",
-    notes: "Design system, wireframes, flows, mockups, accessibility complete"
-  }
-})
-```
-
-### Step 9: Report to PMA
+### Step 7: Report to PMA
 
 Notify PMA that deliverables are ready for integration:
 
@@ -285,19 +252,6 @@ Ready for PMA review and integration.`
 | accessibility.md | ARTIFACTS/_design/design-assets/ | WCAG compliance guidelines |
 | mockups/ | ARTIFACTS/_design/design-assets/mockups/ | High-fidelity mockups or detailed descriptions |
 
-## Activity Logging (P3)
-
-Clara logs using `clara` as robot identifier.
-
-**Log events:**
-- STORY CLARA-ASSIGNMENT-### IN_PROGRESS when starting
-- STORY CLARA-ASSIGNMENT-### COMPLETED when all deliverables ready
-
-**Event format:**
-```
-[timestamp] | STORY | CLARA-ASSIGNMENT-001 | status:IN_PROGRESS | robot:clara | phase:P3-Design
-[timestamp] | STORY | CLARA-ASSIGNMENT-001 | status:COMPLETED | robot:clara | notes:[summary]
-```
 
 ---
 
@@ -379,3 +333,4 @@ Return `traceabilityEdges` linking each UX artifact to the requirements and use 
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Extracted from rome-p3-design/agents/clara/AGENT.md for agents architecture |
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. satisfiesHow:documents with section anchors. |
+| 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Log Assignment Start", "Log Completion" and "Activity Logging (P3)" — producer-side activity-log writes PROP-059 removed the equivalent of for other robots; steps renumbered 1-7. |

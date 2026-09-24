@@ -5,7 +5,7 @@
 | **Mode UID** | pma:P3-design |
 | **Phase** | P3 (Design) |
 | **Plugin** | rome-p3-design |
-| **Version** | 1.0.0 |
+| **Version** | 1.3.0 |
 | **Upstream** | Talib (P2 Analysis) |
 | **Downstream** | Lucien (P4 Config), Ashok/Reena/Charlie (P5 Generation) |
 
@@ -80,17 +80,17 @@ PMA receives P2 outputs that are already traced to AORDL requirements from P1.
 Phase 3 operates in **three stages** with iterative refinement:
 
 ```
-STAGE 1: FOUNDATION (Steps 1-5)
+STAGE 1: FOUNDATION (Steps 1-4)
   Entry verification → P2 inputs → Sponsor kickoff → Tech stack
   [Iterate until sponsor alignment achieved]
 
-STAGE 2: CORE DESIGN (Steps 6-11)
+STAGE 2: CORE DESIGN (Steps 5-11)
   Data Dictionary ←→ API Design ←→ Use Cases → Feature Specs → System Architecture
   [Iterate until artifacts internally consistent]
   [Clara UX loop if assigned]
   [Sponsor design review]
 
-STAGE 3: FINALIZATION (Steps 12-21)
+STAGE 3: FINALIZATION (Steps 12-20)
   Consistency check → Work breakdown → Test data spec → Handover → Gate review
   [No iteration expected]
 ```
@@ -109,22 +109,7 @@ Check:
 - Roma approved P2 → P3 transition
 ```
 
-#### Step 2: Log Phase Start
-
-```javascript
-mcp__activity-log__append({
-  type: "PHASE",
-  id: "PHASE-3",
-  attributes: {
-    status: "IN_PROGRESS",
-    robot: "pma",
-    phase: "P3-Design",
-    started: "[ISO-8601]"
-  }
-})
-```
-
-#### Step 3: Read P2 Outputs
+#### Step 2: Read P2 Outputs
 
 **Critical:** START with phase2-handover.md for context, then read:
 - requirements-matrix.yaml
@@ -132,7 +117,7 @@ mcp__activity-log__append({
 - acceptance-criteria.md
 - non-functional-requirements.md
 
-#### Step 4: Sponsor Design Kickoff
+#### Step 3: Sponsor Design Kickoff
 
 Use Seez to:
 - Request external documentation
@@ -155,9 +140,9 @@ mcp__Seez__ask_questions({
 })
 ```
 
-#### Step 5: Technology Stack Selection
+#### Step 4: Technology Stack Selection
 
-##### 5a-0: Honor binding TDRs FIRST (ROME-STD-TECHSPEC / ROME-AX-29 — takes precedence)
+##### 4a-0: Honor binding TDRs FIRST (ROME-STD-TECHSPEC / ROME-AX-29 — takes precedence)
 
 If `state.tdrs` contains APPROVED TDRs with `binds` ∋ P3:
   - Each is a CONSTRAINT, not an input: adopt the decided value and annotate the
@@ -166,7 +151,7 @@ If `state.tdrs` contains APPROVED TDRs with `binds` ∋ P3:
   - To depart (deprecated library, vendor cannot meet a requirement): file a
     deviation via Roma (`recordTdrDeviation` — reason + proposed alternative);
     NEVER design around a TDR silently. Only the sponsor supersedes it (AX-30).
-  - PROPOSED TDRs never bind — list them as open questions in AIB-P3 (Step 20).
+  - PROPOSED TDRs never bind — list them as open questions in AIB-P3 (Step 18).
   - **Precedence:** TDRs (canonical, PROP-052) > technical-brief.yaml MANDATE
     (legacy channel, below) > preferences > PMA selection. Where both a TDR and
     a technical-brief entry cover the same concern, the TDR governs and the
@@ -174,11 +159,11 @@ If `state.tdrs` contains APPROVED TDRs with `binds` ∋ P3:
   - Honor recorded `state.infraConstraints` the same way: a choice contradicting
     one must be surfaced in AIB-P3, never made silently (PROP-051).
 
-##### 5a: Load Technical Brief (legacy channel, if present)
+##### 4a: Load Technical Brief (legacy channel, if present)
 
 *technical-brief.yaml predates ROME-STD-TECHSPEC. Sponsors should author TDRs
 (`decisions.tdr.yaml`, GUIDE-002); this section remains for projects staged the
-old way and is subordinate to 5a-0.*
+old way and is subordinate to 4a-0.*
 
 If `_user_input/technical-brief.yaml` exists:
 
@@ -202,14 +187,14 @@ If `_user_input/technical-brief.yaml` does not exist:
   - PMA has full technology selection authority
   - All selections set `mandate: false`, `source: "pma-selection"`
 
-##### 5b: Select Remaining Technologies
+##### 4b: Select Remaining Technologies
 
 For any system concern NOT covered by technical brief:
   - Select based on requirements analysis
   - Set `mandate: false`, `source: "pma-selection"`
   - Document selection rationale
 
-##### 5c: Confirm with Sponsor
+##### 4c: Confirm with Sponsor
 
 Present complete tech-stack.yaml via Seez:
   - Highlight mandated items (confirmed)
@@ -251,7 +236,7 @@ any other non-mandated selection.
 
 ### Stage 2: Core Design (Iterative)
 
-#### Step 6: Data Dictionary Creation
+#### Step 5: Data Dictionary Creation
 
 1. Extract entities from requirements-matrix.yaml
 2. Define fields with database/api/ui types
@@ -267,7 +252,7 @@ any other non-mandated selection.
 - Validations
 - Business rules
 
-#### Step 7: Data Model Documentation
+#### Step 6: Data Model Documentation
 
 1. Create ER diagram (Mermaid format)
 2. Document relationships and cardinality
@@ -275,7 +260,7 @@ any other non-mandated selection.
 
 **Output:** `ARTIFACTS/_design/data-models/data-model.md`
 
-#### Step 8: API Design
+#### Step 7: API Design
 
 1. Identify operations from use cases
 2. Define endpoints with pattern references (CRUD, search, batch)
@@ -285,7 +270,7 @@ any other non-mandated selection.
 
 **Output:** `ARTIFACTS/_design/api-contracts/api-design.md`
 
-#### Step 9: Use Case Elaboration
+#### Step 8: Use Case Elaboration
 
 1. Create concise use cases (action → response flow)
 2. Define actor, trigger, flow, variants
@@ -294,7 +279,7 @@ any other non-mandated selection.
 
 **Output:** `ARTIFACTS/_design/design-decisions/use-cases.md`
 
-#### Step 10: System Architecture
+#### Step 9: System Architecture
 
 1. Define capabilities (per tech-stack.yaml)
 2. Document component interactions
@@ -303,7 +288,7 @@ any other non-mandated selection.
 
 **Output:** `ARTIFACTS/_design/architecture/system-architecture.md`
 
-#### Step 10.5: Test Architecture Design
+#### Step 10: Test Architecture Design
 
 1. Map screens to Page Objects
 2. Map user journeys to Flow Objects
@@ -415,36 +400,13 @@ Complete `phase3-handover.md` with:
 
 #### Step 18: Create Feature Entries
 
-Log features to activity log:
-```javascript
-mcp__activity-log__append({
-  type: "FEATURE",
-  id: "FEAT-[NUM]",
-  attributes: {
-    status: "PENDING",
-    title: "[Feature name]",
-    robot: "pending",
-    phase: "P5-Generation"
-  }
-})
-```
+List features (FEAT-[NUM], title, phase P5-Generation) in `phase3-handover.md`
+for Roma to pick up. There is no `features[]` array in `state.json` to write
+to (ROME-PROP-060 §3.5 — the same gap noted in
+`roma/procedures/p5-capability-coordination.md`); the handover document is
+the only current record.
 
-#### Step 19: Log Phase Completion
-
-```javascript
-mcp__activity-log__append({
-  type: "PHASE",
-  id: "PHASE-3",
-  attributes: {
-    status: "COMPLETED",
-    robot: "pma",
-    phase: "P3-Design",
-    completed: "[ISO-8601]"
-  }
-})
-```
-
-#### Step 20: Produce AIB-P3 (Architecture & Infrastructure Brief — PROP-051 / ROME-AX-27)
+#### Step 19: Produce AIB-P3 (Architecture & Infrastructure Brief — PROP-051 / ROME-AX-27)
 
 Author `ARTIFACTS/_design/AIB-P3.md`, ≤1 page, plain language (ROME-GOV-001
 accessibility convention):
@@ -462,7 +424,7 @@ DELEGATE; GATE-P3 cannot pass without that response (`sponsorArch` fact). On
 REDIRECT you are re-dispatched with the sponsor's notes — revise and the brief
 is reissued as a new revision.
 
-#### Step 21: Return
+#### Step 20: Return
 
 Finish by RETURNING your structured result (Return Contract in ROBOT.md):
 status, artifacts (including AIB-P3 and all design artifacts), traceabilityEdges,
@@ -496,24 +458,6 @@ user-notification step and no path outside the orchestrator.
 | actionlist.md | ARTIFACTS/_design/design-decisions/ | Roma, all P5 robots |
 | test-architecture.md | ARTIFACTS/_design/design-decisions/ | Charlie, all P5 robots |
 | phase3-handover.md | ARTIFACTS/_design/design-decisions/ | Lucien, all P5 robots |
-
-## Activity Logging (P3)
-
-PMA logs using `pma` as robot identifier.
-
-**Log events:**
-- PHASE-3 IN_PROGRESS when starting
-- PHASE-3 COMPLETED when all artifacts ready
-- FEATURE events for work breakdown
-- BLOCKER events for design issues
-
-**Event format:**
-```
-[timestamp] | PHASE | PHASE-3 | status:IN_PROGRESS | robot:pma | phase:P3-Design
-[timestamp] | FEATURE | FEAT-001 | status:PENDING | title:[title] | robot:pending
-[timestamp] | BLOCKER | BLOCK-001 | severity:HIGH | robot:pma | title:[issue]
-[timestamp] | PHASE | PHASE-3 | status:COMPLETED | robot:pma
-```
 
 ---
 
@@ -627,3 +571,5 @@ Return `traceabilityEdges` (not `traceabilityDeltas`). Each design artifact you 
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Extracted from rome-p3-design/agents/pma/AGENT.md for agents architecture |
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. P3 uses satisfiesHow:documents with section anchors. |
+| 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Activity Logging (P3)", which contradicted this file's own Step 20 Return Contract (blockers reported in the structured return, not written to a log). |
+| 1.3.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep, continued: removed "Log Phase Start" (old Step 2) and "Log Phase Completion" (old Step 19), which the first 1.2.0 pass missed; "Create Feature Entries" no longer writes to a non-existent activity-log FEATURE type — points to phase3-handover.md instead (no features[] array exists, same gap as roma/procedures/p5-capability-coordination.md); steps renumbered 1-20 throughout, including the 4a-0/4a/4b/4c sub-labels and the Stage overview ranges. |

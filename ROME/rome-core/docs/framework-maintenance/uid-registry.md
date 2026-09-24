@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-002 |
-| **Version** | 4.30 |
+| **Version** | 4.31 |
 | **Date** | 2026-09-24T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Governance |
@@ -214,7 +214,7 @@ Relocated in v2.0 (PROP-035): `robot-templates/<robot>/CLAUDE.md` → `agents/<a
 | ROME-PROP-056 | TDR Register Integrity | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-056-tdr-register-integrity.md` | Implemented (v3.3.1) |
 | ROME-DEFECT-001 | Field Defect Report — TDR Register Integrity (frob-admin-Bacon) | `/ROME_framework_maintenance/defect-reports/ROME-DEFECT-001-tdr-register-integrity.md` | Closed (superseded by ROME-PROP-056) |
 | ROME-DEFECT-002 | Defect Report — Framework Document Consistency (seven open defects, D1–D7) | `/ROME_framework_maintenance/defect-reports/ROME-DEFECT-002-framework-document-consistency.md` | Draft (open) |
-| ROME-DEFECT-003 | Defect Report — Role documents carry pre-cutover instructions after PROP-058/059 (D1,D2,D4,D5 closed by PROP-060 for sarah/talib; D3 closed by retiring TRACEABILITY.md; D6 and the wider sweep open) | `/ROME_framework_maintenance/defect-reports/ROME-DEFECT-003-role-doc-cutover-residue.md` | Draft (partially closed) |
+| ROME-DEFECT-003 | Defect Report — Role documents carry pre-cutover instructions after PROP-058/059 (D1-D5 closed by PROP-060, including the full D1 sweep; D6 open) | `/ROME_framework_maintenance/defect-reports/ROME-DEFECT-003-role-doc-cutover-residue.md` | Draft (mostly closed) |
 | ROME-PROP-060 | Role-doc cutover fix — Sarah and Talib rewritten off pre-PROP-058/059 mechanisms | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-060-role-doc-cutover-fix.md` | Implemented (v3.5.2) |
 | ROME-PROP-057 | Formal Workflows (FLOW artifacts above AORDL) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-057-formal-workflows.md` | Implemented (v3.4.0) |
 | ROME-MIG-3.5.0-3.5.1 | Migration step 3.5.0→3.5.1 (PROP-059; no transforms, no gaps) | `/ROME/rome-core/migrations/3.5.0-3.5.1/step.md` | Active |
@@ -327,6 +327,7 @@ This registry MUST be updated when:
 | 3.8 | 2026-03-03T20:00:00Z | Registered ROME-PROP-030 (Roma Robot Documentation Restructure — monolith split, proposal ref removal, capability-based rollback). |
 | 3.9 | 2026-03-04T00:00:00Z | Framework v1.2.1: PROP-030 implemented (Roma doc restructure), proposal reference removal sweep across 20+ operational docs. PATCH bump — no breaking changes. |
 | 4.0 | 2026-03-05T00:00:00Z | Registered ROME-PROP-034 (Phase Plugin Consolidation — retire phase plugins, elevate content to robot plugins and framework standards). Registered ROME-REV-005 (AORDL Ingest Pipeline Gap Review). |
+| 4.31 | 2026-09-24T00:00:00Z | PROP-060 v1.1: same-session sweep of every file named in DEFECT-003 D1's secondary list (bootstrap, clara, pma, lucien, five roma procedures, talib/ROBOT.md, one sarah skill). Closes D1-D5 in full. D6 (fidelity check 8a) still open, three low-confidence items left unresolved, sarah/ROBOT.md skill-list drift left as a new unregistered finding. |
 | 4.30 | 2026-09-24T00:00:00Z | PROP-060 implemented (v3.5.2 — PATCH) and moved to implemented-proposals/. Registered ROME-MIG-3.5.1-3.5.2. Closes ROME-DEFECT-003 D1/D2/D4/D5 for sarah/talib and D3 (TRACEABILITY.md retired); D6 and a further 12-file sweep left open, scoped in PROP-060 §3.5. |
 | 4.29 | 2026-09-24T00:00:00Z | Registered ROME-DEFECT-003 (role-doc cutover residue after PROP-058/059 — six open defects from a cross-session report, re-verified). |
 | 4.28 | 2026-09-22T00:00:00Z | PROP-059 implemented (v3.5.1 — PATCH) and moved to implemented-proposals/. Registered ROME-MIG-3.5.0-3.5.1. Companions: ontology 1.11 (REL-27), lexicon 1.11, ROME-STD-AGENT-ROLES 1.3, orchestrator.md 5.3, fidelity check 8. |

@@ -8,7 +8,7 @@ Check:
 - ARTIFACTS/ structure exists
 - _user_input/raw-requirements/ has materials
 - _user_input/technical-brief.yaml present (optional — note if absent)
-- MCP activity log responding
+- ARTIFACTS/_orchestration/state.json exists and is readable
 ```
 
 Read project metadata:
@@ -17,43 +17,28 @@ Read: .rome-project.json
 
 Extract:
 - projectName
-- databaseName (for MCP connection)
 - sponsor
 - romeVersion
 - frameworkPath
 ```
 
-## Step 2: Verify MCP Connection
+## Step 2: Check Phase Status (PROP-059 §5 decision 3)
+
+`state.json` is the source of truth, not a query to the activity-log MCP
+(that MCP is the audit copy only — orchestrator.md:180).
 
 ```javascript
-mcp__activity-log__get_statistics()
-
-Verify:
-- Connected to correct database
-- PHASE entries exist (P0, P1, P2, P3, P4, P5)
-- No orphaned entries
-```
-
-## Step 3: Check Phase Status
-
-```javascript
-const state = mcp__activity-log-file__query({})
+const state = load(statePath)
 
 For each phase (P0-P5):
-  const phaseStatus = state.phases["PHASE-[N]"].status
-
-  Verify status is valid:
-  - PENDING (not started)
-  - IN_PROGRESS (active)
-  - COMPLETED (done)
+  const dispatchEntries = state.dispatch.filter(d => d.phase === "P[N]")
+  Verify each dispatch's status: PENDING / IN_PROGRESS / COMPLETE
 ```
 
-## Step 4: Check for Stale Entries
+## Step 3: Check for Stale Dispatches
 
-```javascript
-Find entries with:
-- status = IN_PROGRESS
-- No updates in > 24 hours
-
-Flag stale entries for robot follow-up
-```
+There is no dispatch-record equivalent of "no update in > 24 hours" — a
+`dispatch[]` entry carries a single `timestamp`, not an update history. Until
+a proposal adds one (ROME-PROP-060 §3.5 notes the same gap in
+`p5-capability-coordination.md`), Roma has no mechanical way to detect a
+stalled agent from state alone.

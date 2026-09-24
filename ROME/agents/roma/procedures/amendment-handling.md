@@ -7,25 +7,18 @@ For post-delivery changes use the Change Request Protocol (skills/create-change-
 
 ## Amendment Request Pattern
 
+An amendment request reached Roma this way before PROP-059: the requesting
+robot appended an AMENDMENT event to the activity log, which Roma then
+triaged. PROP-059 removed producer-side activity-log writes and did not
+replace this with a `state.json` field — there is no `amendments[]` array.
+Until a proposal adds one, a robot raises an amendment in its structured
+return's `blockers` array (severity noting it is an amendment, not a defect)
+and Roma triages from there.
+
 ```javascript
-When robot requests amendment:
+When robot requests amendment (via a blocker entry, see above):
 
-1. Robot logs amendment:
-   mcp__activity-log__append({
-     type: "AMENDMENT",
-     id: "AMEND-[NUM]",
-     attributes: {
-       title: "[What needs changing]",
-       description: "[Why needed]",
-       requestedBy: "[robot]",
-       robot: "roma",
-       targetPhase: "[phase to amend]",
-       status: "PENDING_REVIEW",
-       created: "[ISO-8601]"
-     }
-   })
-
-2. Roma triages severity:
+1. Roma triages severity:
    - Minor (typo, clarification): route to original robot, no gate required
    - Medium (small scope change): coordinate with original robot, document decision
    - Major (architecture change): requires Sarah gate review
@@ -36,10 +29,8 @@ When robot requests amendment:
    If major:         Sarah must review
 
 4. Track implementation:
-   Update amendment status to APPROVED
-   Robot makes change
-   Roma verifies change logged
-   Update amendment status to COMPLETED
+   Robot makes the change and reports it in its next structured return.
+   Roma verifies the change against that return.
 ```
 
 ---

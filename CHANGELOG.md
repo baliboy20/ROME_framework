@@ -36,14 +36,27 @@ skills that do not exist under their `skills/` directories.
   `skills/`; gates and steps with no skill are marked as reading the
   artifacts directly.
 
-### Known, not fixed in this release
-The same pattern (producer-side activity-log writes/reads) remains in
-`bootstrap/modes/P0-bootup.md`, `clara/`, `pma/`, `lucien/`, and five
-`roma/procedures/*.md` files, plus several of Sarah's skill bodies. Fidelity
-check 8a is not widened to catch these forms yet — doing so now would fail
-the check against known, deferred work. Full list: ROME-PROP-060 §3.5.
-`sarah/ROBOT.md`'s skill list carries separate, non-cutover staleness against
-`sarah/skills/`, also not fixed here (ROME-PROP-060 §3.2).
+### Follow-up, same session
+The pattern above also remained in `bootstrap/modes/P0-bootup.md`,
+`bootstrap/ROBOT.md`, `clara/modes/P3-design.md`, `clara/ROBOT.md`,
+`pma/modes/P3-design.md`, `pma/ROBOT.md`, `lucien/modes/P4-config.md`,
+`lucien/skills/scaffold-workspace/SKILL.md`, five `roma/procedures/*.md`
+files, `talib/ROBOT.md`, and `sarah/skills/verify-change-implementation/SKILL.md`.
+All were fixed the same session (ROME-PROP-060 §3.5). Two of the
+`roma/procedures/` files surfaced a real gap rather than residue: neither
+`state.json` nor any other mechanism currently tracks per-feature/
+per-capability/per-story progress or amendment requests the way the activity
+log once did; those files now say so explicitly instead of being rewritten
+around an invented mechanism (ROME-PROP-060 §3.7).
+
+### Known, still not fixed
+Fidelity check 8a is not widened to catch the broader forms (section
+headings, the `activity-log.txt` path) — a semantic gap, not because work
+remains deferred (ROME-PROP-060 §3.6). Three items in `sarah/skills/
+{quality-gate-p2,quality-gate-p3,approve-change-request}` were left
+unresolved at lower confidence rather than guessed at. `sarah/ROBOT.md`'s
+skill list carries separate, non-cutover staleness against `sarah/skills/`,
+also not fixed here (ROME-PROP-060 §3.2) — a new, unregistered finding.
 
 ## [2026-09-22] - v3.5.1 — current-model alignment (PROP-059)
 

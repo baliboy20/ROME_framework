@@ -5,7 +5,7 @@
 | **Mode UID** | bootstrap:P0-bootup |
 | **Phase** | P0 (Bootup) |
 | **Plugin** | rome-p0-bootup |
-| **Version** | 1.0.0 |
+| **Version** | 1.2.0 |
 
 ---
 
@@ -260,63 +260,15 @@ try {
 console.log("\n✅ All required MCP servers validated")
 ```
 
-### Step 3: Initialize Activity Log
+### Step 3: Confirm State
 
-After MCP validation, run:
-
-**Create activity log file with header:**
-
-```bash
-# Navigate to project root
-cd "$PROJECT_PATH"
-
-# Create activity log file with header
-cat > "ARTIFACTS/activity-log.txt" << EOF
-# ROME Activity Log
-# Project: $PROJECT_NAME
-# Created: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
-# Format: TIMESTAMP | TYPE | ID | ATTRIBUTES
-
-EOF
-
-echo "✓ Created ARTIFACTS/activity-log.txt"
-```
-
-**Append first event (Phase 0 start):**
-
-```javascript
-// Append PHASE-0 IN_PROGRESS event
-mcp__activity-log__append({
-  type: "PHASE",
-  id: "PHASE-0",
-  attributes: {
-    status: "IN_PROGRESS",
-    robot: "bootstrap",
-    phase: 0,
-    description: "Project bootup and initialization"
-  }
-})
-```
-
-**Generate initial state index:**
-
-```javascript
-// Rebuild state index from event log
-mcp__activity-log__rebuild_state()
-```
-
-**Verify initialization:**
+`state.json` already exists — `rome-start.cjs` creates it before bootstrap runs
+(PROP-059 §5 decision 3: the orchestrator, not the producer, writes the phase
+record). Confirm it is present and readable; there is nothing for bootstrap to
+initialize here.
 
 ```bash
-# Check event log
-tail -5 ARTIFACTS/activity-log.txt
-# Should show: [timestamp] | PHASE | PHASE-0 | status:IN_PROGRESS | robot:bootstrap | ...
-```
-
-```javascript
-// Verify state via MCP
-mcp__activity-log-file__get_statistics()
-// Should show PHASE-0 entry
+test -f "ARTIFACTS/_orchestration/state.json" && echo "✓ state.json present"
 ```
 
 ### Step 4: Notify Sponsor
@@ -327,42 +279,14 @@ terminal-notifier -title "ROME: Bootup Complete" -message "Project $PROJECT_NAME
 
 ### Step 5: Complete Phase and Hand Off
 
-**Append PHASE-0 COMPLETED event:**
-
-```javascript
-// Mark bootup complete
-mcp__activity-log__append({
-  type: "PHASE",
-  id: "PHASE-0",
-  attributes: {
-    status: "COMPLETED",
-    robot: "bootstrap",
-    end: new Date().toISOString()
-  }
-})
-```
-
-**Rebuild state index:**
-
-```javascript
-mcp__activity-log__rebuild_state()
-```
+**Return to the orchestrator.** Bootstrap's structured return tells Roma the
+phase is done; Roma writes the `dispatch[]` entry for P0 with status COMPLETE
+in `state.json` (the same mechanism used for every later phase — bootstrap is
+not a special case).
 
 **Update `.rome-project.json`:**
 
 Update currentPhase to "P01-ingest" and mark P00-bootup as COMPLETED.
-
-**Verify completion:**
-
-```javascript
-// Check Phase 0 status
-mcp__activity-log__query({ id: "PHASE-0" })
-// Should show: status: "COMPLETED"
-
-// Get history
-mcp__activity-log__get_history({ id: "PHASE-0" })
-// Should show 2 events: IN_PROGRESS → COMPLETED
-```
 
 **Hand off:** Notify Roma orchestrator that project is ready for Phase 1.
 
@@ -377,27 +301,8 @@ Before marking bootup complete:
 - [ ] .rome-project.json created with correct metadata
 - [ ] ARTIFACTS/rome-config.yaml written with framework version
 - [ ] MCP server requirements validated
-- [ ] Activity log initialized with header
-- [ ] PHASE-0 events logged (IN_PROGRESS → COMPLETED)
-- [ ] State index generated
+- [ ] state.json present and readable
 - [ ] Sponsor notified
-
----
-
-## Activity Logging
-
-Bootstrap logs using `bootstrap` as robot identifier.
-
-**Log events:**
-- PHASE-0 IN_PROGRESS when starting
-- PHASE-0 COMPLETED when all validation passes
-- Any blockers immediately upon discovery
-
-**Event format:**
-```
-[timestamp] | PHASE | PHASE-0 | status:IN_PROGRESS | robot:bootstrap | phase:0 | description:"Project bootup"
-[timestamp] | PHASE | PHASE-0 | status:COMPLETED | robot:bootstrap | end:[timestamp]
-```
 
 ---
 
@@ -409,9 +314,6 @@ After bootstrap completes:
 3. Sponsor materials go to `_user_input/raw-requirements/`
 4. Phase 1 (Ingest) can begin
 
-**Activity log files:**
-- `ARTIFACTS/activity-log.txt` - Append-only event log (query via `mcp__activity-log-file__query({})`)
-
 ---
 
 ## Revision History
@@ -420,3 +322,4 @@ After bootstrap completes:
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Extracted from rome-p0-bootup/agents/bootstrap/AGENT.md for agents architecture |
 | 1.1.0 | 2026-02-27 | ROME-PROP-027: add rome-config.yaml write step to capture framework version at project creation |
+| 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed the activity-log file initialization and PHASE-0 append/query instructions (PROP-059 made the orchestrator, not the producer, write the phase record); bootstrap now confirms state.json exists rather than creating a parallel log. |

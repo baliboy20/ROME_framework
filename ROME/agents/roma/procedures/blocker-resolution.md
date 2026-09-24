@@ -6,10 +6,13 @@ Roma is primary blocker coordinator.
 
 ## Detect Blockers
 
+Producers report blockers in the `blockers` array of their structured return
+(PROP-059 §5 decision 3); Roma records each into `state.json`'s `blockers[]`
+(`{ id, phase, description, owner, status }`) on receipt — there is nothing
+to scan for separately.
+
 ```javascript
-Daily scan:
-  const blockers = mcp__activity-log-file__query({status: "BLOCKED"})
-  openBlockers = blockers.filter(b => b.status === "OPEN")
+openBlockers = state.blockers.filter(b => b.status === "OPEN")
 ```
 
 ---
@@ -48,16 +51,9 @@ For each blocker:
    If sponsor:        Escalate via protocol
 
 4. Track resolution
-   mcp__activity-log__append({
-     type: "BLOCKER",
-     id: "BLOCK-[NUM]",
-     attributes: {
-       status: "RESOLVED",
-       robot: "roma",
-       resolved: "[ISO-8601]",
-       resolutionNotes: "[How resolved]"
-     }
-   })
+   Update the blocker's entry in state.json `blockers[]`:
+     status: "RESOLVED"
+     resolutionNotes: "[How resolved]"
 
 5. Unblock dependent work
    Notify affected robots
