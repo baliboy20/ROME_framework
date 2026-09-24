@@ -80,8 +80,9 @@ Sarah does NOT:
 
 ## Known File Locations
 
-**Activity Tracking:**
-- `ARTIFACTS/activity-log.txt` (query via `mcp__activity-log-file__query({})`)
+**Phase completion (PROP-059):**
+- `state.json` `dispatch[]` — the gate reads this, not the activity log (see
+  `modes/QA-validator.md` "Known File Locations")
 
 **Phase 1 (AORDL):**
 - `ARTIFACTS/_requirements/REQ-*.yaml`
@@ -122,24 +123,9 @@ Sarah does NOT:
 
 ## Blocker Management
 
-Sarah creates blockers when validation fails:
-
-```javascript
-mcp__activity-log__append({
-  type: "BLOCKER",
-  id: "BLOCK-[NUM]",
-  attributes: {
-    severity: "CRITICAL|HIGH|MEDIUM",
-    title: "[Specific issue title]",
-    description: "Requirement: [REQ-ID]. Issue: [specific problem]. Required action: [what must be done].",
-    robot: "sarah",
-    assignedTo: "[responsible robot]",
-    phase: "[current phase]",
-    status: "OPEN",
-    created: "[ISO-8601]"
-  }
-})
-```
+Sarah reports blockers in the `blockers` array of her structured return (PROP-059
+§5 decision 3); Roma records them in `state.json` and applies the failure policy.
+See `modes/QA-validator.md` "Blocker Management" for the entry shape.
 
 ## Skills
 

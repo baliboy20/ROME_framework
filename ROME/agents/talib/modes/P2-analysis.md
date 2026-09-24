@@ -5,7 +5,7 @@
 | **Mode UID** | talib:P2-analysis |
 | **Phase** | P2 (Analysis) |
 | **Plugin** | rome-p2-analysis |
-| **Version** | 1.2.0 |
+| **Version** | 1.3.0 |
 | **Upstream** | Talib (P1 AORDL) |
 | **Downstream** | PMA |
 
@@ -219,22 +219,6 @@ P2 analysis must cover all 8 dimensions derived from AORDL:
 - `ARTIFACTS/_requirements/non-functional-requirements.md` - NFR specifications
 - `ARTIFACTS/_requirements/phase2-handover.md` - P2 handover document
 
-## Activity Logging (P2)
-
-Talib logs using `talib` as robot identifier in P2 mode.
-
-**Log events:**
-- PHASE-2 IN_PROGRESS when starting
-- PHASE-2 COMPLETED when all artifacts ready
-- BLOCKER events for ambiguities
-- AMENDMENT requests when needed
-
-**Event format:**
-```
-[timestamp] | PHASE | PHASE-2 | status:IN_PROGRESS | robot:talib | phase:P2-Analysis
-[timestamp] | BLOCKER | BLOCK-001 | severity:MEDIUM | robot:talib | topic:[topic]
-[timestamp] | PHASE | PHASE-2 | status:COMPLETED | robot:talib | featuresCount:N
-```
 
 ---
 
@@ -337,3 +321,4 @@ Include `openQuestions` in your structured return alongside `traceabilityEdges`:
 | 1.0.0 | 2026-01-28 | Extracted from rome-p2-analysis/agents/talib/AGENT.md for agents architecture |
 | 1.1.0 | 2026-06-19 | PROP-041: OQ classification (owner: talib vs sponsor), Seez surfacing procedure, openQuestions return contract, GATE-P2 blocking rule |
 | 1.2.0 | 2026-09-22 | PROP-059: obsolete PROP-035 banner, MANDATORY FIRST/FINAL ACTION logging, activity-log exit criteria, notify and gate-request steps removed; blocker logging dropped from ambiguity resolution; steps renumbered; CRITICAL emphasis rewritten. |
+| 1.3.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003, D1 sweep): the "Activity Logging (P2)" section the 1.2.0 pass left behind is removed. |

@@ -2,6 +2,49 @@
 
 All notable changes to the ROME Framework will be documented in this file.
 
+## [2026-09-24] - v3.5.2 — role-doc cutover fix (PROP-060)
+
+PATCH. Fixes ROME-DEFECT-003: `sarah/modes/QA-validator.md`, `sarah/ROBOT.md`,
+`talib/modes/P1-aordl.md` and `talib/modes/P2-analysis.md` still carried
+instructions PROP-058/059 made obsolete. Convention change: NO (no state
+schema or artifact format change; MIG-3.5.1→3.5.2 has no transforms and no
+gaps).
+
+### Why
+A cross-session report, re-verified line by line, found: Sarah's GATE-P5
+entry criteria named a "composite entry" and per-robot phase identifiers that
+do not exist in `state.json`'s dispatch-record model, so a correct P5 could
+be blocked; her P5 matrix remedy told producers to return `traceabilityEdges`
+locations that PROP-058's `validateReturn` rejects; GATE-P5 still required a
+`TRACEABILITY.md` per feature alongside the scanned matrix, two sources for
+one fact; both mode files still had producer-side activity-log sections
+PROP-059 removed the equivalent of elsewhere in the same files; both invoked
+skills that do not exist under their `skills/` directories.
+
+### Fixed
+- Sarah's GATE-P5 entry criteria rewritten to the dispatch-record form used
+  by GATE-P1–P4.
+- Sarah's P5 matrix remedy rewritten to the scanned source-comment mechanism;
+  the rejected `traceabilityEdges` form stated explicitly.
+- `TRACEABILITY.md` retired as a GATE-P5 requirement (decision: the scanned
+  matrix is the single source).
+- Producer-side "Activity Logging" sections and file/MCP references removed
+  from all four files; `sarah/ROBOT.md`'s direct blocker-append instruction
+  replaced with a pointer to the structured-return form its own mode file
+  already used.
+- Skill lists in all four files trimmed to what exists under each role's
+  `skills/`; gates and steps with no skill are marked as reading the
+  artifacts directly.
+
+### Known, not fixed in this release
+The same pattern (producer-side activity-log writes/reads) remains in
+`bootstrap/modes/P0-bootup.md`, `clara/`, `pma/`, `lucien/`, and five
+`roma/procedures/*.md` files, plus several of Sarah's skill bodies. Fidelity
+check 8a is not widened to catch these forms yet — doing so now would fail
+the check against known, deferred work. Full list: ROME-PROP-060 §3.5.
+`sarah/ROBOT.md`'s skill list carries separate, non-cutover staleness against
+`sarah/skills/`, also not fixed here (ROME-PROP-060 §3.2).
+
 ## [2026-09-22] - v3.5.1 — current-model alignment (PROP-059)
 
 PATCH. Adjusts the agent layer to the Claude 5 generation (Opus 5, Fable 5 /

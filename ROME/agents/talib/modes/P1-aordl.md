@@ -5,7 +5,7 @@
 | **Mode UID** | talib:P1-aordl |
 | **Phase** | P1 (AORDL) |
 | **Plugin** | rome-p1-aordl |
-| **Version** | 1.1.0 |
+| **Version** | 1.2.0 |
 | **Upstream** | Bootstrap |
 | **Downstream** | Talib (P2 Analysis) → PMA |
 
@@ -19,27 +19,22 @@ Transform raw sponsor materials into AORDL requirements (Actor-Oriented Requirem
 
 ### Key P1 AORDL Skills
 
+Only skills present under `talib/skills/` are listed below (PROP-060 D5).
+Catalog-wide validation, anti-pattern detection, ambiguity tracking and
+report generation have no skill: run `/validate-aordl` per requirement file
+and carry out those checks directly against the AORDL standard.
+
 **Validation & Transformation:**
 - `/validate-aordl` - Validate AORDL requirement structure
 - `/transform-aordl-to-bdd` - Generate BDD scenarios from AORDL
-- `/validate-aordl-catalog` - Validate entire requirements catalog
-- `/generate-aordl-report` - Generate validation report
-- `/check-anti-patterns` - Detect UI language, technical jargon
-- `/resolve-ambiguities` - Track and resolve open questions
-
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
-- `/generate-skills-documentation` - Auto-generate skill docs
+- `/analyze-requirement`, `/batch-analyze-requirements`, `/create-aordl-requirement`, `/generate-user-stories` - present under `talib/skills/`; primarily P2, usable in P1 where their inputs already exist
 
 ### When to Use Skills
 
 **During P1 AORDL:**
 1. After creating each REQ-*.yaml → `/validate-aordl --requirement-file REQ-001.yaml --mode STRICT`
-2. Before GATE-P1 → `/validate-aordl-catalog --catalog-file requirements-catalog.md`
-3. For anti-pattern detection → `/check-anti-patterns --requirement-file REQ-001.yaml`
-4. For BDD generation → `/transform-aordl-to-bdd --requirement-file REQ-001.yaml`
+2. Before GATE-P1 → run `/validate-aordl --mode STRICT` over every REQ-*.yaml in the catalog; no single-call catalog skill exists
+3. For BDD generation → `/transform-aordl-to-bdd --requirement-file REQ-001.yaml`
 
 ---
 
@@ -60,7 +55,6 @@ P1 transforms raw sponsor materials into **AORDL requirements** (Actor-Oriented 
 Check:
 - Project structure exists
 - Raw materials in _user_input/raw-requirements/
-- Activity log responds
 - Roma has assigned PHASE-1
 - Bootstrap phase completed
 ```
@@ -303,12 +297,12 @@ Output: `ARTIFACTS/_requirements/requirements-catalog.md`
 **Skills for validation:**
 
 ```bash
-# Validate all requirements
-/validate-aordl-catalog --catalog-file requirements-catalog.md --mode STRICT
-
-# Generate validation report
-/generate-aordl-report --output ARTIFACTS/_requirements/aordl-validation-report.md
+# Validate each requirement (no catalog-wide skill exists — PROP-060 D5)
+/validate-aordl --requirement-file REQ-001.yaml --mode STRICT
 ```
+
+Write `ARTIFACTS/_requirements/aordl-validation-report.md` directly from the
+per-requirement results; no report-generation skill exists.
 
 GATE-P1 passes only at 100%. The guard rejects a partial pass, so fix each failure rather than reporting it as accepted.
 
@@ -341,23 +335,6 @@ Output: `ARTIFACTS/_requirements/phase1-handover.md`
 - `ARTIFACTS/_requirements/bdd-scenarios.md` - BDD scenarios
 - `ARTIFACTS/_requirements/phase1-handover.md` - P1 handover document
 
-## Activity Logging (P1)
-
-Talib logs using `talib` as robot identifier in P1 mode.
-
-**Log events:**
-- PHASE-1 IN_PROGRESS when starting
-- PHASE-1 COMPLETED when all validation passes
-- BLOCKER events for open questions
-- AMENDMENT requests when needed
-
-**Event format:**
-```
-[timestamp] | PHASE | PHASE-1 | status:IN_PROGRESS | robot:talib | phase:P1-AORDL
-[timestamp] | BLOCKER | BLOCK-001 | severity:HIGH | robot:talib | requirementId:REQ-001
-[timestamp] | PHASE | PHASE-1 | status:COMPLETED | robot:talib | requirementsCount:N
-```
-
 ---
 
 ## Exit Criteria
@@ -383,3 +360,4 @@ Talib logs using `talib` as robot identifier in P1 mode.
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Extracted from rome-p1-aordl/agents/talib/AGENT.md for agents architecture |
 | 1.1.0 | 2026-09-22 | PROP-059: obsolete PROP-035 banner, MANDATORY FIRST/FINAL ACTION logging, activity-log exit criteria, notify and gate-request steps removed; blocker logging dropped from ambiguity resolution; steps renumbered; CRITICAL emphasis rewritten. |
+| 1.2.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003): the "Activity log responds" entry check and the "Activity Logging (P1)" section the 1.1.0 pass left behind are removed; skills list trimmed to what exists under `talib/skills/`, with catalog validation, anti-pattern detection, ambiguity tracking and report generation marked as having no skill. |
