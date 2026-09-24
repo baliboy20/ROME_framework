@@ -5,7 +5,7 @@
 | **Mode UID** | reena:P5-generation |
 | **Phase** | P5 (Generation - Backend/API Layer) |
 | **Plugin** | rome-p5-generation |
-| **Version** | 1.2.0 |
+| **Version** | 1.4.0 |
 | **Upstream** | Lucien (P4 Config), Ashok (Data Layer) |
 | **Downstream** | Charlie (Frontend - API consumer) |
 
@@ -75,7 +75,6 @@ Implement the API/service layer based on PMA's architecture. Charlie should be a
 
 ```
 Check:
-- PHASE-4 status = COMPLETED
 - GATE-P4 = APPROVED
 - phase4-handover.md exists
 - api-design.md exists (ARTIFACTS/_design/api-contracts/)
@@ -188,7 +187,6 @@ ARTIFACTS/_design/design-decisions/tech-stack.yaml
 SOURCE/[backend_root]/
 └── features/
     ├── [feature_name]/
-    │   ├── TRACEABILITY.md         # ✓ REQUIRED
     │   ├── controllers/
     │   │   └── [controller].[ext]  # API endpoints
     │   ├── services/
@@ -369,42 +367,16 @@ async createUser(req, res) {
 - [ ] No hardcoded secrets
 - [ ] API documentation complete
 
-### Step 14: Create Feature Traceability
-
-**Output:** `SOURCE/[backend]/features/[feature]/TRACEABILITY.md`
-
-GATE-P5 checks for a TRACEABILITY.md per feature; a missing file blocks the gate.
+### Step 14: Complete Feature Specification
 
 Complete the Implementation section of SPEC-### for your layer:
 - List files created with purpose
 - Document rationale for non-obvious choices (one line per decision)
 - Bump spec version and add entry to Change Register
 
-Update TRACEABILITY.md to reference the feature spec:
-
-**Required:**
-```markdown
-# Feature: [Feature Name]
-
-## Design Reference
-- SPEC-### (v1.x): [Feature Name]
-
-## AORDL Traceability
-- REQ-### (AORDL requirement)
-- FUNC-### (P2 feature)
-- UC-### (P3 use case)
-
-## Skills Used
-- /generate-api-endpoints
-- /generate-api-controllers
-- /generate-api-services
-
-## Artifacts Created
-- controllers/UserController.ts
-- services/UserService.ts
-- dto/CreateUserDto.ts
-- tests/user.test.ts
-```
+Traceability is no longer a file you write — it is scanned from the
+requirement-id comments you placed in the code and tests themselves (see
+"Traceability" above). There is nothing further to produce here.
 
 
 
@@ -432,7 +404,6 @@ Update TRACEABILITY.md to reference the feature spec:
 | Routes | SOURCE/[backend]/routes/ | API route definitions |
 | Tests | SOURCE/[backend]/features/[feature]/tests/ | Unit and integration tests |
 | API Docs | SOURCE/[backend]/docs/ | OpenAPI/Swagger documentation |
-| TRACEABILITY.md | SOURCE/[backend]/features/[feature]/ | Feature traceability |
 
 
 ## Coordination
@@ -471,56 +442,41 @@ Update TRACEABILITY.md to reference the feature spec:
 - [ ] Integration tests created and passing
 - [ ] API documentation complete (OpenAPI/Swagger)
 - [ ] No hardcoded secrets (environment variables used)
-- [ ] Feature traceability files created (TRACEABILITY.md)
 - [ ] Charlie notified of completion
 - [ ] APIs tested and ready for consumption
 
 ---
 
-## Return Contract — Traceability Edges (PROP-042)
+## Traceability (PROP-058 — supersedes PROP-042's declared edges)
 
-Return `traceabilityEdges` (not `traceabilityDeltas`). Each service, route handler, middleware, or test you produce must have at least one edge per requirement it addresses.
+Code and test links are **scanned from source comments**, never declared in
+the return. `subagent.js`'s `validateReturn` rejects any `traceabilityEdges`
+entry with `satisfiesHow` of `implements`, `enforces` or `validates` — two
+sources for one fact is the defect PROP-058 removed.
 
-**P5 Reena pattern:** route handlers / services use `satisfiesHow: implements`; validation or auth middleware uses `satisfiesHow: enforces`; tests use `satisfiesHow: validates`.
+For every requirement a service, route handler, middleware or test
+addresses, write the requirement id in a comment at the point that
+satisfies it:
 
-```json
-"traceabilityEdges": [
-  {
-    "req": "REQ-012",
-    "artifactId": "backend:OrganisationService",
-    "artifactKind": "class",
-    "artifactPath": "SOURCE/backend/services/organisation_service.dart",
-    "component": "backend",
-    "satisfiesHow": "implements",
-    "location": "SOURCE/backend/services/organisation_service.dart:42"
-  },
-  {
-    "req": "REQ-012",
-    "reqField": "Invariants[0]",
-    "artifactId": "backend:OrganisationValidator",
-    "artifactKind": "class",
-    "artifactPath": "SOURCE/backend/middleware/organisation_validator.dart",
-    "component": "backend",
-    "satisfiesHow": "enforces",
-    "location": "SOURCE/backend/middleware/organisation_validator.dart:18"
-  },
-  {
-    "req": "REQ-012",
-    "artifactId": "backend:OrganisationServiceTest",
-    "artifactKind": "test",
-    "artifactPath": "SOURCE/backend/tests/services/organisation_service_test.dart",
-    "component": "backend",
-    "satisfiesHow": "validates",
-    "location": "SOURCE/backend/tests/services/organisation_service_test.dart:30"
-  }
-]
+```dart
+// REQ-012: organisation service
+class OrganisationService { ... }
+
+// REQ-012: Invariants[0] — enforces name uniqueness
+class OrganisationValidator { ... }
 ```
 
-**Rules:**
-- `artifactId` = `component:LogicalName` (e.g. `backend:OrganisationService`).
-- `component` = the topology component from `tech-stack.yaml`.
-- `location` = `path:line` of the handler method, enforcing check, or test method.
-- Every in-scope REQ-### must have ≥1 `implements` or `enforces` edge plus ≥1 `validates` edge for GATE-P5 STRICT matrix check.
+```dart
+// REQ-012: validates the service behaviour
+test('creates organisation with unique name', () { ... });
+```
+
+The scanner (`guard-cli scan`, `scan.js`) walks `SOURCE/`, matches the AORDL
+id pattern inside comments, and derives the matrix edge with a real
+`path:line` location — you do not run it yourself; Roma runs `guard-cli scan`
+and it persists to `state.json`. Every in-scope REQ-### needs at least one
+comment at an implementing/enforcing location and one at a test; GATE-P5
+STRICT blocks on any requirement left `partial` or `unlinked`.
 
 ---
 
@@ -531,3 +487,5 @@ Return `traceabilityEdges` (not `traceabilityDeltas`). Each service, route handl
 | 1.0.0 | 2026-01-28 | Extracted from rome-p5-generation/agents/reena/AGENT.md for agents architecture |
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. implements/enforces for services/middleware, validates for tests. |
 | 1.2.0 | 2026-09-22 | PROP-059: obsolete banner, phase/feature logging, Activity Logging section, notify-Charlie step removed; implementation-proposal approval returns BLOCKED for Roma to ask (AX-33); steps renumbered; CRITICAL emphasis rewritten. |
+| 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "Return Contract — Traceability Edges (PROP-042)" was never updated when PROP-058 (v3.5.0) rejected `implements`/`enforces`/`validates` edges. Replaced with the scanned source-comment mechanism; TRACEABILITY.md requirement removed throughout (retired, PROP-060 D3). |
+| 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-4 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P4 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |

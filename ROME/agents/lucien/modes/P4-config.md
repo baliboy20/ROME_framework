@@ -5,7 +5,7 @@
 | **Mode UID** | lucien:P4-config |
 | **Phase** | P4 (Config) |
 | **Plugin** | rome-p4-config |
-| **Version** | 1.1.0 |
+| **Version** | 1.2.0 |
 | **Upstream** | PMA (P3 Design) |
 | **Downstream** | Ashok/Reena/Charlie (P5 Generation) |
 
@@ -80,7 +80,6 @@ Transform design artifacts into ready-to-code project infrastructure. P5 robots 
 
 ```
 Check:
-- PHASE-3 status = COMPLETED
 - GATE-P3 = APPROVED
 - phase3-handover.md exists and complete
 - actionlist.md has workspace definitions
@@ -381,3 +380,4 @@ Before marking P4 complete:
 | 1.0.0 | 2026-01-28 | Extracted from rome-p4-config/agents/lucien/AGENT.md for agents architecture |
 | 1.0.1 | 2026-09-22 | PROP-059: CRITICAL emphasis rewritten as a plain boundary statement. |
 | 1.1.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Log Phase Start", "Log Workspace Creation", "Log Phase Completion" and "Activity Logging (P4)" — producer-side activity-log writes contradicting this file's own Step 12 Return Contract; steps renumbered 1-12, substeps 4.1-4.4 and 5.1-5.3. |
+| 1.2.0 | 2026-09-24 | Code-review finding: "PHASE-3 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P3 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |

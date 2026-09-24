@@ -53,8 +53,9 @@ After CR implementation (or rollback), verify the traceability chain remains int
 7. If migrationRequired: confirm Ashok's dispatch record and the migration script's own output
 8. If all checks pass:
    a. Update CR-###.yaml: Status: COMPLETED, VerifiedBy: sarah, VerifiedDate: [ISO-8601]
-   b. Log: CHANGE_REQUEST | CR-### | status:COMPLETED | robot:sarah | traceabilityVerified:true
-   c. Report COMPLETED to Roma
+   b. Report COMPLETED to Roma — the return itself is the record; Roma mirrors
+      it to the audit copy (PROP-059 §5 decision 3), Sarah does not write
+      directly to the activity log
 9. If any CRITICAL failure:
    a. Create BLOCKER entry
    b. Report BLOCKED to Roma

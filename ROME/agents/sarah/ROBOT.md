@@ -137,7 +137,7 @@ Sarah uses validation skills from rome-qa plugin:
 - validate-tech-stack
 - trace-requirements
 - check-ambiguity
-- verify-traceability (extended: validates TRACEABILITY.md **content**, not just presence — per Change Compliance standard)
+- verify-traceability (checks the scanned link-level matrix, PROP-058 — not TRACEABILITY.md, retired)
 - validate-test-coverage
 - quality-gate-p1
 - quality-gate-p2

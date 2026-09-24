@@ -153,43 +153,14 @@ validation_status: PASS
 
 ---
 
-## TRACEABILITY.md Content Validation (GATE-P5)
+## GATE-P5 Traceability Check (PROP-058, supersedes TRACEABILITY.md content validation)
 
-Per Change Compliance standard: at GATE-P5, Sarah validates TRACEABILITY.md **content**, not just presence. A file that exists but contains no REQ-### references FAILS this check.
-
-### Minimum Valid TRACEABILITY.md Structure
-
-```markdown
-# Traceability: [Feature Name]
-
-## Specification Reference
-- SPEC-###: [spec title] (version [N.N])
-
-## Requirements Covered
-- REQ-### — [intent summary]
-- FUNC-### — [feature name]
-- US-### — [story title]
-
-## Implementation Files
-| File | Purpose |
-|------|---------|
-| path/to/file.ts | [what it does] |
-
-## Tests Written
-| Test File | Coverage |
-|-----------|----------|
-| path/to/test.ts | [what scenarios] |
-```
-
-### Content Validation Rules
-
-| Check | Rule | Severity |
-|-------|------|----------|
-| SPEC reference present | File contains `SPEC-###` pattern | CRITICAL |
-| SPEC version current | Referenced spec version matches SPEC-### current version in ARTIFACTS | HIGH |
-| REQ-### listed | File contains at least one `REQ-###` pattern | CRITICAL |
-| Implementation files listed | Implementation Files table not empty | HIGH |
-| Implementation files exist | Listed paths resolve in SOURCE/ | HIGH |
-| Tests listed | Tests Written table not empty | MEDIUM |
-
-**CRITICAL failures block GATE-P5.** HIGH failures block unless Roma documents a justification in the activity log.
+`TRACEABILITY.md` is retired (ROME-PROP-060 D3): two sources for one fact
+was the defect PROP-058 removed. At GATE-P5, Sarah checks the scanned
+link-level matrix instead — `state.json`'s `state.traceability.matrix`,
+produced by `guard-cli scan` from requirement-id comments in `SOURCE/`
+(`gate-decision-standard.md` §3). A requirement is `linked` when it has both
+an implementing/enforcing location and a test location; `partial` or
+`unlinked` requirements BLOCK GATE-P5 STRICT. There is no separate
+content-quality check beyond what the scan itself proves: an id in a
+comment either resolves to a real `path:line` or it does not.

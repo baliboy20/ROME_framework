@@ -8,7 +8,7 @@
 | **Author** | Archie |
 | **Created** | 2026-09-24T00:00:00Z |
 | **Origin** | ROME-DEFECT-003 (role documents carry pre-cutover instructions after PROP-058/059), raised by a cross-session report, re-verified by Archie |
-| **Targets** | `agents/sarah/modes/QA-validator.md`, `agents/sarah/ROBOT.md`, `agents/sarah/skills/verify-change-implementation/SKILL.md`, `agents/talib/modes/P1-aordl.md`, `agents/talib/modes/P2-analysis.md`, `agents/talib/ROBOT.md`, `agents/bootstrap/modes/P0-bootup.md`, `agents/bootstrap/ROBOT.md`, `agents/clara/modes/P3-design.md`, `agents/clara/ROBOT.md`, `agents/pma/modes/P3-design.md`, `agents/pma/ROBOT.md`, `agents/lucien/modes/P4-config.md`, `agents/lucien/skills/scaffold-workspace/SKILL.md`, `agents/roma/procedures/*.md` (five files), `rome-core/VERSION`, `rome-core/migrations/3.5.1-3.5.2/step.md`, `CHANGELOG.md` |
+| **Targets** | `agents/sarah/modes/QA-validator.md`, `agents/sarah/ROBOT.md`, `agents/sarah/skills/verify-change-implementation/SKILL.md`, `agents/sarah/skills/verify-traceability/SKILL.md`, `agents/talib/modes/P1-aordl.md`, `agents/talib/modes/P2-analysis.md`, `agents/talib/ROBOT.md`, `agents/bootstrap/modes/P0-bootup.md`, `agents/bootstrap/ROBOT.md`, `agents/clara/modes/P3-design.md`, `agents/clara/ROBOT.md`, `agents/pma/modes/P3-design.md`, `agents/pma/ROBOT.md`, `agents/lucien/modes/P4-config.md`, `agents/lucien/skills/scaffold-workspace/SKILL.md`, `agents/lucien/ROBOT.md`, `agents/ashok/modes/P5-generation.md`, `agents/ashok/ROBOT.md`, `agents/charlie/modes/P5-generation.md`, `agents/charlie/ROBOT.md`, `agents/reena/modes/P5-generation.md`, `agents/reena/ROBOT.md`, `agents/roma/procedures/*.md` (five files), `rome-core/VERSION`, `rome-core/migrations/3.5.1-3.5.2/step.md`, `CHANGELOG.md` |
 | **Builds On** | ROME-PROP-058 (link-level traceability, scanned matrix), ROME-PROP-059 (dispatch-record gate checks, structured-return blockers) |
 | **Supersedes** | Nothing |
 
@@ -197,6 +197,7 @@ prose to match what PROP-058/059 already made the runtime do.
 2. `sarah/modes/QA-validator.md` P5 matrix remedy names the scanned
    source-comment mechanism, not a `traceabilityEdges` return. ✓
 3. No `TRACEABILITY.md` reference remains anywhere under `ROME/agents/`. ✓
+   (**Was falsely claimed ✓ in v1.0/v1.1 — see §7.**)
 4. No producer-log-write instruction remains anywhere under `ROME/agents/`,
    except the three unresolved items named in §3.5. ✓ (with that exception)
 5. Every `/skill` invoked in the four DEFECT-003 target files' "When to Use
@@ -205,6 +206,62 @@ prose to match what PROP-058/059 already made the runtime do.
 6. Every file the D1 sweep found is either fixed (§3.5) or its remaining gap
    is named, not silently dropped (§3.7). ✓
 
+## 7. Code-review pass — eight defects in this proposal's own fix
+
+`/code-review medium`, run against both commits, found eight real defects in
+this proposal's own work, not in the framework it was fixing. Corroborated
+against `subagent.js` and `state.json`'s schema, not speculative. All eight
+fixed in a third commit; verified by fresh grep after the fix, not by the
+review's word alone.
+
+1. **AC3 was false.** "No `TRACEABILITY.md` reference remains" was verified
+   only against the four DEFECT-003 target files — nine more files
+   (`ashok/`, `charlie/`, `reena`'s ROBOT.md and P5-generation.md, `sarah`'s
+   ROBOT.md and `verify-traceability/SKILL.md`) still required it, still
+   blocked GATE-P5 in their own telling, while Sarah's actual gate no longer
+   checked for it. Fixed: `TRACEABILITY.md` removed from all nine.
+2. **The checker was fixed, the producers were not.** `ashok/`, `charlie/`,
+   `reena/modes/P5-generation.md` still instructed producers to return
+   `traceabilityEdges` with `implements`/`enforces`/`validates` — the exact
+   shape `subagent.js:126-127` rejects under PROP-058. Every P5 run
+   following those docs produced a return the guard threw out. Fixed: all
+   three rewritten to the scanned source-comment mechanism, matching what
+   Sarah's file already said to expect.
+3. **One gate fixed, four left broken in the same file.** Sarah's
+   GATE-P1–P4 entry criteria still read `PHASE-N status = COMPLETED` — the
+   exact field GATE-P5's entry criteria (three sections below) had already
+   been rewritten off. Fixed: all four moved to the dispatch-record form.
+4. **Summary trimmed, procedure not.** Sarah's top-level skills summary was
+   correctly cut to what exists; the detailed per-gate "Skills:" bash blocks
+   two sections below still invoked the removed skill names. Fixed: each
+   block now calls what exists, or states directly that nothing does.
+5. **A second untouched field in the same bullet list.** GATE-P5's own
+   "All P5 features status = COMPLETED" line — one bullet below the one
+   already fixed — named a field that was never in `state.json`'s schema.
+   Fixed: reworded to a read-based check with the `features[]` gap named.
+6. **My own fix instructed something that does nothing.**
+   `amendment-handling.md` told a robot to set a `severity` field on a
+   blocker entry; `subagent.js:322-327`'s `processReturn` keeps only
+   `{id, phase, description, owner, status}` — `severity` is silently
+   dropped. Fixed: the marker now goes in `description` itself
+   (`AMENDMENT: `prefix), the one field that survives.
+7. **A file I edited, two lines past where I stopped.**
+   `verify-change-implementation/SKILL.md` step 8b still logged the old
+   pipe-delimited activity-log format, immediately after steps 6–7 in the
+   same procedure were correctly rewritten. Fixed.
+8. **My own renumbering broke two cross-references.** `pma/ROBOT.md` cited
+   `modes/P3-design.md` "Step 21: Return"; that file's own renumbering
+   (this proposal, §3.5) had already moved Return to Step 20. A second
+   citation inside `P3-design.md` itself pointed at the wrong step for the
+   same reason. Both fixed.
+
+Also found and fixed during verification, not in the original eight: seven
+more instances of the same class as #3 — every P3/P4/P5 producer's own
+Step-1 entry criteria (`pma`, `charlie`, `reena`, `lucien` ×2, `ashok`) still
+had `PHASE-N status = COMPLETED`. Each already had `GATE-P(N-1) = APPROVED`
+as a stronger, sufficient condition immediately below it, so the redundant
+unfollowable line was removed rather than replaced.
+
 ---
 
 ## Revision Log
@@ -212,4 +269,6 @@ prose to match what PROP-058/059 already made the runtime do.
 | Rev | Date (ISO 8601) | Summary |
 |-----|------------------|---------|
 | v1.0 | 2026-09-24T00:00:00Z | Initial: implements ROME-DEFECT-003 D1–D5 for `sarah/modes/QA-validator.md`, `sarah/ROBOT.md`, `talib/modes/P1-aordl.md`, `talib/modes/P2-analysis.md`. D6 (fidelity check) and the remaining twelve files from the D1 sweep scoped and deferred, not fixed. |
+| v1.1 | 2026-09-24T00:00:00Z | Sweep completed in the same session (§3.5): bootstrap, clara, pma, lucien, five roma procedures, talib/ROBOT.md and one sarah skill file fixed. Two residual gaps in `state.json` (no feature/capability tracking, no stale-dispatch detection, no amendment tracking) named in §3.7 rather than invented around. D6 (fidelity check 8a) still not widened — noted in §3.6. |
+| v1.2 | 2026-09-24T00:00:00Z | Code-review pass (§7): eight defects found in this proposal's own v1.0/v1.1 fix, including a false acceptance-criteria claim (AC3) and producer docs (ashok/charlie/reena) never updated to match the checker Sarah's file was fixed to expect. All eight fixed, plus seven more instances of the same "unfollowable PHASE-N field" pattern found across every P3/P4/P5 producer's own entry criteria during verification. |
 | v1.1 | 2026-09-24T00:00:00Z | Sweep completed in the same session (§3.5): bootstrap, clara, pma, lucien, five roma procedures, talib/ROBOT.md and one sarah skill file fixed. Two residual gaps in `state.json` (no feature/capability tracking, no stale-dispatch detection, no amendment tracking) named in §3.7 rather than invented around. D6 (fidelity check 8a) still not widened — noted in §3.6. |

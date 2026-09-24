@@ -5,7 +5,7 @@
 | **Mode UID** | ashok:P5-generation |
 | **Phase** | P5 (Generation - Data Layer) |
 | **Plugin** | rome-p5-generation |
-| **Version** | 1.2.0 |
+| **Version** | 1.4.0 |
 | **Upstream** | Lucien (P4 Config) |
 | **Downstream** | Reena (Backend API) |
 
@@ -69,7 +69,6 @@ Implement the complete database layer from PMA's data dictionary. Generate schem
 
 ```
 Check:
-- PHASE-4 status = COMPLETED
 - GATE-P4 = APPROVED
 - phase4-handover.md exists
 - data-dictionary.yaml exists (ARTIFACTS/_design/data-models/)
@@ -301,43 +300,16 @@ ARTIFACTS/_design/design-decisions/tech-stack.yaml
 - [ ] Database tests pass
 - [ ] Setup scripts work
 
-### Step 13: Create Feature Traceability
-
-**Output:** `SOURCE/[data-workspace]/features/[feature]/TRACEABILITY.md`
-
-GATE-P5 checks for a TRACEABILITY.md per feature; a missing file blocks the gate.
+### Step 13: Complete Feature Specification
 
 Complete the Implementation section of SPEC-### for your layer:
 - List files created with purpose
 - Document rationale for non-obvious choices (one line per decision)
 - Bump spec version and add entry to Change Register
 
-Update TRACEABILITY.md to reference the feature spec:
-
-**Required:**
-```markdown
-# Feature: [Feature Name]
-
-## Design Reference
-- SPEC-### (v1.x): [Feature Name]
-
-## AORDL Traceability
-- REQ-### (AORDL requirement)
-- FUNC-### (P2 feature)
-- UC-### (P3 use case)
-
-## Skills Used
-- /generate-database-schema
-- /generate-orm-models
-- /generate-seed-data
-
-## Artifacts Created
-- migrations/001_initial_schema.sql
-- models/User.ts
-- seeds/dev/users.sql
-```
-
-
+Traceability is no longer a file you write — it is scanned from the
+requirement-id comments you placed in the code and tests themselves (see
+"Traceability" above). There is nothing further to produce here.
 
 ---
 
@@ -349,7 +321,6 @@ All data layer code must be organized by business features:
 SOURCE/[backend_root]/
 └── features/
     ├── [feature_name]/
-    │   ├── TRACEABILITY.md         # ✓ REQUIRED
     │   ├── models/
     │   │   └── [model].[ext]       # Domain models
     │   ├── repositories/
@@ -357,13 +328,6 @@ SOURCE/[backend_root]/
     │   └── migrations/
     │       └── [timestamp]_[desc].sql
 ```
-
-**TRACEABILITY.md must include:**
-- AORDL requirement IDs
-- P2 feature IDs
-- P3 use case IDs
-- Skills used
-- Artifacts created
 
 ---
 
@@ -388,7 +352,6 @@ SOURCE/[backend_root]/
 | Database Tests | SOURCE/[data-workspace]/tests/ | Constraint and validation tests |
 | Setup Scripts | SOURCE/[data-workspace]/scripts/ | Local DB initialization |
 | README.md | SOURCE/[data-workspace]/ | Complete setup documentation |
-| TRACEABILITY.md | SOURCE/[data-workspace]/features/[feature]/ | Feature traceability |
 
 
 ## Coordination
@@ -422,48 +385,41 @@ SOURCE/[backend_root]/
 - [ ] Database tests created and passing
 - [ ] Setup scripts created and working
 - [ ] README documentation complete
-- [ ] Feature traceability files created (TRACEABILITY.md)
 - [ ] Reena notified of completion
 - [ ] Setup validated (can initialize local DB from scratch)
 
 ---
 
-## Return Contract — Traceability Edges (PROP-042)
+## Traceability (PROP-058 — supersedes PROP-042's declared edges)
 
-Return `traceabilityEdges` (not `traceabilityDeltas`). Each schema, model, migration, or test you produce must have at least one edge per requirement it addresses.
+Code and test links are **scanned from source comments**, never declared in
+the return. `subagent.js`'s `validateReturn` rejects any `traceabilityEdges`
+entry with `satisfiesHow` of `implements`, `enforces` or `validates` — two
+sources for one fact is the defect PROP-058 removed.
 
-**P5 Ashok pattern:** schemas and models use `satisfiesHow: implements`; invariant enforcement uses `satisfiesHow: enforces`; tests use `satisfiesHow: validates`.
+For every requirement a schema, model, migration or test addresses, write
+the requirement id in a comment at the point that satisfies it:
 
-```json
-"traceabilityEdges": [
-  {
-    "req": "REQ-003",
-    "reqField": "Invariants[0]",
-    "artifactId": "backend:OrganisationSchema",
-    "artifactKind": "schema",
-    "artifactPath": "SOURCE/backend/database/schemas/organisation_schema.sql",
-    "component": "backend",
-    "satisfiesHow": "implements",
-    "location": "SOURCE/backend/database/schemas/organisation_schema.sql:14"
-  },
-  {
-    "req": "REQ-003",
-    "artifactId": "backend:OrganisationSchemaTest",
-    "artifactKind": "test",
-    "artifactPath": "SOURCE/backend/tests/database/organisation_schema_test.dart",
-    "component": "backend",
-    "satisfiesHow": "validates",
-    "location": "SOURCE/backend/tests/database/organisation_schema_test.dart:22"
-  }
-]
+```sql
+-- REQ-003: Invariants[0] — organisation name uniqueness
+CREATE TABLE organisation (...);
 ```
 
-**Rules:**
-- `artifactId` = `component:LogicalName` (e.g. `backend:OrganisationSchema`, `backend:OrganisationModel`).
-- `component` = the topology component from `tech-stack.yaml` (e.g. `backend`, `mobile`).
-- `location` = `path:line` of the specific declaration/enforcement point, or the test method.
-- Include separate `validates` edges for each test suite that covers a requirement.
-- Every in-scope REQ-### must have ≥1 `implements` or `enforces` edge. GATE-P5 STRICT matrix check requires both `implements` and `validates` edges.
+```dart
+// REQ-003: schema uniqueness constraint, validated
+test('organisation name must be unique', () { ... });
+```
+
+The scanner (`guard-cli scan`, `scan.js`) walks `SOURCE/`, matches the AORDL
+id pattern (`REQ-(?:[A-Z][A-Z0-9]*)?\d{2,3}` by default) inside comments, and
+derives the matrix edge with a real `path:line` location — you do not run it
+yourself or declare its output; Roma runs `guard-cli scan` and it persists to
+`state.json`. Every in-scope REQ-### needs at least one comment at an
+implementing/enforcing location and one at a test location; GATE-P5 STRICT
+blocks on any requirement left `partial` or `unlinked` in the scanned matrix.
+
+A `documents` edge (design-artifact citation, not code/test) is still
+declared normally, if you produce one — that path is unaffected.
 
 ---
 
@@ -474,3 +430,5 @@ Return `traceabilityEdges` (not `traceabilityDeltas`). Each schema, model, migra
 | 1.0.0 | 2026-01-28 | Extracted from rome-p5-generation/agents/ashok/AGENT.md for agents architecture |
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. implements/enforces for schemas, validates for tests. |
 | 1.2.0 | 2026-09-22 | PROP-059: obsolete banner, phase/feature logging, Activity Logging section, notify-Reena step removed; implementation-proposal approval returns BLOCKED for Roma to ask (AX-33); steps renumbered; CRITICAL emphasis rewritten. |
+| 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "Return Contract — Traceability Edges (PROP-042)" was never updated when PROP-058 (v3.5.0) rejected `implements`/`enforces`/`validates` edges — this file still instructed the exact shape `subagent.js` throws out. Replaced with the scanned source-comment mechanism; TRACEABILITY.md requirement removed from the exit checklist (retired, PROP-060 D3). |
+| 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-4 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P4 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Robot UID** | pma |
-| **Version** | 1.2.0 |
+| **Version** | 1.4.0 |
 | **Role** | Project Manager / Architect |
 | **Phase** | P3 (Design) |
 | **Status** | Active |
@@ -146,7 +146,6 @@ STAGE 3: FINALIZATION (Steps 12-19)
 ### Stage 1: Foundation
 
 1. **Verify Entry Criteria**
-   - PHASE-2 status = COMPLETED
    - GATE-P2 = APPROVED
    - phase2-handover.md exists
    - requirements-matrix.yaml exists
@@ -300,7 +299,7 @@ mcp__Seez__close_tab(tab_id)
 ## Blocker Handling
 
 When issues are discovered, add an entry to the `blockers` array of PMA's
-structured return (see "Step 21: Return" in `modes/P3-design.md`); Roma
+structured return (see "Step 20: Return" in `modes/P3-design.md`); Roma
 records it in `state.json`.
 
 ---
@@ -322,3 +321,5 @@ For projects requiring UX design:
 | 1.0.0 | 2026-01-28 | Robot identity extracted from rome-p3-design agent definition |
 | 1.1.0 | 2026-07-17 | v3.2.0/v3.2.1: Required section — binding TDRs (satisfies: TDR-##, deviation path, ROME-AX-29/30) and AIB-P3 production (ROME-AX-27). |
 | 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Log Phase Start"/"Log Phase Completion" steps (renumbered 1-19), the "Activity Log" MCP reference block, and the direct blocker-append instruction — replaced with a pointer to the structured-return form `modes/P3-design.md` already used. |
+| 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: the 1.2.0 pass's own cross-reference to `modes/P3-design.md` "Step 21: Return" pointed at a step number that file's own renumbering had already moved to Step 20. Fixed. |
+| 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-2 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P2 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |

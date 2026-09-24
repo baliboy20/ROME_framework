@@ -130,7 +130,6 @@ All frontend code must be organized by business features:
 SOURCE/lib/
 └── features/
     ├── [feature_name]/
-    │   ├── TRACEABILITY.md         # ✓ REQUIRED
     │   ├── models/
     │   ├── services/
     │   ├── widgets/

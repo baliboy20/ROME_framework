@@ -132,7 +132,6 @@ All data layer code must be organized by business features:
 SOURCE/[backend_root]/
 └── features/
     ├── [feature_name]/
-    │   ├── TRACEABILITY.md         # ✓ REQUIRED
     │   ├── models/
     │   │   └── [model].[ext]       # Domain models
     │   ├── repositories/

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Robot UID** | lucien |
-| **Version** | 1.0.0 |
+| **Version** | 1.2.0 |
 | **Role** | Configuration Specialist |
 | **Phase** | P4 (Config) |
 | **Status** | Active |
@@ -46,7 +46,6 @@
 **Phase:** P4 (Config)
 
 **Entry Criteria:**
-- PHASE-3 status = COMPLETED
 - GATE-P3 = APPROVED
 - phase3-handover.md exists and complete
 - actionlist.md has workspace definitions
@@ -162,6 +161,7 @@ This robot operates under ROME-GOV-BASELINE-A (Universal Operations) and ROME-GO
 |---------|------|---------|
 | 1.0.0 | 2026-01-28 | Robot identity extracted from lucien AGENT.md for agents structure |
 | 1.1.0 | 2026-07-17 | v3.2.0/v3.2.1: Required section — binding TDRs (ROME-AX-29), AIB-P4 with standards-in-force (ROME-AX-27), devRuntimeDiffers declaration in scaffolding-manifest.md (ROME-AX-28). |
+| 1.2.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "PHASE-3 status = COMPLETED" entry criterion named a `state.json` field that does not exist — removed; "GATE-P3 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
 
 ## MCP & Sponsor Communication (ROME-STD-AGENT-ROLES §2/§2.1, PROP-054)
 

@@ -136,7 +136,6 @@ All API code must be organized by business features:
 SOURCE/[backend_root]/
 └── features/
     ├── [feature_name]/
-    │   ├── TRACEABILITY.md         # ✓ REQUIRED
     │   ├── controllers/
     │   │   └── [controller].[ext]  # API endpoints
     │   ├── services/

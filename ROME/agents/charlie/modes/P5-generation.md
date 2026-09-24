@@ -5,7 +5,7 @@
 | **Mode UID** | charlie:P5-generation |
 | **Phase** | P5 (Generation - Frontend/Application Layer) |
 | **Plugin** | rome-p5-generation |
-| **Version** | 1.2.0 |
+| **Version** | 1.4.0 |
 | **Upstream** | Lucien (P4 Config), Reena (Backend API) |
 | **Downstream** | End Users |
 
@@ -85,7 +85,6 @@ Implement the user-facing application based on PMA's architecture and Clara's de
 
 ```
 Check:
-- PHASE-4 status = COMPLETED
 - GATE-P4 = APPROVED
 - phase4-handover.md exists
 - use-cases.md exists (ARTIFACTS/_design/design-decisions/)
@@ -222,7 +221,6 @@ ARTIFACTS/_design/design-decisions/tech-stack.yaml
 SOURCE/lib/
 └── features/
     ├── [feature_name]/              # One folder per business feature
-    │   ├── TRACEABILITY.md         # ✓ REQUIRED
     │   ├── models/
     │   │   └── [model].dart
     │   ├── services/
@@ -438,42 +436,16 @@ class UserService {
 - [ ] No hardcoded API URLs (use environment config)
 - [ ] Application builds without errors
 
-### Step 16: Create Feature Traceability
-
-**Output:** `SOURCE/lib/features/[feature]/TRACEABILITY.md`
-
-GATE-P5 checks for a TRACEABILITY.md per feature; a missing file blocks the gate.
+### Step 16: Complete Feature Specification
 
 Complete the Implementation section of SPEC-### for your layer:
 - List files created with purpose
 - Document rationale for non-obvious choices (one line per decision)
 - Bump spec version and add entry to Change Register
 
-Update TRACEABILITY.md to reference the feature spec:
-
-**Required:**
-```markdown
-# Feature: [Feature Name]
-
-## Design Reference
-- SPEC-### (v1.x): [Feature Name]
-
-## AORDL Traceability
-- REQ-### (AORDL requirement)
-- FUNC-### (P2 feature)
-- UC-### (P3 use case)
-
-## Skills Used
-- /generate-ui-screens
-- /generate-ui-components
-- /generate-api-integration
-
-## Artifacts Created
-- screens/UserListScreen.dart
-- widgets/UserCard.dart
-- services/UserService.dart
-- tests/user_list_test.dart
-```
+Traceability is no longer a file you write — it is scanned from the
+requirement-id comments you placed in the code and tests themselves (see
+"Traceability" above). There is nothing further to produce here.
 
 
 
@@ -505,7 +477,6 @@ Update TRACEABILITY.md to reference the feature spec:
 | Navigation | SOURCE/lib/navigation/ | Route definitions |
 | Tests | SOURCE/test/features/[feature]/ | Widget/component tests, integration tests |
 | README.md | SOURCE/ | Application documentation |
-| TRACEABILITY.md | SOURCE/lib/features/[feature]/ | Feature traceability |
 
 
 ## Coordination
@@ -549,45 +520,36 @@ Update TRACEABILITY.md to reference the feature spec:
 - [ ] Application builds without errors
 - [ ] No hardcoded API URLs (environment config used)
 - [ ] Application documentation complete
-- [ ] Feature traceability files created (TRACEABILITY.md)
 - [ ] Application ready for end users
 
 ---
 
-## Return Contract — Traceability Edges (PROP-042)
+## Traceability (PROP-058 — supersedes PROP-042's declared edges)
 
-Return `traceabilityEdges` (not `traceabilityDeltas`). Each widget, screen, bloc/provider, or test you produce must have at least one edge per requirement it addresses.
+Code and test links are **scanned from source comments**, never declared in
+the return. `subagent.js`'s `validateReturn` rejects any `traceabilityEdges`
+entry with `satisfiesHow` of `implements`, `enforces` or `validates` — two
+sources for one fact is the defect PROP-058 removed.
 
-**P5 Charlie pattern:** screens and widgets use `satisfiesHow: implements`; tests use `satisfiesHow: validates`.
+For every requirement a widget, screen, bloc/provider or test addresses,
+write the requirement id in a comment at the point that satisfies it:
 
-```json
-"traceabilityEdges": [
-  {
-    "req": "REQ-012",
-    "artifactId": "mobile:OrganisationListScreen",
-    "artifactKind": "widget",
-    "artifactPath": "SOURCE/mobile/lib/features/org/screens/organisation_list_screen.dart",
-    "component": "mobile",
-    "satisfiesHow": "implements",
-    "location": "SOURCE/mobile/lib/features/org/screens/organisation_list_screen.dart:25"
-  },
-  {
-    "req": "REQ-012",
-    "artifactId": "mobile:OrganisationListScreenTest",
-    "artifactKind": "test",
-    "artifactPath": "SOURCE/mobile/test/features/org/organisation_list_screen_test.dart",
-    "component": "mobile",
-    "satisfiesHow": "validates",
-    "location": "SOURCE/mobile/test/features/org/organisation_list_screen_test.dart:18"
-  }
-]
+```dart
+// REQ-012: organisation list screen
+class OrganisationListScreen extends StatelessWidget { ... }
 ```
 
-**Rules:**
-- `artifactId` = `component:LogicalName` (e.g. `mobile:OrganisationListScreen`, `web:OrganisationListPage`).
-- `component` = the topology component from `tech-stack.yaml` (e.g. `mobile`, `web`).
-- `location` = `path:line` of the widget class declaration or the test method.
-- Every in-scope REQ-### that has a UI surface must have ≥1 `implements` edge plus ≥1 `validates` edge for GATE-P5 STRICT matrix check.
+```dart
+// REQ-012: validates the list screen renders
+testWidgets('shows organisation list', (tester) async { ... });
+```
+
+The scanner (`guard-cli scan`, `scan.js`) walks `SOURCE/`, matches the AORDL
+id pattern inside comments, and derives the matrix edge with a real
+`path:line` location — you do not run it yourself; Roma runs `guard-cli scan`
+and it persists to `state.json`. Every in-scope REQ-### with a UI surface
+needs at least one comment at the widget/screen declaration and one at a
+test; GATE-P5 STRICT blocks on any requirement left `partial` or `unlinked`.
 
 ---
 
@@ -598,3 +560,5 @@ Return `traceabilityEdges` (not `traceabilityDeltas`). Each widget, screen, bloc
 | 1.0.0 | 2026-01-28 | Extracted from rome-p5-generation/agents/charlie/AGENT.md for agents architecture |
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. implements for screens/widgets, validates for tests. |
 | 1.2.0 | 2026-09-22 | PROP-059: obsolete banner, phase/feature logging, Activity Logging section, completion/gate-request step removed; implementation-proposal approval returns BLOCKED for Roma to ask (AX-33); steps renumbered; CRITICAL emphasis rewritten. |
+| 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "Return Contract — Traceability Edges (PROP-042)" was never updated when PROP-058 (v3.5.0) rejected `implements`/`enforces`/`validates` edges. Replaced with the scanned source-comment mechanism; TRACEABILITY.md requirement removed throughout (retired, PROP-060 D3). |
+| 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-4 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P4 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |

@@ -5,7 +5,7 @@
 | **Mode UID** | pma:P3-design |
 | **Phase** | P3 (Design) |
 | **Plugin** | rome-p3-design |
-| **Version** | 1.3.0 |
+| **Version** | 1.5.0 |
 | **Upstream** | Talib (P2 Analysis) |
 | **Downstream** | Lucien (P4 Config), Ashok/Reena/Charlie (P5 Generation) |
 
@@ -101,7 +101,6 @@ STAGE 3: FINALIZATION (Steps 12-20)
 
 ```
 Check:
-- PHASE-2 status = COMPLETED
 - GATE-P2 = APPROVED
 - phase2-handover.md exists
 - requirements-matrix.yaml exists
@@ -151,7 +150,7 @@ If `state.tdrs` contains APPROVED TDRs with `binds` ∋ P3:
   - To depart (deprecated library, vendor cannot meet a requirement): file a
     deviation via Roma (`recordTdrDeviation` — reason + proposed alternative);
     NEVER design around a TDR silently. Only the sponsor supersedes it (AX-30).
-  - PROPOSED TDRs never bind — list them as open questions in AIB-P3 (Step 18).
+  - PROPOSED TDRs never bind — list them as open questions in AIB-P3 (Step 19).
   - **Precedence:** TDRs (canonical, PROP-052) > technical-brief.yaml MANDATE
     (legacy channel, below) > preferences > PMA selection. Where both a TDR and
     a technical-brief entry cover the same concern, the TDR governs and the
@@ -573,3 +572,5 @@ Return `traceabilityEdges` (not `traceabilityDeltas`). Each design artifact you 
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. P3 uses satisfiesHow:documents with section anchors. |
 | 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Activity Logging (P3)", which contradicted this file's own Step 20 Return Contract (blockers reported in the structured return, not written to a log). |
 | 1.3.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep, continued: removed "Log Phase Start" (old Step 2) and "Log Phase Completion" (old Step 19), which the first 1.2.0 pass missed; "Create Feature Entries" no longer writes to a non-existent activity-log FEATURE type — points to phase3-handover.md instead (no features[] array exists, same gap as roma/procedures/p5-capability-coordination.md); steps renumbered 1-20 throughout, including the 4a-0/4a/4b/4c sub-labels and the Stage overview ranges. |
+| 1.4.0 | 2026-09-24 | Code-review finding: the 4a-0 sub-section's own citation to "AIB-P3 (Step 18)" was wrong after the 1.3.0 renumbering — AIB-P3 production is Step 19, not Step 18. Fixed. |
+| 1.5.0 | 2026-09-24 | Code-review finding: "PHASE-2 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P2 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |

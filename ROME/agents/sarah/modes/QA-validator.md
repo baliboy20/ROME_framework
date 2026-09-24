@@ -5,7 +5,7 @@
 | **Mode UID** | sarah:QA-validator |
 | **Phase** | Quality Gates (All phase transitions) |
 | **Plugin** | rome-qa |
-| **Version** | 1.3.0 |
+| **Version** | 1.4.0 |
 | **Authority** | APPROVE or BLOCK phase transitions |
 
 ---
@@ -121,7 +121,8 @@ Sarah must know these critical file paths for gate validation:
 ### GATE-P1: AORDL Validation
 
 **Entry Criteria:**
-- PHASE-1 status = COMPLETED
+- In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
+  for phase P1 (PROP-059 §5 decision 3)
 - phase1-handover.md exists
 
 **Validation Checks:**
@@ -157,9 +158,9 @@ Sarah must know these critical file paths for gate validation:
 **Skills:**
 ```bash
 /validate-aordl-structure --requirements ARTIFACTS/_requirements/ --mode STRICT
-/check-anti-patterns --requirements ARTIFACTS/_requirements/
-/check-ambiguity --requirements ARTIFACTS/_requirements/
 ```
+Anti-pattern and ambiguity checks have no skill — read the requirements
+directly against the AORDL standard (PROP-060 D5).
 
 **Decision:**
 - **APPROVE:** All checks pass, zero critical gaps
@@ -168,7 +169,8 @@ Sarah must know these critical file paths for gate validation:
 ### GATE-P2: Analysis Validation
 
 **Entry Criteria:**
-- PHASE-2 status = COMPLETED
+- In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
+  for phase P2 (PROP-059 §5 decision 3)
 - phase2-handover.md exists
 - GATE-P1 = APPROVED
 
@@ -212,9 +214,7 @@ Sarah must know these critical file paths for gate validation:
 
 **Skills:**
 ```bash
-/validate-requirements-coverage --matrix ARTIFACTS/_requirements/requirements-matrix.yaml
-/validate-8-dimension-coverage --matrix requirements-matrix.yaml
-/validate-user-stories --stories user-stories.md
+/quality-gate-p2
 ```
 
 **Decision:**
@@ -224,7 +224,8 @@ Sarah must know these critical file paths for gate validation:
 ### GATE-P3: Design Validation
 
 **Entry Criteria:**
-- PHASE-3 status = COMPLETED
+- In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
+  for phase P3 (PROP-059 §5 decision 3)
 - phase3-handover.md exists
 - GATE-P2 = APPROVED
 
@@ -271,11 +272,10 @@ Sarah must know these critical file paths for gate validation:
 
 **Skills:**
 ```bash
-/validate-requirements-coverage --requirements requirements-matrix.yaml --design use-cases.md
-/validate-data-dictionary --dictionary data-dictionary.yaml
-/validate-api-design --api api-design.md --dictionary data-dictionary.yaml
-/validate-tech-stack --stack tech-stack.yaml --requirements requirements-matrix.yaml
+/quality-gate-p3
 ```
+`/validate-data-dictionary` remains callable standalone when only the
+dictionary changed (see "Key QA Validation Skills" above).
 
 **Decision:**
 - **APPROVE:** 100% coverage, all checks pass
@@ -284,7 +284,8 @@ Sarah must know these critical file paths for gate validation:
 ### GATE-P4: Configuration Validation
 
 **Entry Criteria:**
-- PHASE-4 status = COMPLETED
+- In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
+  for phase P4 (PROP-059 §5 decision 3)
 - phase4-handover.md exists
 - GATE-P3 = APPROVED
 
@@ -318,12 +319,8 @@ Sarah must know these critical file paths for gate validation:
    - Getting started instructions clear
 ```
 
-**Skills:**
-```bash
-/validate-workspace-structure --manifest scaffolding-manifest.md
-/validate-environment-config --config environment-config.md
-/validate-security-config --config tech-stack.yaml
-```
+**Skills:** none exist for GATE-P4 — read the workspace manifest and
+environment/security configuration directly (PROP-060 D5).
 
 **Decision:**
 - **APPROVE:** Configuration complete, all checks pass
@@ -335,7 +332,9 @@ Sarah must know these critical file paths for gate validation:
 - In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
   for phase P5 (written by the orchestrator when the producer returns) — BLOCK
   if missing (PROP-059 §5 decision 3)
-- All P5 features status = COMPLETED
+- Every feature PMA listed in `phase3-handover.md` has a corresponding P5
+  implementation — checked by reading, not by a `state.json` field: there is
+  no `features[]` array to query (ROME-PROP-060 §3.7)
 - All tests passing
 - GATE-P4 = APPROVED
 
@@ -381,11 +380,10 @@ Sarah must know these critical file paths for gate validation:
 
 **Skills:**
 ```bash
-/validate-implementation-completeness --actionlist actionlist.md --source SOURCE/
-/validate-test-coverage --source SOURCE/
 /verify-traceability --from AORDL --to Code
-/validate-documentation --source SOURCE/
 ```
+Implementation completeness, test coverage and documentation have no skill —
+read `SOURCE/` against `actionlist.md` directly (PROP-060 D5).
 
 **Decision:**
 - **APPROVE:** All implementation complete, tests passing, traceability intact
@@ -525,3 +523,4 @@ Before issuing BLOCK decision:
 | 1.1.0 | 2026-07-27 | Core Principle hardened: evidence-from-disk rule — never approve from a summary; read state/artifacts/code directly; verdicts must cite what was read; change-scoped runs verify the fix against the recorded observation. (Answers the "should Sarah run in her own session" question: independence via unmediated evidence access, not session topology.) |
 | 1.2.0 | 2026-09-22 | PROP-059 (sponsor decision §5.3): Activity Log Validation at each gate replaced by a state.json dispatch-record check; blockers reported via the structured return; CRITICAL/MANDATORY emphasis rewritten. |
 | 1.3.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003): GATE-P5 entry criteria and the CR verification checklist moved off the composite/per-robot phase record and the activity log the 1.2.0 pass left in place; P5 matrix remedy corrected to source-comment scanning (PROP-058) instead of a rejected `traceabilityEdges` return; `TRACEABILITY.md` requirement dropped (retired, matrix is now the single source); skills list trimmed to what exists under `sarah/skills/`, with GATE-P4 and P5's non-traceability checks marked as having none. |
+| 1.4.0 | 2026-09-24 | Code-review findings on ROME-PROP-060: the 1.3.0 pass fixed GATE-P5's entry criteria but left GATE-P1–P4's own `PHASE-N status = COMPLETED` entry-criteria lines untouched, three sections above the Validation Checks that already used the dispatch-record form — fixed to match. GATE-P5's "All P5 features status = COMPLETED" line named a `state.json` field that does not exist — reworded to a read-based check with the gap stated (no `features[]` array, ROME-PROP-060 §3.7). Each gate's detailed "Skills:" bash block still invoked skills trimmed from the summary list one section up — corrected to the gate-consolidated skills or a direct-read note, matching the summary. |

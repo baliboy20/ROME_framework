@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-002 |
-| **Version** | 4.31 |
+| **Version** | 4.32 |
 | **Date** | 2026-09-24T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Governance |
@@ -327,6 +327,7 @@ This registry MUST be updated when:
 | 3.8 | 2026-03-03T20:00:00Z | Registered ROME-PROP-030 (Roma Robot Documentation Restructure — monolith split, proposal ref removal, capability-based rollback). |
 | 3.9 | 2026-03-04T00:00:00Z | Framework v1.2.1: PROP-030 implemented (Roma doc restructure), proposal reference removal sweep across 20+ operational docs. PATCH bump — no breaking changes. |
 | 4.0 | 2026-03-05T00:00:00Z | Registered ROME-PROP-034 (Phase Plugin Consolidation — retire phase plugins, elevate content to robot plugins and framework standards). Registered ROME-REV-005 (AORDL Ingest Pipeline Gap Review). |
+| 4.32 | 2026-09-24T00:00:00Z | PROP-060 v1.2: code-review pass found eight defects in the proposal's own fix (including a false AC3 claim, and P5 producer docs never updated to the checker their own file was fixed to expect); all eight fixed, plus seven more instances of the same PHASE-N entry-criteria pattern found across every P3/P4/P5 producer during verification. |
 | 4.31 | 2026-09-24T00:00:00Z | PROP-060 v1.1: same-session sweep of every file named in DEFECT-003 D1's secondary list (bootstrap, clara, pma, lucien, five roma procedures, talib/ROBOT.md, one sarah skill). Closes D1-D5 in full. D6 (fidelity check 8a) still open, three low-confidence items left unresolved, sarah/ROBOT.md skill-list drift left as a new unregistered finding. |
 | 4.30 | 2026-09-24T00:00:00Z | PROP-060 implemented (v3.5.2 — PATCH) and moved to implemented-proposals/. Registered ROME-MIG-3.5.1-3.5.2. Closes ROME-DEFECT-003 D1/D2/D4/D5 for sarah/talib and D3 (TRACEABILITY.md retired); D6 and a further 12-file sweep left open, scoped in PROP-060 §3.5. |
 | 4.29 | 2026-09-24T00:00:00Z | Registered ROME-DEFECT-003 (role-doc cutover residue after PROP-058/059 — six open defects from a cross-session report, re-verified). |
