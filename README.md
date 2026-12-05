@@ -80,3 +80,15 @@ Current version: **v3.2.1 "Marcus"** — stable. See
 [CHANGELOG.md](./CHANGELOG.md) for release history and
 `ROME/rome-core/docs/framework-maintenance/uid-registry.md` for the full,
 authoritative document index.
+
+## Licence
+
+ROME is licensed under the [Apache License 2.0](./LICENSE). You may use, modify
+and distribute it, including commercially, provided you keep the licence and
+copyright notices and state any changes you made. See [NOTICE](./NOTICE) for the
+attribution notice and [CONTRIBUTING.md](./CONTRIBUTING.md) for the terms under
+which contributions are accepted.
+
+The "ROME" name and the ROME logo are not covered by that licence. Trademark
+rights are reserved; the licence grants no permission to use the name or logo to
+brand a derived work or to imply endorsement.
