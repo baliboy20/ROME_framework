@@ -76,9 +76,9 @@ ROME_framework_maintenance/
 
 ## Status
 
-Current version: **v3.2.1 "Marcus"** — stable. See
+Current version: **v3.6.1 "Antoninus"** — stable. See
 [CHANGELOG.md](./CHANGELOG.md) for release history and
-`ROME/rome-core/docs/framework-maintenance/uid-registry.md` for the full,
+`ROME_framework_maintenance/governance/uid-registry.md` for the full,
 authoritative document index.
 
 ## Licence

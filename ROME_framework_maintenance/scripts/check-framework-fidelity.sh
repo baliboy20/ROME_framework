@@ -19,11 +19,12 @@ if [[ "${1:-}" == "--quick" ]]; then
   QUICK=true
 fi
 
-# Resolve ROME root (two levels up from this script)
+# Resolve the repo root (two levels up: ROME_framework_maintenance/scripts/ — PROP-064)
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-ROME_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+ROME_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 ROME_CORE="$ROME_ROOT/ROME/rome-core"
-UID_REGISTRY="$ROME_CORE/docs/framework-maintenance/uid-registry.md"
+GOV_DIR="$ROME_ROOT/ROME_framework_maintenance/governance"
+UID_REGISTRY="$GOV_DIR/uid-registry.md"
 LEXICON="$ROME_CORE/docs/foundation/lexicon.md"
 DOCS_DIR="$ROME_CORE/docs"
 PROPOSALS_DIR="$ROME_ROOT/ROME_framework_maintenance/proposals"
@@ -79,7 +80,7 @@ else
       fail "$DOC_UID found in $FILE but NOT in uid-registry.md"
       MISSING_FROM_REGISTRY=$((MISSING_FROM_REGISTRY + 1))
     fi
-  done < <(find "$DOCS_DIR" -name "*.md" -print0 2>/dev/null)
+  done < <(find "$DOCS_DIR" "$GOV_DIR" -name "*.md" -print0 2>/dev/null)
 
   # Check registry entries point to existing files
   while IFS= read -r LINE; do
@@ -112,7 +113,7 @@ if [ ! -f "$UID_REGISTRY" ]; then
 else
   BROKEN_REFS=0
   # Extract all UID references from all docs (excluding registry itself)
-  REFS=$(find "$DOCS_DIR" -name "*.md" ! -path "*uid-registry*" -exec grep -ohE "ROME-[A-Z]+-[A-Z0-9][A-Z0-9-]*" {} \; 2>/dev/null | sort -u || true)
+  REFS=$(find "$DOCS_DIR" "$GOV_DIR" -name "*.md" ! -path "*uid-registry*" -exec grep -ohE "ROME-[A-Z]+-[A-Z0-9][A-Z0-9-]*" {} \; 2>/dev/null | sort -u || true)
 
   while IFS= read -r REF; do
     if [ -z "$REF" ]; then continue; fi
@@ -157,7 +158,7 @@ DRIFT_FOUND=0
 
 for PAT in "${DEPRECATED_PATTERNS[@]}"; do
   # Search in docs (excluding lexicon, which owns the deprecation record)
-  FILES=$(find "$DOCS_DIR" -name "*.md" ! -path "*lexicon*" -exec grep -l "$PAT" {} \; 2>/dev/null | tr '\n' ' ')
+  FILES=$(find "$DOCS_DIR" "$GOV_DIR" -name "*.md" ! -path "*lexicon*" -exec grep -l "$PAT" {} \; 2>/dev/null | tr '\n' ' ')
   if [ -n "$FILES" ]; then
     warn "Deprecated term '$PAT' still used in: $FILES"
     ((DRIFT_FOUND++)) || true
@@ -313,7 +314,8 @@ echo ""
 # Check 7: PROP-054/055 configuration provenance
 # 7a: every agent ROBOT.md declares the consolidated MCP set (Seez inheritance
 #     — PROP-054 Part C; AX-33 fidelity hook).
-# 7b: migration boundary coverage (AX-35): steps under rome-core/migrations/
+# 7b: migration boundary coverage (AX-35; rewritten by PROP-064) — see the block below.
+# (was:) steps under rome-core/migrations/
 #     form a contiguous chain from their lowest `from` to the current framework
 #     version — no unreachable version.
 # ─────────────────────────────────────────────────────────
@@ -333,23 +335,35 @@ if [ "$MISSING_MCP" -eq 0 ]; then
 fi
 
 MIG_DIR="$ROME_CORE/migrations"
+ARCHIVE_DIR="$ROME_ROOT/ROME_framework_maintenance/migration/steps"
 FW_VERSION=$(grep -E '^ROME_FRAMEWORK_VERSION=' "$ROME_CORE/VERSION" | cut -d= -f2)
-if [ ! -d "$MIG_DIR" ]; then
-  fail "7b: rome-core/migrations/ missing (AX-35)"
+# 7b (PROP-064): (i) the shipped tree holds exactly one step, ending at this
+# version; (ii) the whole ladder from 3.0.0 composes from that step plus
+# release tags, through rome-upgrade's own code; (iii) the maintenance archive
+# holds a reading copy of every step.
+SHIPPED=$(ls "$MIG_DIR" 2>/dev/null)
+if [ "$(echo "$SHIPPED" | grep -c .)" -ne 1 ] || [ "${SHIPPED#*-}" != "$FW_VERSION" ]; then
+  fail "7b: rome-core/migrations/ must hold exactly one step ending at v${FW_VERSION}; holds: $(echo $SHIPPED) (AX-35, PROP-064)"
 else
-  CUR=$(ls "$MIG_DIR" | sort -t. -k1,1n -k2,2n -k3,3n | head -1 | cut -d- -f1)
-  HOLE=0
-  while [ "$CUR" != "$FW_VERSION" ]; do
-    NEXT_DIR=$(ls "$MIG_DIR" | grep "^${CUR}-" | head -1)
-    if [ -z "$NEXT_DIR" ]; then
-      fail "7b: no migration step for boundary ${CUR} → … up to v${FW_VERSION} (AX-35: unreachable version)"
-      HOLE=1; break
-    fi
-    CUR="${NEXT_DIR#${CUR}-}"
-  done
-  if [ "$HOLE" -eq 0 ]; then
-    pass "7b: migration steps form a contiguous ladder to v${FW_VERSION} (AX-35)"
-  fi
+  pass "7b(i): shipped tree holds one step, ${SHIPPED} (AX-35)"
+fi
+LADDER_TMP=$(mktemp -d)
+node -e "const {createState,save}=require('$ROME_CORE/orchestrator/state');save('$LADDER_TMP/ARTIFACTS/_orchestration/state.json',createState({project:'fidelity-7b',frameworkVersion:'3.0.0',timestamp:'2026-01-01T00:00:00Z'}),'2026-01-01T00:00:00Z')"
+LADDER_OUT=$(node "$ROME_CORE/orchestrator/rome-upgrade.cjs" "$LADDER_TMP" --ts 2026-01-01T00:00:00Z --to "$FW_VERSION" 2>&1)
+if [ $? -eq 0 ]; then
+  pass "7b(ii): ladder 3.0.0 → v${FW_VERSION} composes from the shipped step and release tags ($(echo "$LADDER_OUT" | grep -c ' from ') steps)"
+else
+  fail "7b(ii): ladder 3.0.0 → v${FW_VERSION} does not compose — $(echo "$LADDER_OUT" | grep -m1 'AX-35' | cut -c1-200)"
+fi
+rm -rf "$LADDER_TMP"
+MISSING_ARCH=""
+for B in $(echo "$LADDER_OUT" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+→[0-9]+\.[0-9]+\.[0-9]+ from' | sed 's/→/-/; s/ from//'); do
+  [ -f "$ARCHIVE_DIR/$B/step.md" ] || MISSING_ARCH="$MISSING_ARCH $B"
+done
+if [ -z "$MISSING_ARCH" ]; then
+  pass "7b(iii): maintenance archive holds every ladder step"
+else
+  fail "7b(iii): ROME_framework_maintenance/migration/steps/ lacks:$MISSING_ARCH"
 fi
 echo ""
 

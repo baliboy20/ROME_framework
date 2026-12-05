@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-LEX-001 |
-| **Version** | 1.13 |
+| **Version** | 1.14 |
 | **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Foundation |
@@ -49,7 +49,7 @@ Centralized definition of all framework-specific terms to ensure terminological 
 | **Change-Scoped Run** | The lifecycle run executing one confirmed CT-1/2/3/5 Change: an Increment tagged `change:{id, ct}` with a CT-scoped routing (e.g. `[P5]` for a defect fix). All gate/seal machinery applies unchanged (ROME-AX-32). | `intent: change` | Amendment mechanism (PROP-054 A.1) |
 | **Blast Radius** | The trace-computed affected set of a Change (components, seeds, reasons), carrying an honest `granularityCeiling` when the trace cannot isolate impact below a level — the path widens rather than pretending precision. | `impact.js#blastRadius` | Scoping record (PROP-054 A.2; ROME-AX-31) |
 | **Convention Level** | The rule-set a Project's artifacts were built under, declared as the framework version at last build/upgrade. The version number IS the rule-set declaration (MAJOR/MINOR ⇔ conventions changed; PATCH convention-neutral). Raised only by the migration ladder (ROME-AX-34). | `state.conventionLevel` | Version surface (PROP-055 A.1) |
-| **Migration Step** | The declared per-version-boundary upgrade unit (`rome-core/migrations/<from>-<to>/step.md`): mechanical `transforms`, non-mechanical `gaps` (closed by `derive` → RECONSTRUCTED, or `sponsor`), and `semantics` notes feeding the Migration Log. A convention-neutral boundary declares `no-op` (ROME-AX-35). | MIG-x.y.z→x.y.z | Upgrade unit (PROP-055 B) |
+| **Migration Step** | The declared per-version-boundary upgrade unit (`<from>-<to>/step.md`; the shipped tree holds only the step ending at the current version, in `rome-core/migrations/`; earlier steps are read from release tags `rome-v*`, PROP-064): mechanical `transforms`, non-mechanical `gaps` (closed by `derive` → RECONSTRUCTED, or `sponsor`), and `semantics` notes feeding the Migration Log. A convention-neutral boundary declares `no-op` (ROME-AX-35). | MIG-x.y.z→x.y.z | Upgrade unit (PROP-055 B) |
 | **Migration Log** | The Project's accumulated semantics ledger (`ARTIFACTS/_orchestration/migration-log.md`): "these artifacts predate rule X" notes agents MUST consult before flagging or altering pre-migration artifacts. | migration-log.md | Anti-drift ledger (PROP-055 C) |
 | **TDR (Technical Decision Record)** | One made technical decision: id, status, scope, one checkable decision sentence, and the phases it binds. APPROVED TDRs from a Reliable carrier constrain producers (ROME-AX-29); PROPOSED TDRs surface as checkpoint questions and never bind. | TDR-## | Decision authority unit (ROME-STD-TECHSPEC; ENT-20) |
 | **Deviation Request** | A producer's recorded request to depart from an APPROVED TDR (reason + proposed alternative), optionally bounded to one scope. Surfaced via the AIB (or blocking sponsor question); only sponsor approval strips authority, and only within the deviation's scope (ROME-AX-30, AX-37). While OPEN it fails `tdrConformance`. Ids minted from a persisted monotonic counter (AX-36). | `state.tdrDeviations[]` DEV-# | TDR override path (PROP-052 §2.5; PROP-056) |
@@ -255,6 +255,7 @@ Per ROME-GOV-011 (Git Conventions). All branch names and commit messages in ROME
 | Version | Date/Time (ISO 8601) | Summary |
 |---------|----------------------|---------|
 | 1.0 | — | Initial issue. (Predates revision logging on this document; reconstructed entry.) |
+| 1.14 | 2026-12-05T00:00:00Z | PROP-064: Migration Step location restated (shipped tree holds the current step only; earlier steps from release tags). |
 | 1.13 | 2026-12-05T00:00:00Z | PROP-063 companion additions: Tandem Validation, Validator Divergence (cross-linked to AX-43, ROME-STD-AORDL §9). |
 | 1.12 | 2026-12-05T00:00:00Z | PROP-062 companion change: **Technical Specs Artifact** marked retired; its content moved to the P4 scaffolding manifest. |
 | 1.11 | 2026-09-22T00:00:00Z | PROP-059 companion additions: Model Tier, Operating Rules (cross-linked to REL-27, ROME-STD-AGENT-ROLES §2/§3). |

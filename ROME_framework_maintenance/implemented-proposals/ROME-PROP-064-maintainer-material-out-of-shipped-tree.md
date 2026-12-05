@@ -4,7 +4,7 @@
 |-------|-------|
 | **UID** | ROME-PROP-064 |
 | **Title** | Governance documents, the fidelity script and all but the current migration step move out of `ROME/`; the upgrade ladder reads past steps from release tags; AX-35 restated |
-| **Status** | Draft |
+| **Status** | Implemented (v3.6.1) |
 | **Author** | Archie |
 | **Created** | 2026-12-05T00:00:00Z |
 | **Origin** | Owner principle 2026-09-23 ("migration steps belong in maintenance; a release carries only its own boundary"), deferred then; sponsor question 2026-12-05 ("is `ROME/rome-core/docs/framework-maintenance/` in the correct place?") |
@@ -242,3 +242,4 @@ step.
 | Rev | Date (ISO 8601) | Summary |
 |-----|------------------|---------|
 | v1.0 | 2026-12-05T00:00:00Z | Draft. Maintainer material in the shipped tree verified per file; three sponsor decisions (destination, past-step source, tag repair); recommended option A reads past migration steps from release tags; AX-35 restated. |
+| v1.1 | 2026-12-05T00:00:00Z | Implemented (v3.6.1). Sponsor decisions: §2.1 recommended; §2.2 option A; §2.3 `rome-v3.5.2` on 873a7e65; tags local only. Deviations: steps read from the newest tag containing them (four early steps are absent from their own tags — written at v3.3.0); `check-skill-citations.cjs` moved too; GOV-007 had no script path to update; README version line corrected (v3.2.1 → v3.6.1). §3.8 eight early MIG UIDs registered. Verification 1–7 run (see CHANGELOG v3.6.1 and the release report). |

@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-005 |
-| **Version** | 1.0 |
-| **Date** | 2025-11-21T00:00:00Z |
+| **Version** | 1.1 |
+| **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Governance |
 | **Author** | Framework Analyst & Architect |
@@ -52,7 +52,7 @@ Tier 0: Foundation (highest authority)
 | Tier | Folder(s) | Purpose | Authority |
 |------|-----------|---------|-----------|
 | 0 | `/foundation/` | Core principles, lexicon, policies | Highest - defines framework identity |
-| 1 | `/framework-maintenance/` | Document management, standards, governance (Archie only) | Governs how framework operates |
+| 1 | `ROME_framework_maintenance/governance/` (outside the shipped tree since PROP-064) | Document management, standards, governance (Archie only) | Governs how framework operates |
 | 1 | `/operational/` | Robot execution baselines, activity log format, sponsor interaction | Runtime execution context |
 | 2 | `/life-cycle/P**/` | Phase specifications, operations guidelines | Defines application development process |
 | 3 | `/robot-templates/` | Robot definitions, operational procedures | Implements framework through agents |
@@ -62,7 +62,9 @@ Tier 0: Foundation (highest authority)
 ```
 /ROME/rome-core/docs/
 ├── foundation/                       # Tier 0 — framework identity
-│   └── lexicon.md
+│   ├── lexicon.md
+│   ├── ontology.md
+│   └── core-principles.md                # ROME-PRIN-001 (moved here by PROP-064)
 │
 ├── operational/                      # Tier 1 — robot execution context
 │   ├── baseline-universal.md             # Tier A: all robots
@@ -71,20 +73,20 @@ Tier 0: Foundation (highest authority)
 │   ├── sponsor-interaction.md
 │   └── mcp-server-dependencies.md
 │
-├── framework-maintenance/            # Tier 1 — Archie only
-│   ├── baseline-governance.md            # Tier C: framework maintenance
-│   ├── document-standards.md
-│   ├── document-architecture.md
-│   ├── document-taxonomy.md
-│   ├── uid-registry.md
-│   ├── amendment-procedures.md
-│   ├── terminology-management.md
-│   ├── framework-fidelity.md
-│   ├── core-principles.md
-│   ├── core-principles-policy.md
-│   └── specs/
-│       ├── skill-framework-specification.md
-│       └── subagent-framework-specification.md
+│
+(Tier 1 "framework maintenance" is NOT in the shipped tree — PROP-064:)
+/ROME_framework_maintenance/governance/   # Tier 1 — Archie only; pruned on a user's fresh clone
+├── baseline-governance.md                # Tier C: framework maintenance
+├── document-standards.md
+├── document-architecture.md
+├── document-taxonomy.md
+├── uid-registry.md
+├── amendment-procedures.md
+├── terminology-management.md
+├── framework-fidelity.md
+└── core-principles-policy.md
+/ROME_framework_maintenance/scripts/      # fidelity check, proof-run comparison, skill-citation check
+/ROME_framework_maintenance/migration/steps/  # reading copy of every migration step
 
 /ROME/agents/                  # Tier 3 — robot definitions
 ├── bootstrap/
@@ -168,7 +170,7 @@ If a downward reference is unavoidable:
 
 | Pattern | Usage | Example |
 |---------|-------|---------|
-| `lowercase-hyphenated/` | Standard folders | `framework-maintenance/` |
+| `lowercase-hyphenated/` | Standard folders | `foundation/` |
 | `P##-name/` | Phase folders | `P01-ingest/` |
 | `lowercase/` | Robot folders | `roma/`, `talib/` |
 
@@ -238,9 +240,9 @@ For any given topic, there is one authoritative source:
 |-------|-----------|----------|
 | Principles | ROME-PRIN-001 | `/foundation/core-principles.md` |
 | Terminology | ROME-LEX-001 | `/foundation/lexicon.md` |
-| Document format | ROME-GOV-001 | `/framework-maintenance/document-standards.md` |
-| Document structure | ROME-GOV-005 | `/framework-maintenance/document-architecture.md` |
-| UIDs | ROME-GOV-002 | `/framework-maintenance/uid-registry.md` |
+| Document format | ROME-GOV-001 | `/ROME_framework_maintenance/governance/document-standards.md` |
+| Document structure | ROME-GOV-005 | `/ROME_framework_maintenance/governance/document-architecture.md` |
+| UIDs | ROME-GOV-002 | `/ROME_framework_maintenance/governance/uid-registry.md` |
 | Robot behavior | ROME-ROBOT-### | `/agents/[name]/ROBOT.md` |
 | Activity logging | ROME-GOV-008 | `/operational/activity-log-format.md` |
 
@@ -265,3 +267,12 @@ Quarterly review:
 2. Reference integrity - any broken links?
 3. Hierarchy compliance - any violations introduced?
 4. Naming drift - any non-compliant names?
+
+---
+
+## Revision History
+
+| Version | Date | Summary |
+|---------|------|---------|
+| 1.0 | 2025-11-21T00:00:00Z | Initial document. |
+| 1.1 | 2026-12-05T00:00:00Z | ROME-PROP-064: Tier 1 framework-maintenance documents moved out of the shipped tree to `ROME_framework_maintenance/governance/`; `core-principles.md` (ROME-PRIN-001) to `docs/foundation/`; folder tree, tier table, naming example and reference table rewritten. Revision history added (previously absent). |

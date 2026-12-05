@@ -104,19 +104,54 @@ console.log('changes + upgrade regression:');
   fs.rmSync(dir, { recursive: true, force: true });
 })();
 
-// AX-35 — the ladder refuses any boundary without a shipped step (never guesses).
+// AX-35 — the ladder refuses any boundary it cannot find (never guesses).
+// PROP-064: the shipped tree holds only the current step; earlier steps come
+// from release tags. These tests build a throwaway git repo with tagged steps
+// so they do not depend on this clone's tags.
 (() => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rome-ax35-'));
-  const s = createState({ project: 'lad', frameworkVersion: '2.0.0', timestamp: TS }); // no 2.0.0→x step shipped
-  save(path.join(dir, 'ARTIFACTS/_orchestration/state.json'), s, TS);
-  const r = (() => { try { execFileSync('node', [path.join(__dirname, '..', 'rome-upgrade.cjs'), dir, '--ts', TS, '--to', '3.2.1'], { encoding: 'utf8' }); return { code: 0 }; } catch (e) { return { code: e.status, out: String(e.stderr) }; } })();
-  ok('AX-35 missing boundary step → upgrade refuses, never guesses', r.code !== 0 && /AX-35/.test(r.out || ''));
-  // and the shipped contiguous ladder 3.0.0→3.2.1 composes clean (retro steps)
-  const s2 = createState({ project: 'lad2', frameworkVersion: '3.0.0', timestamp: TS });
-  save(path.join(dir, 'ARTIFACTS/_orchestration/state.json'), s2, TS);
-  const out = execFileSync('node', [path.join(__dirname, '..', 'rome-upgrade.cjs'), dir, '--ts', TS, '--to', '3.2.1'], { encoding: 'utf8' });
-  ok('AX-35 retro ladder 3.0.0→3.2.1 composes (4 boundaries, dry run)', /3\.0\.0→3\.1\.0/.test(out) && /3\.2\.0→3\.2\.1 \(no-op\)/.test(out));
-  fs.rmSync(dir, { recursive: true, force: true });
+  const UP = path.join(__dirname, '..', 'rome-upgrade.cjs');
+  const run = (dir, to, env) => { try { return { code: 0, out: execFileSync('node', [UP, dir, '--ts', TS, '--to', to], { encoding: 'utf8', env: { ...process.env, ...env } }) }; } catch (e) { return { code: e.status, out: String(e.stderr) + String(e.stdout) }; } };
+  const step = (b, noop) => `# MIG-${b}\n\n## applies\n${b}\n\n${noop ? '## declaration\nno-op\n\n' : ''}## transforms\nNone.\n\n## gaps\nNone.\n\n## semantics\n- fixture step ${b}\n`;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rome-ax35-'));
+  const repo = path.join(root, 'repo'); const mig = path.join(repo, 'ROME/rome-core/migrations');
+  const g = (...a) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { stdio: 'pipe' });
+  fs.mkdirSync(repo, { recursive: true }); g('init', '-q');
+  // Each release keeps only its own step, as after PROP-064; 3.0.0-3.1.0 first appears at 3.1.1 (written late, as PROP-055 did).
+  const release = (tag, steps) => {
+    fs.rmSync(mig, { recursive: true, force: true });
+    for (const [b, noop] of steps) { fs.mkdirSync(path.join(mig, b), { recursive: true }); fs.writeFileSync(path.join(mig, b, 'step.md'), step(b, noop)); }
+    g('add', '-A'); g('commit', '-q', '--allow-empty', '-m', tag); g('tag', tag);
+  };
+  release('rome-v3.1.0', []);
+  release('rome-v3.1.1', [['3.0.0-3.1.0'], ['3.1.0-3.1.1']]);
+  release('rome-v3.2.0', [['3.1.1-3.2.0']]);
+  const shipped = path.join(root, 'shipped'); fs.mkdirSync(path.join(shipped, '3.2.0-3.2.1'), { recursive: true });
+  fs.writeFileSync(path.join(shipped, '3.2.0-3.2.1', 'step.md'), step('3.2.0-3.2.1', true));
+  const env = { ROME_MIGRATIONS_DIR: shipped, ROME_TAG_REPO: repo, ROME_TAG_PREFIX: 'ROME' };
+
+  const dir = path.join(root, 'proj');
+  save(path.join(dir, 'ARTIFACTS/_orchestration/state.json'), createState({ project: 'lad', frameworkVersion: '2.0.0', timestamp: TS }), TS);
+  const r0 = run(dir, '3.2.1', env);
+  ok('AX-35 missing boundary step → upgrade refuses, never guesses', r0.code !== 0 && /AX-35/.test(r0.out));
+
+  save(path.join(dir, 'ARTIFACTS/_orchestration/state.json'), createState({ project: 'lad2', frameworkVersion: '3.0.0', timestamp: TS }), TS);
+  const r1 = run(dir, '3.2.1', env);
+  ok('AX-35 ladder 3.0.0→3.2.1 composes from release tags + the shipped step (dry run)',
+    r1.code === 0 && /3\.0\.0→3\.1\.0/.test(r1.out) && /3\.2\.0→3\.2\.1 \(no-op\)/.test(r1.out));
+  ok('AX-35 past steps are read from the newest tag containing them; current step from the shipped tree',
+    /3\.0\.0→3\.1\.0 from tag rome-v3\.1\.1/.test(r1.out) && /3\.1\.1→3\.2\.0 from tag rome-v3\.2\.0/.test(r1.out) && /3\.2\.0→3\.2\.1 from shipped/.test(r1.out));
+
+  g('tag', '-d', 'rome-v3.2.0');
+  const r2 = run(dir, '3.2.1', env);
+  ok('AX-35 tag missing for a boundary → refuse with the reason', r2.code !== 0 && /AX-35/.test(r2.out) && /3\.1\.1 → \?/.test(r2.out) && /no tag contains it/.test(r2.out));
+
+  const notGit = path.join(root, 'zip'); fs.mkdirSync(notGit);
+  const r3 = run(dir, '3.2.1', { ...env, ROME_TAG_REPO: notGit });
+  ok('AX-35 no git clone and more than one boundary → refuse, naming the reason', r3.code !== 0 && /AX-35/.test(r3.out) && /not inside a git clone/.test(r3.out));
+  save(path.join(dir, 'ARTIFACTS/_orchestration/state.json'), createState({ project: 'lad3', frameworkVersion: '3.2.0', timestamp: TS }), TS);
+  const r4 = run(dir, '3.2.1', { ...env, ROME_TAG_REPO: notGit });
+  ok('AX-35 no git clone, one boundary → the shipped step alone suffices', r4.code === 0 && /3\.2\.0→3\.2\.1 from shipped/.test(r4.out));
+  fs.rmSync(root, { recursive: true, force: true });
 })();
 
 // ── PROP-054 v1.4: queue priority + stash ────────────────────────────────────

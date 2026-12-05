@@ -202,7 +202,7 @@ grep "CR-001" ARTIFACTS/activity-log.txt
 # (review PostToolUse hook warnings in session transcripts)
 
 # 5. Fidelity check
-bash ROME/rome-core/scripts/check-framework-fidelity.sh --quick
+bash ROME_framework_maintenance/scripts/check-framework-fidelity.sh --quick
 ```
 
 ---

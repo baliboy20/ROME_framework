@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-002 |
-| **Version** | 4.39 |
+| **Version** | 4.40 |
 | **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Governance |
@@ -86,8 +86,8 @@ Normative cross-cutting standards extracted per PROP-034 Track A. Enforced mecha
 
 | UID | Document | Location | Status |
 |-----|----------|----------|--------|
-| ROME-PRIN-001 | Core Principles | `/ROME/rome-core/docs/framework-maintenance/core-principles.md` | Draft |
-| ROME-IMPL-001 | Core Principles Policy | `/ROME/rome-core/docs/framework-maintenance/core-principles-policy.md` | Draft |
+| ROME-PRIN-001 | Core Principles | `/ROME/rome-core/docs/foundation/core-principles.md` | Draft |
+| ROME-IMPL-001 | Core Principles Policy | `/ROME_framework_maintenance/governance/core-principles-policy.md` | Draft |
 | ROME-LEX-001 | Lexicon | `/ROME/rome-core/docs/foundation/lexicon.md` | Draft |
 | ROME-ONT-001 | Ontology & Axiom Set | `/ROME/rome-core/docs/foundation/ontology.md` | Active |
 
@@ -102,20 +102,20 @@ Normative cross-cutting standards extracted per PROP-034 Track A. Enforced mecha
 
 | UID | Document | Location | Status |
 |-----|----------|----------|--------|
-| ROME-GOV-001 | Document Standards | `/ROME/rome-core/docs/framework-maintenance/document-standards.md` | Draft |
-| ROME-GOV-002 | UID Registry | `/ROME/rome-core/docs/framework-maintenance/uid-registry.md` | Draft |
-| ROME-GOV-003 | Amendment Procedures | `/ROME/rome-core/docs/framework-maintenance/amendment-procedures.md` | Draft |
-| ROME-GOV-004 | Terminology Management | `/ROME/rome-core/docs/framework-maintenance/terminology-management.md` | Draft |
-| ROME-GOV-005 | Document Architecture | `/ROME/rome-core/docs/framework-maintenance/document-architecture.md` | Draft |
+| ROME-GOV-001 | Document Standards | `/ROME_framework_maintenance/governance/document-standards.md` | Draft |
+| ROME-GOV-002 | UID Registry | `/ROME_framework_maintenance/governance/uid-registry.md` | Draft |
+| ROME-GOV-003 | Amendment Procedures | `/ROME_framework_maintenance/governance/amendment-procedures.md` | Draft |
+| ROME-GOV-004 | Terminology Management | `/ROME_framework_maintenance/governance/terminology-management.md` | Draft |
+| ROME-GOV-005 | Document Architecture | `/ROME_framework_maintenance/governance/document-architecture.md` | Draft |
 | ROME-GOV-006 | Sponsor Interaction | `/ROME/rome-core/docs/operational/sponsor-interaction.md` | Active |
-| ROME-GOV-007 | Framework Fidelity | `/ROME/rome-core/docs/framework-maintenance/framework-fidelity.md` | Draft |
+| ROME-GOV-007 | Framework Fidelity | `/ROME_framework_maintenance/governance/framework-fidelity.md` | Draft |
 | ROME-GOV-008 | Activity Log Format | `/ROME/rome-core/docs/operational/activity-log-format.md` | Draft |
 | ROME-GOV-009 | MCP Server Dependencies | `/ROME/rome-core/docs/operational/mcp-server-dependencies.md` | Draft |
-| ROME-GOV-010 | Document Taxonomy | `/ROME/rome-core/docs/framework-maintenance/document-taxonomy.md` | Draft |
+| ROME-GOV-010 | Document Taxonomy | `/ROME_framework_maintenance/governance/document-taxonomy.md` | Draft |
 | ROME-GOV-BASELINE | Robot Baseline (Monolithic) | `/ROME/rome-core/docs/governance/robot-baseline.md` | Deprecated |
 | ROME-GOV-BASELINE-A | Baseline: Universal | `/ROME/rome-core/docs/operational/baseline-universal.md` | Draft |
 | ROME-GOV-BASELINE-B | Baseline: Coordination | `/ROME/rome-core/docs/operational/baseline-coordination.md` | Draft |
-| ROME-GOV-BASELINE-C | Baseline: Governance | `/ROME/rome-core/docs/framework-maintenance/baseline-governance.md` | Draft |
+| ROME-GOV-BASELINE-C | Baseline: Governance | `/ROME_framework_maintenance/governance/baseline-governance.md` | Draft |
 | ROME-GOV-011 | Git Conventions | `/ROME/rome-core/docs/operational/git-conventions.md` | Draft |
 
 ### Configuration Documents
@@ -219,13 +219,22 @@ Relocated in v2.0 (PROP-035): `robot-templates/<robot>/CLAUDE.md` → `agents/<a
 | ROME-PROP-061 | Clara role kind (validator → producer) and dispatch path (PMA-spawned → Roma-dispatched) corrected across standards, role docs and tests | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-061-clara-role-kind-and-dispatch.md` | Implemented (v3.5.3) |
 | ROME-PROP-062 | Skill catalogue reconciliation — every role's cited skills match its skills folder; Parse Server retired; CR-protocol skills retired; fidelity 8d | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-062-skill-catalogue-reconciliation.md` | Implemented (v3.5.4) |
 | ROME-PROP-063 | Tandem AORDL validation — independent Node and Go validators must agree (AX-43 proposed) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-063-tandem-aordl-validator.md` | Implemented (v3.6.0) |
-| ROME-PROP-064 | Maintainer material leaves the shipped tree — governance docs and fidelity tooling to `ROME_framework_maintenance/`, ROME-PRIN-001 to `docs/foundation/`, past migration steps read from release tags (AX-35 restated) | `/ROME_framework_maintenance/proposals/ROME-PROP-064-maintainer-material-out-of-shipped-tree.md` | Draft |
+| ROME-PROP-064 | Maintainer material leaves the shipped tree — governance docs and fidelity tooling to `ROME_framework_maintenance/`, ROME-PRIN-001 to `docs/foundation/`, past migration steps read from release tags (AX-35 restated) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-064-maintainer-material-out-of-shipped-tree.md` | Implemented (v3.6.1) |
 | ROME-PROP-057 | Formal Workflows (FLOW artifacts above AORDL) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-057-formal-workflows.md` | Implemented (v3.4.0) |
-| ROME-MIG-3.5.0-3.5.1 | Migration step 3.5.0→3.5.1 (PROP-059; no transforms, no gaps) | `/ROME/rome-core/migrations/3.5.0-3.5.1/step.md` | Active |
-| ROME-MIG-3.5.1-3.5.2 | Migration step 3.5.1→3.5.2 (PROP-060; no transforms, no gaps) | `/ROME/rome-core/migrations/3.5.1-3.5.2/step.md` | Active |
-| ROME-MIG-3.5.2-3.5.3 | Migration step 3.5.2→3.5.3 (PROP-061) | `/ROME/rome-core/migrations/3.5.2-3.5.3/step.md` | Active |
-| ROME-MIG-3.5.3-3.5.4 | Migration step 3.5.3→3.5.4 (PROP-062) | `/ROME/rome-core/migrations/3.5.3-3.5.4/step.md` | Active |
-| ROME-MIG-3.5.4-3.6.0 | Migration step 3.5.4→3.6.0 (PROP-063) | `/ROME/rome-core/migrations/3.5.4-3.6.0/step.md` | Active |
+| ROME-MIG-3.0.0-3.1.0 | Migration step 3.0.0→3.1.0 (PROP-055 retro; registered late by PROP-064) | `/ROME_framework_maintenance/migration/steps/3.0.0-3.1.0/step.md` | Active |
+| ROME-MIG-3.1.0-3.1.1 | Migration step 3.1.0→3.1.1 (PROP-055 retro; registered late by PROP-064) | `/ROME_framework_maintenance/migration/steps/3.1.0-3.1.1/step.md` | Active |
+| ROME-MIG-3.1.1-3.2.0 | Migration step 3.1.1→3.2.0 (PROP-055 retro; registered late by PROP-064) | `/ROME_framework_maintenance/migration/steps/3.1.1-3.2.0/step.md` | Active |
+| ROME-MIG-3.2.0-3.2.1 | Migration step 3.2.0→3.2.1 (PROP-055 retro; registered late by PROP-064) | `/ROME_framework_maintenance/migration/steps/3.2.0-3.2.1/step.md` | Active |
+| ROME-MIG-3.2.1-3.3.0 | Migration step 3.2.1→3.3.0 (PROP-054/055; registered late by PROP-064) | `/ROME_framework_maintenance/migration/steps/3.2.1-3.3.0/step.md` | Active |
+| ROME-MIG-3.3.0-3.3.1 | Migration step 3.3.0→3.3.1 (PROP-056; registered late by PROP-064) | `/ROME_framework_maintenance/migration/steps/3.3.0-3.3.1/step.md` | Active |
+| ROME-MIG-3.3.1-3.4.0 | Migration step 3.3.1→3.4.0 (PROP-057; registered late by PROP-064) | `/ROME_framework_maintenance/migration/steps/3.3.1-3.4.0/step.md` | Active |
+| ROME-MIG-3.4.0-3.5.0 | Migration step 3.4.0→3.5.0 (PROP-058; registered late by PROP-064) | `/ROME_framework_maintenance/migration/steps/3.4.0-3.5.0/step.md` | Active |
+| ROME-MIG-3.5.0-3.5.1 | Migration step 3.5.0→3.5.1 (PROP-059; no transforms, no gaps) | `/ROME_framework_maintenance/migration/steps/3.5.0-3.5.1/step.md` | Active |
+| ROME-MIG-3.5.1-3.5.2 | Migration step 3.5.1→3.5.2 (PROP-060; no transforms, no gaps) | `/ROME_framework_maintenance/migration/steps/3.5.1-3.5.2/step.md` | Active |
+| ROME-MIG-3.5.2-3.5.3 | Migration step 3.5.2→3.5.3 (PROP-061) | `/ROME_framework_maintenance/migration/steps/3.5.2-3.5.3/step.md` | Active |
+| ROME-MIG-3.5.3-3.5.4 | Migration step 3.5.3→3.5.4 (PROP-062) | `/ROME_framework_maintenance/migration/steps/3.5.3-3.5.4/step.md` | Active |
+| ROME-MIG-3.5.4-3.6.0 | Migration step 3.5.4→3.6.0 (PROP-063) | `/ROME_framework_maintenance/migration/steps/3.5.4-3.6.0/step.md` | Active |
+| ROME-MIG-3.6.0-3.6.1 | Migration step 3.6.0→3.6.1 (PROP-064) | `/ROME/rome-core/migrations/3.6.0-3.6.1/step.md` | Active |
 | ROME-STD-FLOW | Flow Standard (formal workflow artifacts) | `/ROME/rome-core/docs/standards/flow-standard.md` | Active |
 | ROME-DISC-001 | Discussion — OWL Ontological Definitions for ROME | published artifact (claude.ai/code/artifact/62d7cc6e-1e99-4137-85e8-48fe9ccfded5) | Discussion |
 | ROME-DISC-002 | Discussion — Rule Bloat Review | `/ROME_framework_maintenance/discussions/ROME-DISC-002-rule-bloat-review.md` | Discussion |
@@ -334,6 +343,7 @@ This registry MUST be updated when:
 | 3.7 | 2026-02-28T00:00:00Z | Registered ROME-PROP-029 (P5 Completion Enforcement — composite PHASE-5 event, GATE-P5 mandate, zero-timestamp rejection). |
 | 3.8 | 2026-03-03T20:00:00Z | Registered ROME-PROP-030 (Roma Robot Documentation Restructure — monolith split, proposal ref removal, capability-based rollback). |
 | 3.9 | 2026-03-04T00:00:00Z | Framework v1.2.1: PROP-030 implemented (Roma doc restructure), proposal reference removal sweep across 20+ operational docs. PATCH bump — no breaking changes. |
+| 4.40 | 2026-12-05T00:00:00Z | PROP-064 implemented (v3.6.1 — PATCH) and moved to implemented-proposals/. Registry moved to ROME_framework_maintenance/governance/; governance paths repointed; ROME-PRIN-001 to docs/foundation/; past MIG rows repointed to the maintenance archive; ROME-MIG-3.0.0-3.1.0 … 3.4.0-3.5.0 registered (late). Registered ROME-MIG-3.6.0-3.6.1. |
 | 4.39 | 2026-12-05T00:00:00Z | PROP-063 implemented (v3.6.0 "Antoninus" — MINOR) and moved to implemented-proposals/. Registered ROME-MIG-3.5.4-3.6.0. |
 | 4.38 | 2026-12-05T00:00:00Z | PROP-062 implemented (v3.5.4 — PATCH) and moved to implemented-proposals/. Registered ROME-MIG-3.5.3-3.5.4. |
 | 4.37 | 2026-12-05T00:00:00Z | PROP-061 implemented (v3.5.3 — PATCH) and moved to implemented-proposals/. Registered ROME-MIG-3.5.2-3.5.3. |

@@ -2,6 +2,59 @@
 
 All notable changes to the ROME Framework will be documented in this file.
 
+## [2026-12-05] - v3.6.1 — maintainer material leaves the shipped tree (PROP-064)
+
+PATCH. Convention change: NO (MIG-3.6.0→3.6.1 is a declared no-op).
+
+### Why
+Every project's `.rome/` copied maintainer-only material: ten governance
+documents, the fidelity script and every migration step since 3.0.0. None of it
+is used to build an app. The folder name `framework-maintenance/` also
+overlapped `ROME_framework_maintenance/`.
+
+### Moved
+- Nine governance documents (ROME-GOV-001/002/003/004/005/007/010,
+  ROME-GOV-BASELINE-C, ROME-IMPL-001) → `ROME_framework_maintenance/governance/`.
+  UIDs unchanged.
+- `core-principles.md` (ROME-PRIN-001), which runtime documents cite, →
+  `ROME/rome-core/docs/foundation/`.
+- `check-framework-fidelity.sh`, `compare-proof-runs.cjs` and
+  `check-skill-citations.cjs` → `ROME_framework_maintenance/scripts/`. Archie's
+  SessionStart hook and the taskflow test plan point there.
+- Migration steps: the shipped tree keeps only `3.6.0-3.6.1`. Every step has a
+  reading copy in `ROME_framework_maintenance/migration/steps/`.
+
+### Changed
+- `rome-upgrade.cjs`: past steps are read from release tags — for each
+  boundary, the newest `rome-v*` tag whose tree contains it. The brief and the
+  migration log name each step's source. A missing boundary is refused with
+  the reason: no git clone, no tags, or no tag contains it.
+- AX-35 restated (ontology 1.13); lexicon 1.14 Migration Step.
+- Fidelity 7b: (i) one shipped step, ending at this version; (ii) the ladder
+  3.0.0 → current composes through `rome-upgrade.cjs`; (iii) the archive holds
+  every step. Checks 1–3 scan `docs/` and `governance/`.
+- PMA P3 1.8.0, Step 19: plain-language citation ROME-GOV-001 → ROME-AX-33,
+  ROME-GOV-006.
+- ROME-GOV-005 1.1: tier table, folder tree and references rewritten.
+- Registry: paths repointed; eight early migration steps (3.0.0→3.5.0)
+  registered for the first time.
+- Tags created locally: `rome-v3.5.0`…`rome-v3.5.2` (repair) and
+  `rome-v3.5.3`, `rome-v3.5.4`, `rome-v3.6.0`, `rome-v3.6.1`. Not pushed.
+- `rome-migrator` command: fetches tags; describes the step sources.
+
+### Deviation from the proposal
+- §3.3 said a step is read from the tag of its target version. Four early steps
+  (3.0.0→3.2.1) were written later, at v3.3.0, so they are absent from their
+  own tags. The ladder reads each step from the newest tag that contains it.
+- `check-skill-citations.cjs` (added by PROP-062 after the draft) moved with
+  the fidelity script.
+- ROME-GOV-007 names no script path, so it needed no edit.
+
+### Until tags are pushed
+Users of the published repository have no `rome-v3.5.1`+ tags. A project
+behind by more than one boundary cannot upgrade from such a clone until the
+tags are pushed.
+
 ## [2026-12-05] - v3.6.0 "Antoninus" — tandem AORDL validation (PROP-063)
 
 MINOR. Convention change: YES. The P1 `aordl` fact now means "two
