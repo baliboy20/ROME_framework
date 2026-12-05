@@ -147,7 +147,7 @@ Wait for Sarah decision:
 Check:
 - PHASE-4 = COMPLETED
 - All workspaces from actionlist.md exist
-- technical-specs.md exists
+- scaffolding-manifest.md exists (records workspace details; ROME-PROP-062 retired technical-specs.md)
 - phase4-handover.md exists
 - CI/CD configured
 - Environment config complete
@@ -178,7 +178,7 @@ entry criteria, ROME-DEFECT-003 D4, ROME-PROP-060):
 1. Verify every capability robot's `state.json` `dispatch[]` entry for phase
    P5 has status COMPLETE (written by the orchestrator when each returned).
 2. Publish Seez notification requesting GATE-P5 from Sarah.
-3. **Do NOT initiate CR-### or close the project until GATE-P5 = APPROVED is
+3. **Do NOT begin a change-scoped run or close the project until GATE-P5 = APPROVED is
    recorded in `state.json`.**
 
 **Transition Check:**

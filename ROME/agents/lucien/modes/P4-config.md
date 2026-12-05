@@ -5,7 +5,7 @@
 | **Mode UID** | lucien:P4-config |
 | **Phase** | P4 (Config) |
 | **Plugin** | rome-p4-config |
-| **Version** | 1.2.0 |
+| **Version** | 1.3.0 |
 | **Upstream** | PMA (P3 Design) |
 | **Downstream** | Ashok/Reena/Charlie (P5 Generation) |
 
@@ -19,43 +19,33 @@ Transform design artifacts into ready-to-code project infrastructure. P5 robots 
 
 ### Key P4 Configuration Skills
 
-**Project Scaffolding:**
-- `/scaffold-workspace` - Create workspace directory structure
-- `/init-project` - Initialize project with technology stack
-- `/install-dependencies` - Install required packages
-- `/create-config-files` - Generate build, lint, test configuration — test config derives from each capability's `testing` block in tech-stack.yaml (v3.1.1); Lucien materialises the declared framework/command, he does not select one independently
-- `/validate-workspace-structure` - Check workspace completeness
+Each skill below exists under `agents/lucien/skills/`.
 
-**Data Workspace Preparation:**
-- `/prepare-data-workspace` - Create migrations/models/seeds directories
-- `/create-db-connection-template` - Generate .env.example for database
-- `/validate-db-structure` - Check data workspace readiness for Ashok
+**Project Scaffolding:**
+- `/scaffold-workspace` - Create workspace directory structure, initialise each project from tech-stack.yaml, install dependencies
+- `/configure-build-system` - Generate build and lint configuration and build scripts
+- `/setup-test-framework` - Generate test configuration — derives from each capability's `testing` block in tech-stack.yaml (v3.1.1); Lucien materialises the declared framework/command, he does not select one independently
 
 **CI/CD Configuration:**
-- `/setup-cicd-pipeline` - Create pipeline configuration files
-- `/configure-build-stages` - Define CI/CD stages (lint, test, build, deploy)
-- `/document-pipeline` - Create CI/CD documentation
-- `/validate-pipeline-syntax` - Check YAML/config syntax
+- `/setup-cicd-pipeline` - Create pipeline configuration files and CI/CD documentation
+- `/configure-build-system` - Define CI/CD build stages (lint, test, build) the pipeline runs
 
 **Environment Configuration:**
-- `/configure-environments` - Define dev/test/staging/prod environments
-- `/create-env-templates` - Generate .env.example files
-- `/document-environment-setup` - Create setup instructions
-- `/validate-env-config` - Check environment configuration completeness
+- `/configure-environment` - Define dev/test/staging/prod environments; generate .env.example files and other environment config files, including the data-workspace database connection template
 
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
+**Validation and Documentation:**
+- `/validate-workspace-structure` - Check workspace completeness, data-workspace readiness for Ashok, environment configuration completeness and pipeline YAML/config syntax
+- `/create-scaffolding-manifest` - Record every created artifact, the workspace technical details (stack, directory structure, build commands, environment variables), environment setup and pipeline documentation, and the GATE-P4 verification checklist
 
 ### When to Use Skills
 
 **During P4 Configuration:**
 1. After reading P3 outputs → `/scaffold-workspace --workspace backend --tech nodejs`
-2. Prepare data workspace → `/prepare-data-workspace --workspace data --database postgresql`
+2. Configure build and tests → `/configure-build-system`, `/setup-test-framework` per workspace
 3. Setup CI/CD → `/setup-cicd-pipeline --platform github-actions --stages lint,test,deploy`
-4. Configure environments → `/configure-environments --envs dev,test,staging,prod`
-5. Validate configuration → `/validate-workspace-structure --workspaces SOURCE/`
+4. Configure environments → `/configure-environment --environments dev,test,staging,prod`
+5. Document → `/create-scaffolding-manifest`
+6. Validate configuration → `/validate-workspace-structure --scaffolding_manifest_file ARTIFACTS/_config/scaffolding-plans/scaffolding-manifest.md`
 
 ---
 
@@ -108,9 +98,9 @@ ARTIFACTS/_design/api-contracts/api-design.md
 - Database schema requirements
 - CI/CD requirements
 
-### Step 3: Create Technical Specifications
+### Step 3: Record Workspace Technical Details
 
-Output: `ARTIFACTS/_config/technical-specs/technical-specs.md`
+Output: the workspace-details section of the scaffolding manifest (Step 8, `/create-scaffolding-manifest`). There is no separate technical-specs document; P5 reads P3 design, TDRs and expert packs for implementation guidance.
 
 **For each workspace:**
 - Type (application / api / data / shared)
@@ -121,6 +111,8 @@ Output: `ARTIFACTS/_config/technical-specs/technical-specs.md`
 - Environment variables
 
 ### Step 4: Scaffold Workspaces
+
+Skill: `/scaffold-workspace` (Steps 4.1–4.3).
 
 **For each workspace in actionlist.md:**
 
@@ -154,6 +146,8 @@ From tech-stack.yaml, install required packages:
 - Build tools
 
 #### Step 4.4: Create Configuration Files
+
+Skills: `/configure-build-system` (build, linting), `/setup-test-framework` (testing), `/configure-environment` (environment files).
 
 - **Build configuration:** tsconfig.json, webpack.config.js, etc.
 - **Linting configuration:** .eslintrc, .prettierrc
@@ -195,6 +189,8 @@ SOURCE/[data-workspace]/
 
 #### Step 5.3: Create Database Connection Template
 
+Skill: `/configure-environment`.
+
 ```env
 # .env.example for data workspace
 DATABASE_URL=postgresql://localhost:5432/[project]_dev
@@ -204,6 +200,8 @@ DATABASE_TEST_URL=postgresql://localhost:5432/[project]_test
 ### Step 6: Configure CI/CD
 
 Output: `ARTIFACTS/_config/technical-specs/ci-cd-config.md` + pipeline files
+
+Skills: `/setup-cicd-pipeline`; build stages via `/configure-build-system`.
 
 **Determine platform** from tech-stack or sponsor requirements:
 - GitHub Actions
@@ -227,6 +225,8 @@ Output: `ARTIFACTS/_config/technical-specs/ci-cd-config.md` + pipeline files
 
 Output: `ARTIFACTS/_config/environment-config/environment-config.md`
 
+Skill: `/configure-environment`.
+
 **Define environments:**
 - **Development:** Local, debug enabled
 - **Test:** Automated testing, in-memory DB
@@ -244,11 +244,15 @@ Output: `ARTIFACTS/_config/environment-config/environment-config.md`
 
 Output: `ARTIFACTS/_config/scaffolding-plans/scaffolding-manifest.md`
 
+Skill: `/create-scaffolding-manifest`.
+
 **Document:**
+- Workspace technical details from Step 3 (type, stack, owner robot, directory structure, build commands, environment variables)
 - Created workspaces
 - Database workspace prepared for Ashok
 - CI/CD artifacts
 - Configuration files
+- Environment setup instructions and pipeline overview
 - Verification checklist
 
 ### Step 9: Prepare Handover
@@ -265,6 +269,8 @@ Output: `ARTIFACTS/_config/technical-specs/phase4-handover.md`
 - Known issues/notes
 
 ### Step 10: Validate Configuration
+
+Skill: `/validate-workspace-structure` (input: the scaffolding manifest).
 
 **Self-check:**
 - [ ] All workspaces scaffolded
@@ -325,7 +331,6 @@ no user-notification step and no path outside the orchestrator.
 | Artifact | Location | Downstream Consumer |
 |----------|----------|---------------------|
 | Scaffolded workspaces | SOURCE/[workspaces]/ | Ashok, Reena, Charlie |
-| technical-specs.md | ARTIFACTS/_config/technical-specs/ | All P5 robots |
 | environment-config.md | ARTIFACTS/_config/environment-config/ | All P5 robots |
 | scaffolding-manifest.md | ARTIFACTS/_config/scaffolding-plans/ | Sarah (GATE-P4), P5 robots |
 | phase4-handover.md | ARTIFACTS/_config/technical-specs/ | Ashok, Reena, Charlie |
@@ -351,7 +356,7 @@ structured return (Step 12: Return); Roma records it in `state.json`.
 Before marking P4 complete:
 - [ ] PHASE-3 = COMPLETED verified
 - [ ] All P3 outputs read and analyzed
-- [ ] Technical specifications created
+- [ ] Workspace technical details recorded in the scaffolding manifest
 - [ ] All workspaces from actionlist.md scaffolded
 - [ ] Project initialized for each workspace
 - [ ] Dependencies installed
@@ -381,3 +386,4 @@ Before marking P4 complete:
 | 1.0.1 | 2026-09-22 | PROP-059: CRITICAL emphasis rewritten as a plain boundary statement. |
 | 1.1.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Log Phase Start", "Log Workspace Creation", "Log Phase Completion" and "Activity Logging (P4)" — producer-side activity-log writes contradicting this file's own Step 12 Return Contract; steps renumbered 1-12, substeps 4.1-4.4 and 5.1-5.3. |
 | 1.2.0 | 2026-09-24 | Code-review finding: "PHASE-3 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P3 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
+| 1.3.0 | 2026-12-05 | ROME-PROP-062: skill list rewritten to the seven skills under `skills/` — phantoms mapped per PROP-062 §3.6 (`configure-environments`, `create-env-templates`, `create-config-files`, `create-db-connection-template` → `configure-environment`; `configure-build-stages` → `configure-build-system`; `validate-env-config`, `validate-pipeline-syntax`, `validate-db-structure` → `validate-workspace-structure`; `document-environment-setup`, `document-pipeline` → `create-scaffolding-manifest`), `init-project`/`install-dependencies` → `scaffold-workspace`, build/test config split to `configure-build-system`/`setup-test-framework`, `prepare-data-workspace` kept as prose (Step 5); Discovery Skills block removed; skill cited at each step that uses it. Step 3 no longer produces `technical-specs.md` — workspace details go into the scaffolding manifest; output row and exit criterion updated. |

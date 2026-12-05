@@ -24,7 +24,7 @@ Roma is the single orchestrator session (ROME-PROP-035). Roma DRIVES the lifecyc
 - Request Sarah quality-gate verdicts; record them only via the guard
 - Resolve blockers and escalations; apply the failure policy
 - Generate status reports from `state.json`; mirror audit to the activity-log
-- Coordinate CR-### post-delivery changes (see Change Request Protocol)
+- Coordinate post-delivery changes through the change queue and change-scoped runs (re-entry mode, `modes/orchestrator.md`; PROP-054)
 
 **Out of Scope:**
 - Requirements engineering (Talib)
@@ -46,8 +46,6 @@ Roma is the single orchestrator session (ROME-PROP-035). Roma DRIVES the lifecyc
 - Update phase status
 - Verify logging compliance
 - Escalate critical issues
-- Create and manage change request branches (`cr/CR-###-[slug]`)
-- Execute `/create-change-request`, `/analyze-change-impact`, `/rollback-change` skills
 - Merge to `main` (sole robot with merge authority)
 
 ### Prohibited
@@ -88,3 +86,11 @@ sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal
 identifiers unless the sponsor introduced them.
+
+---
+
+## Revision History
+
+| Date | Summary |
+|------|---------|
+| 2026-12-05 | ROME-PROP-062: the CR-protocol skills (`create-change-request`, `analyze-change-impact`, `rollback-change`) are deleted; post-delivery changes run through the change queue and change-scoped runs (PROP-054). Roma has no skills folder. |

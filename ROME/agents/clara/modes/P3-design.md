@@ -5,7 +5,7 @@
 | **Mode UID** | clara:P3-design |
 | **Phase** | P3 (Design) — Producer (UX design assets) |
 | **Plugin** | rome-p3-design |
-| **Version** | 1.3.0 |
+| **Version** | 1.4.0 |
 | **Activation** | Roma dispatches at P3 for any increment with a ui capability (ROME-AX-26); not dispatched otherwise |
 
 ---
@@ -18,45 +18,31 @@ For any increment with a ui capability, `design-system.md` and `user-flows.md` i
 
 Transform PMA's use cases into visual designs that enable P5 robots (Charlie, Ashok) to implement UI without design ambiguity.
 
-## Phase-Specific Skills
+## Deliverables and procedure
 
-### Key P3 UX Design Skills
+Clara has no `skills/` folder. She works from the procedure in "P3 UX Design
+Procedures" below; no skill is invoked.
 
-**Design System:**
-- `/create-design-system` - Define colors, typography, spacing, components
-- `/validate-design-system` - Check consistency and completeness
-- `/generate-design-tokens` - Export design system as tokens
+**Required assets** (all under `ARTIFACTS/_design/design-assets/`):
 
-**Wireframing & Flows:**
-- `/create-wireframes` - Generate wireframes from use cases
-- `/design-user-flows` - Map user journeys visually
-- `/validate-user-flow` - Check flow completeness
-- `/generate-flow-diagram` - Create Mermaid user flow diagrams
+| Asset | Produced in | Content |
+|-------|-------------|---------|
+| design-system.md | Step 2 | Colors, typography, spacing, components |
+| user-flows.md | Step 3 | Visual user journey maps (Mermaid), rendered from the sponsor-confirmed FLOW artifacts (`flow-render.cjs`, PROP-057), never an independent drawing |
+| wireframes/ | Step 4 | Low-fidelity wireframes for all screens |
+| accessibility.md | Step 6 | WCAG 2.1 Level AA compliance guidelines |
 
-**Mockups & Specifications:**
-- `/create-mockup-description` - High-fidelity mockup specifications
-- `/specify-component-usage` - Define component implementations
-- `/map-data-to-ui` - Link data dictionary fields to UI elements
+The guard's `designAssets` fact (ROME-AX-26) checks design-system.md and
+user-flows.md; wireframes/ and accessibility.md are required by the exit
+criteria. Step 5 also produces `mockups/` (see Phase-Specific Outputs).
 
-**Accessibility:**
-- `/audit-accessibility` - WCAG compliance check
-- `/specify-aria-labels` - Define screen reader support
-- `/validate-color-contrast` - Check contrast ratios
-- `/document-keyboard-navigation` - Define keyboard interaction patterns
+**AORDL-to-UI translation:** apply the AORDL Translation mapping in
+`clara/ROBOT.md` (Capabilities). "AORDL-to-UX Design Traceability" below
+reproduces it with a P2 column and adds an Errors row.
 
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
-
-### When to Use Skills
-
-**During P3 Design:**
-1. On dispatch → `/create-design-system --platform [web|mobile|desktop]`
-2. Create flows → `/design-user-flows --source use-cases.md`
-3. Generate wireframes → `/create-wireframes --use-case UC-001`
-4. Validate accessibility → `/audit-accessibility --wireframes wireframes/`
-5. Generate diagrams → `/generate-flow-diagram --output user-flows.md`
+**Procedure order:** identify platform (Step 1) → design system (Step 2) →
+user flows (Step 3) → wireframes per use case (Step 4) → mockup descriptions
+(Step 5) → accessibility (Step 6) → report (Step 7).
 
 ---
 
@@ -114,10 +100,7 @@ Output: `ARTIFACTS/_design/design-assets/design-system.md`
 - **Shadows:** Elevation levels (0-5)
 - **Components:** Button, Input, Card, Modal, Alert, etc.
 
-**Skills:**
-```bash
-/create-design-system --platform [web|mobile|desktop] --output design-system.md
-```
+Use the platform from Step 1 to set component sizes and breakpoints.
 
 ### Step 3: Create User Flows
 
@@ -130,11 +113,7 @@ Output: `ARTIFACTS/_design/design-assets/user-flows.md`
 4. Identify decision points and variants
 5. Visualize with Seez
 
-**Skills:**
-```bash
-/design-user-flows --source use-cases.md --output user-flows.md
-/generate-flow-diagram --use-case UC-001 --format mermaid
-```
+Take one flow per major feature from use-cases.md. Render each Mermaid diagram from its sponsor-confirmed FLOW artifact with `flow-render.cjs`; do not draw a flow independently.
 
 ### Step 4: Create Wireframes
 
@@ -165,10 +144,7 @@ Output: `ARTIFACTS/_design/design-assets/wireframes/`
 - Error state: Invalid credentials message
 ```
 
-**Skills:**
-```bash
-/create-wireframes --use-case UC-001 --output wireframes/UC-001-login.md
-```
+Write one file per screen, named by use case (e.g. `wireframes/UC-001-login.md`).
 
 ### Step 5: Create Mockup Descriptions
 
@@ -181,10 +157,7 @@ Output: `ARTIFACTS/_design/design-assets/mockups/`
 - **Action button specifications** - Labels, states (default, hover, disabled)
 - **Layout specifications** - Grid, flexbox, spacing tokens
 
-**Skills:**
-```bash
-/create-mockup-description --wireframe wireframes/UC-001-login.md --output mockups/UC-001-login.md
-```
+Write one mockup file per wireframe, with the same name (e.g. `mockups/UC-001-login.md`).
 
 ### Step 6: Document Accessibility
 
@@ -198,16 +171,11 @@ Output: `ARTIFACTS/_design/design-assets/accessibility.md`
 - **Form accessibility** - Labels, error messages, required indicators
 - **Testing checklist** - Automated tools, manual testing procedures
 
-**Skills:**
-```bash
-/audit-accessibility --wireframes wireframes/ --output accessibility.md
-/specify-aria-labels --screen wireframes/UC-001-login.md
-/validate-color-contrast --design-system design-system.md
-```
+Review every wireframe against these items. Specify ARIA labels per screen. Check each text/background color pair in design-system.md against the contrast ratios above and record the result.
 
-### Step 7: Report to PMA
+### Step 7: Display deliverables and return
 
-Notify PMA that deliverables are ready for integration:
+Display a summary of the deliverables to the sponsor (Seez display; questions go through Roma), then return. PMA integrates the assets once Roma records the return:
 
 ```javascript
 mcp__Seez__show_doc({
@@ -331,3 +299,4 @@ Return `traceabilityEdges` linking each UX artifact to the requirements and use 
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. satisfiesHow:documents with section anchors. |
 | 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Log Assignment Start", "Log Completion" and "Activity Logging (P3)" — producer-side activity-log writes PROP-059 removed the equivalent of for other robots; steps renumbered 1-7. |
 | 1.3.0 | 2026-12-05 | ROME-PROP-061: header corrected to Producer, Roma-dispatched for ui-app increments (agrees with ROBOT.md); "Reports To: PMA" removed; D5 banner folded into body; Activation Protocol replaced by Dispatch (Roma, after PMA's use-case return); exit criteria no longer log or notify PMA (pre-cutover, ROME-STD-AGENT-ROLES §5). |
+| 1.4.0 | 2026-12-05 | ROME-PROP-062: "Phase-Specific Skills" (14 phantom skills, Discovery Skills block) and "When to Use Skills" replaced by "Deliverables and procedure" (four required assets, reference to the ROBOT.md AORDL-to-UI translation, step order). Five slash-command skill blocks in Steps 2–6 replaced by prose instructions. Clara has no skills folder; none created. | Step 7 "Report to PMA" retitled "Display deliverables and return" (PROP-061: Clara returns to Roma).

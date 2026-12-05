@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-LEX-001 |
-| **Version** | 1.11 |
-| **Date** | 2026-09-22T00:00:00Z |
+| **Version** | 1.12 |
+| **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Foundation |
 | **Companion** | ROME-ONT-001 (Ontology — structure and axioms) |
@@ -91,7 +91,7 @@ Gate ownership and enforcement: ROME-STD-GATE. Structure and invariants: ROME-ON
 | **PRD** | Product Requirements Document - user-provided specification of desired application functionality | - | Input artifact type |
 | **BRD** | Business Requirements Document - user-provided specification of business objectives and constraints | - | Input artifact type |
 | **Data Dictionary** | Centralized single-source-of-truth defining data entities, attributes, relationships | YAML | Data model authority |
-| **Technical Specs Artifact** | Lucien's P4 output doc recording technical constraints, platform requirements, implementation parameters. *Distinct from* **Technical Specification (spec input)** — the sponsor's TDR-carrying input document (ROME-STD-TECHSPEC), defined under Intake above. | Markdown | P4 configuration output |
+| **Technical Specs Artifact** | **Retired (ROME-PROP-062, v3.5.4).** Formerly Lucien's P4 output doc of per-workspace technical parameters. Its content (stack, directory structure, build commands, environment variables) is recorded in the P4 scaffolding manifest; P5 reads P3 design, TDRs and expert packs for implementation guidance. Retained only to read earlier projects. *Distinct from* **Technical Specification (spec input)** — the sponsor's TDR-carrying input document (ROME-STD-TECHSPEC). | Markdown | Do not use in new documents |
 | **Action List** | Centralized task inventory used for robot task assignment | Markdown | Task management and coordination |
 | **Glossary** | Mapping between framework-specific terms and standard software engineering terminology | - | External terminology alignment |
 | **Technical Brief** | Structured sponsor input declaring platform mandates, preferences, and constraints. Optional. | YAML (`_user_input/technical-brief.yaml`) | Project input document |
@@ -253,6 +253,7 @@ Per ROME-GOV-011 (Git Conventions). All branch names and commit messages in ROME
 | Version | Date/Time (ISO 8601) | Summary |
 |---------|----------------------|---------|
 | 1.0 | — | Initial issue. (Predates revision logging on this document; reconstructed entry.) |
+| 1.12 | 2026-12-05T00:00:00Z | PROP-062 companion change: **Technical Specs Artifact** marked retired; its content moved to the P4 scaffolding manifest. |
 | 1.11 | 2026-09-22T00:00:00Z | PROP-059 companion additions: Model Tier, Operating Rules (cross-linked to REL-27, ROME-STD-AGENT-ROLES §2/§3). |
 | 1.10 | 2026-09-17T00:00:00Z | Correction: header version/date brought in line with the revision log; PROP-058 row renumbered 1.7 → 1.9. |
 | 1.8 | 2026-07-29T00:00:00Z | PROP-057 companion additions: Flow, Error Routing, Flow Index (cross-linked to ENT-21, AX-38/39, ROME-STD-FLOW). |

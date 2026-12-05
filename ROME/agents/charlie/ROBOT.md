@@ -6,7 +6,7 @@
 | **Role** | Frontend / Application Developer |
 | **Phases** | P5 (Generation) |
 | **Type** | Single-Phase Robot |
-| **Version** | 1.0.0 |
+| **Version** | 1.1.0 |
 
 ## Identity
 
@@ -85,12 +85,8 @@ Charlie operates exclusively in the Generation phase, transforming design and co
 
 - generate-ui-screens
 - generate-ui-components
-- generate-ui-forms
-- generate-api-integration
-- generate-state-management
-- generate-navigation
-- generate-ui-tests
-- generate-accessibility-features
+
+Forms, API integration, state management, navigation, accessibility and tests are prose steps in `modes/P5-generation.md`. Flutter stack knowledge comes from the expert pack `Experts/expert_flutter`, which `rome-core/orchestrator/experts.js` injects into this instance (agent-roles-standard §3b: knowledge lives in expert packs, never as skills).
 
 ## Success Criteria
 
@@ -144,3 +140,11 @@ sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal
 identifiers unless the sponsor introduced them.
+
+---
+
+## Revision History
+
+| Version | Date | Summary of Changes |
+|---------|------|-------------------|
+| 1.1.0 | 2026-12-05 | ROME-PROP-062: Skills list trimmed to the two skills under `charlie/skills/` (`generate-ui-screens`, `generate-ui-components`); six phantom names removed (`generate-ui-forms`, `generate-api-integration`, `generate-state-management`, `generate-navigation`, `generate-ui-tests`, `generate-accessibility-features`). Added pointer to `Experts/expert_flutter` as the source of stack knowledge. Revision history added (previously absent). |

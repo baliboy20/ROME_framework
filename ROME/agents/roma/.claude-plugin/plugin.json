@@ -6,7 +6,9 @@
   "role": "Project Orchestrator & Activity Monitor",
   "provides": {
     "robot": "roma",
-    "modes": ["orchestrator"]
+    "modes": [
+      "orchestrator"
+    ]
   },
   "dependencies": {
     "rome-core": "^1.0.0"

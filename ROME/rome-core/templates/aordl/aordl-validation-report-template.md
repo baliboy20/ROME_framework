@@ -4,7 +4,7 @@
 **Date:** [YYYY-MM-DDTHH:MM:SSZ]
 **Robot:** Talib
 **Validation Mode:** STRICT
-**Validation Tool:** /validate-aordl
+**Validation Tool:** `rome-core/lib/aordl-parser/validate-aordl.js`
 
 ---
 
@@ -283,11 +283,11 @@
 
 ```bash
 # Validation commands executed
-/validate-aordl --requirement-file ARTIFACTS/_requirements/REQ-001.yaml --mode STRICT
-/validate-aordl --requirement-file ARTIFACTS/_requirements/REQ-002.yaml --mode STRICT
-/validate-aordl --requirement-file ARTIFACTS/_requirements/REQ-003.yaml --mode STRICT
-/validate-aordl --requirement-file ARTIFACTS/_requirements/REQ-004.yaml --mode STRICT
-/validate-aordl --requirement-file ARTIFACTS/_requirements/REQ-005.yaml --mode STRICT
+node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/REQ-001.yaml --mode STRICT
+node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/REQ-002.yaml --mode STRICT
+node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/REQ-003.yaml --mode STRICT
+node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/REQ-004.yaml --mode STRICT
+node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/REQ-005.yaml --mode STRICT
 
 # All validations passed: 5/5 (100%)
 ```

@@ -5,7 +5,7 @@
 | **Mode UID** | talib:P2-analysis |
 | **Phase** | P2 (Analysis) |
 | **Plugin** | rome-p2-analysis |
-| **Version** | 1.3.0 |
+| **Version** | 1.4.0 |
 | **Upstream** | Talib (P1 AORDL) |
 | **Downstream** | PMA |
 
@@ -19,34 +19,26 @@ Perform functional decomposition from AORDL requirements into Features, User Sto
 
 ### Key P2 Analysis Skills
 
-**Analysis & Decomposition:**
-- `/analyze-requirement` - Deep analysis of requirements
-- `/decompose-requirement` - Break into atomic units
-- `/generate-user-stories` - Auto-generate stories from AORDL
-- `/generate-acceptance-criteria` - Create testable criteria
-- `/validate-user-story` - Ensure proper format
-- `/generate-requirements-matrix` - Create 8-dimension matrix
-- `/trace-requirements` - Verify AORDL→Feature→Story chain
-- `/validate-requirements-completeness` - Check dimension coverage
-- `/check-ambiguity` - Detect vague requirements
-- `/identify-vertical-slices` - Group for MVP prioritization
+Only skills present under `talib/skills/` are listed (PROP-062).
 
-**Batch Processing:**
-- `/batch-analyze-requirements` - Analyze multiple requirements at once
+- `/analyze-requirement` - Deep analysis of one requirement: entities, invariants, API derivation, complexity
+- `/batch-analyze-requirements` - The same analysis over the whole catalog
+- `/generate-user-stories` - User stories from AORDL requirements
+- `/transform-aordl-to-bdd` - Gherkin acceptance scenarios from a requirement's Outcomes and Errors
 
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
+Decomposition into atomic units, acceptance-criteria wording, the 8-dimension
+requirements matrix (`requirements-matrix.yaml`), the ambiguity check and
+vertical-slice grouping have no skill: carry them out as the procedure steps below
+describe. Requirement-to-artifact traceability is not authored here: `guard-cli
+verify` computes it (PROP-058).
 
 ### When to Use Skills
 
 **During P2 Analysis:**
-1. For each AORDL requirement → `/analyze-requirement --requirement-id REQ-001`
+1. Analyse the catalog → `/batch-analyze-requirements`; use `/analyze-requirement --requirement-id REQ-001` for a single requirement
 2. Generate stories → `/generate-user-stories --source-file requirements-catalog.md`
-3. Decompose complex features → `/decompose-requirement --requirement-id REQ-001`
-4. Validate completeness → `/validate-requirements-completeness --requirements-matrix-file requirements-matrix.yaml`
-5. Check traceability → `/trace-requirements --from AORDL --to Features`
+3. Generate acceptance scenarios → `/transform-aordl-to-bdd --requirement-file REQ-001.yaml`
+4. Decompose complex features, write the requirements matrix and check ambiguity → procedure steps below (no skill)
 
 ---
 
@@ -322,3 +314,4 @@ Include `openQuestions` in your structured return alongside `traceabilityEdges`:
 | 1.1.0 | 2026-06-19 | PROP-041: OQ classification (owner: talib vs sponsor), Seez surfacing procedure, openQuestions return contract, GATE-P2 blocking rule |
 | 1.2.0 | 2026-09-22 | PROP-059: obsolete PROP-035 banner, MANDATORY FIRST/FINAL ACTION logging, activity-log exit criteria, notify and gate-request steps removed; blocker logging dropped from ambiguity resolution; steps renumbered; CRITICAL emphasis rewritten. |
 | 1.3.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003, D1 sweep): the "Activity Logging (P2)" section the 1.2.0 pass left behind is removed. |
+| 1.4.0 | 2026-12-05 | ROME-PROP-062: skill list rewritten to the four P2 skills under `talib/skills/` (`analyze-requirement`, `batch-analyze-requirements`, `generate-user-stories`, `transform-aordl-to-bdd`); eight nonexistent skills and the Discovery Skills block removed; decomposition, acceptance criteria, requirements matrix, ambiguity and slicing stated as procedure without a skill; traceability computed by `guard-cli verify`. |

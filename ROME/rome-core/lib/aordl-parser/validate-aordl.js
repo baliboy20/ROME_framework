@@ -1,5 +1,6 @@
 /**
- * /validate-aordl skill
+ * AORDL validator — the framework's single source of the `aordl` fact (AX-08).
+ * Not a role skill: PROP-062 deleted the skill copies.
  *
  * Validates AORDL requirement files according to STRICT, GUIDED, or PERMISSIVE modes.
  *

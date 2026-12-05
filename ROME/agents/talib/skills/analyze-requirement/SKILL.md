@@ -42,7 +42,7 @@ This is a meta-skill that orchestrates other skills.
 
 ## Analysis Components
 
-1. **Validation** - Runs /validate-aordl in STRICT mode
+1. **Validation** - Runs the framework validator (`rome-core/lib/aordl-parser/validate-aordl.js`) in STRICT mode
 2. **Entity Extraction** - Identifies domain entities and relationships
 3. **Invariant Classification** - Categorizes business rules
 4. **API Derivation** - Maps Intent to HTTP endpoints

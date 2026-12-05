@@ -7,8 +7,8 @@
 
 **Image Storage**: Cloudinary CDN
 **Frontend**: `image_picker` package (5MB max, 1920x1920 max)
-**Backend**: Parse Server Cloud Functions
-**Metadata**: Stored in Parse Product object
+**Backend**: Server-side backend functions (framework per the project's P3 design and TDRs)
+**Metadata**: Stored in the Product record
 
 ---
 
@@ -22,8 +22,8 @@
 final bytes = await ImagePicker().pickImage(source: ImageSource.gallery);
 final base64Image = 'data:image/jpg;base64,${base64Encode(bytes)}';
 
-// Send to backend
-await ParseCloud.callFunction('uploadProductImage', {
+// Send to backend (endpoint per the project's P3 design)
+await apiClient.post('/products/images/upload', {
   'productId': productId,
   'imageData': base64Image,
   'filename': 'product-image.jpg',
@@ -31,38 +31,39 @@ await ParseCloud.callFunction('uploadProductImage', {
 });
 ```
 
-### Backend (Parse Cloud Function)
+### Backend (Server-Side Function)
 
 ```javascript
-// /parse-server/cloud/functions/productImages.js
+// Backend: functions/productImages.js
+// How this function is exposed as an endpoint follows the project's P3 design.
 
-Parse.Cloud.define('uploadProductImage', async (req) => {
+async function uploadProductImage({ productId, imageData, filename, isPrimary }, user) {
   // 1. Verify admin access
-  await verifyAdminAccess(req.user);
+  await verifyAdminAccess(user);
 
   // 2. Upload to Cloudinary
-  const result = await cloudinary.uploader.upload(req.params.imageData, {
-    folder: `bakery/products/${req.params.productId}`,
+  const result = await cloudinary.uploader.upload(imageData, {
+    folder: `bakery/products/${productId}`,
     public_id: `${Date.now()}`,
     overwrite: false,
     transformation: [{ width: 1920, height: 1920, crop: 'limit' }],
   });
 
-  // 3. Store metadata in Product
-  const product = await getProduct(req.params.productId);
-  product.add('images', {
+  // 3. Store metadata in Product (data access per the project's P3 design)
+  const product = await getProduct(productId);
+  product.images.push({
     id: `img_${Date.now()}`,
     url: result.secure_url,
     cloudinaryPublicId: result.public_id,
-    filename: req.params.filename,
+    filename: filename,
     size: result.bytes,
-    isPrimary: req.params.isPrimary,
+    isPrimary: isPrimary,
     uploadedAt: new Date(),
-    uploadedBy: req.user.id,
+    uploadedBy: user.id,
   });
 
   return { url: result.secure_url, id: result.public_id };
-});
+}
 ```
 
 ---
@@ -121,7 +122,7 @@ final thumbnailUrl = cloudinaryHelper.getTransformedUrl(
 ## 5. Management Operations
 
 ```dart
-// Backend Cloud Functions
+// Backend functions
 uploadProductImage()    // Upload + store in Product
 deleteProductImage()    // Remove + delete from Cloudinary
 replaceProductImage()   // Swap with existing
@@ -164,7 +165,7 @@ class ProductImage extends Equatable {
 
 ## 8. Security
 
-✅ Admin-only upload/delete via Cloud Functions
+✅ Admin-only upload/delete via backend functions
 ✅ Base64 transmitted over HTTPS
 ✅ Cloudinary secure URLs with transformation tokens
 ✅ Audit logging (uploadedBy, uploadedAt)
@@ -175,7 +176,7 @@ class ProductImage extends Equatable {
 ## 9. Integration Checklist
 
 - [ ] Cloudinary account configured with API credentials
-- [ ] Cloud Functions deployed: uploadProductImage, deleteProductImage, etc.
+- [ ] Backend functions deployed: uploadProductImage, deleteProductImage, etc.
 - [ ] ProductImage model & serialization implemented
 - [ ] CloudinaryHelper utility configured with presets
 - [ ] Admin UI for image management implemented
@@ -190,9 +191,9 @@ class ProductImage extends Equatable {
 
 ✅ Use CloudinaryPresets for responsive images
 ✅ Validate on both frontend and backend
-✅ Store metadata in Product object
-✅ Use Cloud Functions for admin operations
+✅ Store metadata in the Product record
+✅ Use backend functions for admin operations
 ✅ Log all image operations for audit trail
-❌ Don't store images in Parse directly
+❌ Don't store images in the backend database directly
 ❌ Don't hardcode Cloudinary URLs
 ❌ Don't bypass admin verification

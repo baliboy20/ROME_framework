@@ -154,7 +154,7 @@ Create:
 1. Epic-level feature (SEARCH-xxx)
 2. Break into user stories (search UI, embedding service, ranking)
 3. Technical tasks (spaCy integration, vector DB, API endpoints)
-4. Map to architecture components (Flutter UI, Go service, Parse Server)
+4. Map to architecture components (Flutter UI, Go service, backend data store)
 5. Define acceptance criteria
 6. Identify test scenarios
 

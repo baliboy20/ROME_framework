@@ -2,6 +2,56 @@
 
 All notable changes to the ROME Framework will be documented in this file.
 
+## [2026-12-05] - v3.5.4 — skill catalogue reconciliation (PROP-062)
+
+PATCH. Convention change: NO (MIG-3.5.3→3.5.4 has no transforms and no gaps).
+
+### Why
+`subagent.js#loadRoleSpec` gives an instance only the skills under its role's
+`skills/` folder. Role documents cited about 170 skills that did not exist
+(written for plugins never built), and 23 real skills were never cited. Some
+skills were the wrong kind of thing: Parse Server stack knowledge, the retired
+CR-### protocol, and two copies of the AORDL validator.
+
+### Removed
+- Reena's seven `parse-server-*` skills, `Experts/expert_parse_server/` (empty)
+  and `expert_flutter/03_INTEGRATIONS/parse_flutter_integration_patterns.md`.
+  The Flutter pack is now backend-neutral. Parse Server is retired.
+- CR-protocol skills: Roma's `create-change-request`, `analyze-change-impact`,
+  `rollback-change`; Sarah's `approve-change-request`,
+  `verify-change-implementation`. Roma has no skills folder.
+- AORDL validator copies: Talib's `validate-aordl`, Sarah's
+  `validate-aordl-structure`. Talib runs `lib/aordl-parser/validate-aordl.js`;
+  Sarah reads the recorded `aordl` fact.
+- Lucien's `generate-technical-specs`; its workspace content moved into
+  `create-scaffolding-manifest`. `technical-specs.md` retired (lexicon 1.12).
+
+### Added
+- Sarah's `quality-gate-p1`, `quality-gate-p4`, `quality-gate-p5` (A required
+  facts, B judgement checklist, C verdict). Sarah has eight skills.
+- Fidelity check 8d (`scripts/check-skill-citations.cjs`): every skill a role
+  document cites exists under that role's `skills/`.
+
+### Changed
+- Every role's ROBOT.md and mode documents rewritten to cite only real skills:
+  PMA, Lucien, Clara, Charlie, Ashok, Reena, Talib (P1, P2), Sarah, Roma,
+  Surveyor. Every real skill is cited at least once.
+- `impact-experts.test.cjs`: the two Parse assertions replaced by an
+  express-stack assertion; the carried failure is closed.
+- PROP-061 residue fixed: Clara's ROBOT.md and PMA's ROBOT.md no longer have
+  PMA request or start Clara.
+- Flutter expert pack: Parse-specific guidance removed; general rules restated
+  backend-neutrally (validate backend JSON, network calls only in remote data
+  sources, timeouts for any backend client). The Firebase ban, which was
+  justified by "we use Parse", now reads "unless the P3 design and TDRs select
+  it". Anti-pattern count 31 → 30.
+
+### Deviation from the proposal
+- §5 said no lexicon change. Retiring `technical-specs.md` made the lexicon's
+  "Technical Specs Artifact" stale, so it is marked retired (lexicon 1.12).
+- §3.8 put check 8d inside the fidelity shell script; the logic is in
+  `scripts/check-skill-citations.cjs`, called by check 8d, so it can run alone.
+
 ## [2026-12-05] - v3.5.3 — Clara role kind and dispatch (PROP-061)
 
 PATCH. Convention change: NO (MIG-3.5.2→3.5.3 has no transforms and no gaps).

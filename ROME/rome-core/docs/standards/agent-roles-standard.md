@@ -108,6 +108,7 @@ producers on Sonnet safe — the system verifies their work rather than trusting
 - **Skill** = an *action* a role performs (verb): e.g. `generate-ui-screens`, `design-data-dictionary`. Lives in `agents/<role>/skills/`; invoked as the role's tool.
 - **Expert pack** = domain *knowledge/standards* (patterns, approved libraries, anti-patterns). Lives in `Experts/<pack>/`; **injected** into a sub-agent by `experts.js` (by capability/stack) and its `enforce` rules become gate criteria.
 - Rule: knowledge belongs in an expert pack, never duplicated as a skill. (E.g. Flutter patterns/standards live in `expert_flutter`, not as charlie skills; charlie keeps only the action skills `generate-ui-*` + an `expertPacks` reference.)
+- A role's `ROBOT.md` and mode documents cite only skills present under that role's `skills/`; fidelity 8d enforces (PROP-062).
 
 ## 4. The structured-return contract (§6b)
 
@@ -151,4 +152,5 @@ Every producer that writes or edits a source or test file writes the requirement
 | 1.1 | 2026-06-19 | Added recommended-model column + model-selection principle (Opus on Roma/Sarah/PMA; Sonnet producers; Haiku intake/scaffold). |
 | 1.3 | 2026-09-22 | PROP-059: model column by tier alias (`model-tiers.json`, passed at dispatch); shared operating rules appended to every sub-agent prompt; §5 rewritten (pre-cutover logging removed from role docs); intro no longer claims role content unchanged. |
 | 1.4 | 2026-12-05 | PROP-061: Clara's kind corrected validator → producer (UX design assets, ROME-AX-26); `validator` kind noted as currently unfilled. |
+| 1.5 | 2026-12-05 | PROP-062: §3b — role documents cite only skills present under the role's `skills/` (fidelity 8d). |
 | 1.2 | 2026-07-27 | PROP-054 Part C: consolidated MCP set inherited by every sub-agent (fidelity 7a); §2.1 sponsor communication — plain-English register (ROME-AX-33) + hybrid channel split (display direct via Seez, questions one-voice through Roma). |

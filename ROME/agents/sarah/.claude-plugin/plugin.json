@@ -27,14 +27,18 @@
   },
   "provides": {
     "robot": "sarah",
-    "modes": ["QA-validator"],
+    "modes": [
+      "QA-validator"
+    ],
     "skills": [
       "quality-gate-p2",
       "quality-gate-p3",
-      "validate-aordl-structure",
       "validate-data-dictionary",
       "validate-requirements-coverage",
-      "verify-traceability"
+      "verify-traceability",
+      "quality-gate-p1",
+      "quality-gate-p4",
+      "quality-gate-p5"
     ]
   },
   "dependencies": {
@@ -56,10 +60,12 @@
     "modes/QA-validator.md": "Quality gate validation mode (phase-agnostic)",
     "skills/quality-gate-p2/SKILL.md": "Quality gate P2 skill",
     "skills/quality-gate-p3/SKILL.md": "Quality gate P3 skill",
-    "skills/validate-aordl-structure/SKILL.md": "Validate AORDL structure skill",
     "skills/validate-data-dictionary/SKILL.md": "Validate data dictionary skill",
     "skills/validate-requirements-coverage/SKILL.md": "Validate requirements coverage skill",
-    "skills/verify-traceability/SKILL.md": "Verify traceability skill"
+    "skills/verify-traceability/SKILL.md": "Verify traceability skill",
+    "skills/quality-gate-p1/SKILL.md": "Quality gate P1 skill",
+    "skills/quality-gate-p4/SKILL.md": "Quality gate P4 skill",
+    "skills/quality-gate-p5/SKILL.md": "Quality gate P5 skill"
   },
   "coordination": {
     "reportsTo": "roma",

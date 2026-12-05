@@ -5,7 +5,7 @@
 | **Mode UID** | talib:P1-aordl |
 | **Phase** | P1 (AORDL) |
 | **Plugin** | rome-p1-aordl |
-| **Version** | 1.2.0 |
+| **Version** | 1.3.0 |
 | **Upstream** | Bootstrap |
 | **Downstream** | Talib (P2 Analysis) → PMA |
 
@@ -20,20 +20,21 @@ Transform raw sponsor materials into AORDL requirements (Actor-Oriented Requirem
 ### Key P1 AORDL Skills
 
 Only skills present under `talib/skills/` are listed below (PROP-060 D5).
-Catalog-wide validation, anti-pattern detection, ambiguity tracking and
-report generation have no skill: run `/validate-aordl` per requirement file
-and carry out those checks directly against the AORDL standard.
+AORDL validation is not a skill: run the framework validator
+(`node ROME/rome-core/lib/aordl-parser/validate-aordl.js <file-or-dir> --mode STRICT`), the same program that records the
+`aordl` fact GATE-P1 requires. Anti-pattern detection, ambiguity tracking
+and report generation have no skill: carry them out directly against the
+AORDL standard.
 
-**Validation & Transformation:**
-- `/validate-aordl` - Validate AORDL requirement structure
+**Transformation:**
 - `/transform-aordl-to-bdd` - Generate BDD scenarios from AORDL
 - `/analyze-requirement`, `/batch-analyze-requirements`, `/create-aordl-requirement`, `/generate-user-stories` - present under `talib/skills/`; primarily P2, usable in P1 where their inputs already exist
 
 ### When to Use Skills
 
 **During P1 AORDL:**
-1. After creating each REQ-*.yaml → `/validate-aordl --requirement-file REQ-001.yaml --mode STRICT`
-2. Before GATE-P1 → run `/validate-aordl --mode STRICT` over every REQ-*.yaml in the catalog; no single-call catalog skill exists
+1. After creating each REQ-*.yaml → `node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/REQ-001.yaml --mode STRICT`; fix every finding
+2. Before returning → run `node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/ --mode STRICT` over the whole catalog; fix every finding
 3. For BDD generation → `/transform-aordl-to-bdd --requirement-file REQ-001.yaml`
 
 ---
@@ -104,7 +105,7 @@ platform:
 backend:
   type: MANDATE | PREFERENCE | CONSTRAINT
   value:
-    framework: [name]         # e.g., parse-server, express
+    framework: [name]         # e.g., express, fastify
     language: [name]          # e.g., javascript, python
     runtime: [name]           # e.g., node-20
   notes: "[optional]"
@@ -217,12 +218,12 @@ CopilotMode: STRICT|GUIDED|PERMISSIVE
 **Approved Atomic Verbs:**
 create, read, update, delete, view, list, search, filter, authenticate, authorize, assign, submit, approve, reject, export, import, validate, calculate, notify, schedule
 
-### Step 4: Use Skills for Validation
+### Step 4: Validate
 
-**Validate each requirement:**
+**Validate each requirement with the framework validator:**
 
 ```bash
-/validate-aordl --requirement-file ARTIFACTS/_requirements/REQ-001.yaml --mode STRICT
+node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/REQ-001.yaml --mode STRICT
 ```
 
 **Expected:** 100% pass rate in STRICT mode for GATE-P1 approval.
@@ -292,13 +293,13 @@ Output: `ARTIFACTS/_requirements/requirements-catalog.md`
 | Field Completeness | All 13 fields meaningful content | Yes |
 | Ambiguity Resolution | All OpenQuestions RESOLVED | Yes |
 | BDD Scenarios | Generated for all requirements | Yes |
-| Validation Rate | 100% pass /validate-aordl STRICT | Yes |
+| Validation Rate | 100% pass, framework validator STRICT | Yes |
 
-**Skills for validation:**
+**Validation:**
 
 ```bash
-# Validate each requirement (no catalog-wide skill exists — PROP-060 D5)
-/validate-aordl --requirement-file REQ-001.yaml --mode STRICT
+# Validate the whole catalog
+node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/ --mode STRICT
 ```
 
 Write `ARTIFACTS/_requirements/aordl-validation-report.md` directly from the
@@ -346,7 +347,7 @@ Output: `ARTIFACTS/_requirements/phase1-handover.md`
 - [ ] All actors are specific roles (no generic "User")
 - [ ] All intents are atomic (single verb + object)
 - [ ] All OpenQuestions status = RESOLVED
-- [ ] 100% pass rate on /validate-aordl STRICT
+- [ ] 100% pass rate on the framework validator, STRICT
 - [ ] BDD scenarios generated for all requirements
 - [ ] Requirements catalog created
 - [ ] Phase 1 handover document created
@@ -361,3 +362,4 @@ Output: `ARTIFACTS/_requirements/phase1-handover.md`
 | 1.0.0 | 2026-01-28 | Extracted from rome-p1-aordl/agents/talib/AGENT.md for agents architecture |
 | 1.1.0 | 2026-09-22 | PROP-059: obsolete PROP-035 banner, MANDATORY FIRST/FINAL ACTION logging, activity-log exit criteria, notify and gate-request steps removed; blocker logging dropped from ambiguity resolution; steps renumbered; CRITICAL emphasis rewritten. |
 | 1.2.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003): the "Activity log responds" entry check and the "Activity Logging (P1)" section the 1.1.0 pass left behind are removed; skills list trimmed to what exists under `talib/skills/`, with catalog validation, anti-pattern detection, ambiguity tracking and report generation marked as having no skill. |
+| 1.3.0 | 2026-12-05 | ROME-PROP-062 (F3, F1): the `validate-aordl` skill copy is deleted; validation runs the framework validator `rome-core/lib/aordl-parser/validate-aordl.js --mode STRICT`, per file and over the catalog. Technical Brief example `parse-server, express` → `express, fastify` (Parse Server retired). |

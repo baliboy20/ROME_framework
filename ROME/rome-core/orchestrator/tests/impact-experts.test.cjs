@@ -136,10 +136,10 @@ const deltas = [{ requirement: 'REQ-001', component: 'billing' }, { requirement:
 
   const ui = selectPacks({ capability: 'generate-ui', platform: 'flutter', stack: 'flutter', phase: 'P5' });
   ok('flutter pack selected for generate-ui/flutter', ui.some(p => p.name === 'expert_flutter'));
-  ok('parse pack NOT selected for a flutter UI', !ui.some(p => p.name === 'expert_parse_server'));
 
-  const svc = selectPacks({ capability: 'generate-service', stack: 'parse-server', phase: 'P5' });
-  ok('parse pack selected for parse-server service', svc.some(p => p.name === 'expert_parse_server'));
+  // PROP-062: Parse Server retired; a service on a non-flutter stack gets no flutter pack.
+  const svc = selectPacks({ capability: 'generate-service', stack: 'express', phase: 'P5' });
+  ok('flutter pack NOT selected for an express service', !svc.some(p => p.name === 'expert_flutter'));
 
   const none = selectPacks({ capability: 'generate-ui', stack: 'react', platform: 'web', phase: 'P5' });
   ok('no flutter pack for a react stack', !none.some(p => p.name === 'expert_flutter'));

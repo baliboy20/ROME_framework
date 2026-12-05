@@ -5,7 +5,7 @@
 | **Mode UID** | reena:P5-generation |
 | **Phase** | P5 (Generation - Backend/API Layer) |
 | **Plugin** | rome-p5-generation |
-| **Version** | 1.4.0 |
+| **Version** | 1.5.0 |
 | **Upstream** | Lucien (P4 Config), Ashok (Data Layer) |
 | **Downstream** | Charlie (Frontend - API consumer) |
 
@@ -19,53 +19,14 @@ Implement the API/service layer based on PMA's architecture. Charlie should be a
 
 ## Phase-Specific Skills
 
-### Key P5 Backend/API Skills
+Reena has two skills. Each is cited at the step that uses it.
 
-**API Implementation:**
-- `/generate-api-endpoints` - Create RESTful endpoints
-- `/generate-api-controllers` - Create HTTP request handlers
-- `/generate-api-services` - Create business logic layer
-- `/generate-api-routes` - Define route configurations
-- `/validate-api-contract` - Check against api-design.md
+| Skill | Use | Steps |
+|-------|-----|-------|
+| `/generate-api-endpoints` | Create controllers, route definitions and request/response DTOs from api-design.md | 5, 6, 9 |
+| `/generate-authentication-middleware` | Create authentication and role-based authorization middleware | 8 |
 
-**Middleware & Security:**
-- `/generate-authentication-middleware` - Create JWT/session auth
-- `/generate-authorization-middleware` - Create role-based access control
-- `/generate-validation-middleware` - Create request validation
-- `/generate-logging-middleware` - Create request/response logging
-- `/generate-rate-limiting-middleware` - Create rate limiting
-
-**Data Transfer Objects:**
-- `/generate-dto-models` - Create request/response DTOs
-- `/validate-dto-types` - Check DTOs match data dictionary
-- `/generate-dto-validation` - Create validation schemas
-
-**Testing:**
-- `/generate-api-tests` - Create unit and integration tests
-- `/generate-test-fixtures` - Create test data
-- `/generate-mock-services` - Create service mocks
-- `/validate-test-coverage` - Check test coverage
-
-**Documentation:**
-- `/generate-api-documentation` - Create OpenAPI/Swagger docs
-- `/generate-postman-collection` - Create Postman collection
-- `/document-authentication` - Document auth flows
-
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
-
-### When to Use Skills
-
-**During P5 Generation (Backend Layer):**
-1. After reading api-design.md → `/generate-api-endpoints --source api-design.md`
-2. Create controllers → `/generate-api-controllers --endpoints api-endpoints.yaml`
-3. Create business logic → `/generate-api-services --use-cases use-cases.md`
-4. Add authentication → `/generate-authentication-middleware --strategy jwt`
-5. Add validation → `/generate-validation-middleware --dictionary data-dictionary.yaml`
-6. Generate tests → `/generate-api-tests --controllers controllers/`
-7. Create docs → `/generate-api-documentation --format openapi`
+Service logic, validation and logging middleware, error handling, tests and API documentation have no skill. Steps 7, 8, 10, 11 and 12 state them as procedure.
 
 ---
 
@@ -207,10 +168,7 @@ SOURCE/[backend_root]/
 - Map fields to data-dictionary types
 - Add validation rules (required, format, range)
 
-**Skills:**
-```bash
-/generate-dto-models --dictionary data-dictionary.yaml --api api-design.md --output dto/
-```
+DTOs are produced by `/generate-api-endpoints` together with the controllers (Step 6). Check each DTO against the rules above.
 
 ### Step 6: Implement Controllers
 
@@ -239,8 +197,10 @@ async createUser(req, res) {
 
 **Skills:**
 ```bash
-/generate-api-controllers --api api-design.md --output controllers/
+/generate-api-endpoints --source api-design.md --output controllers/
 ```
+
+The skill also produces the request/response DTOs (Step 5) and the route definitions (Step 9).
 
 ### Step 7: Implement Service Layer
 
@@ -253,10 +213,7 @@ async createUser(req, res) {
 - Handle transactions
 - Enforce business rules
 
-**Skills:**
-```bash
-/generate-api-services --use-cases use-cases.md --output services/
-```
+**Procedure:** write one service per use case in use-cases.md. Controllers call services; services call Ashok's ORM models. Business rules are enforced in the service, not in the controller.
 
 ### Step 8: Create Middleware
 
@@ -284,8 +241,9 @@ async createUser(req, res) {
 **Skills:**
 ```bash
 /generate-authentication-middleware --strategy jwt --output middleware/
-/generate-validation-middleware --dictionary data-dictionary.yaml --output middleware/
 ```
+
+The skill covers authentication and authorization. Write validation middleware from the types and rules in data-dictionary.yaml, and logging middleware by hand.
 
 ### Step 9: Define Routes
 
@@ -296,6 +254,8 @@ async createUser(req, res) {
 - Apply middleware (auth, validation)
 - Group related endpoints
 - Document route structure
+
+Route definitions come from `/generate-api-endpoints` (Step 6). Apply the Step 8 middleware to each route as above.
 
 ### Step 10: Implement Error Handling
 
@@ -331,10 +291,7 @@ async createUser(req, res) {
 - Test authentication flows
 - Test error responses
 
-**Skills:**
-```bash
-/generate-api-tests --controllers controllers/ --services services/ --output tests/
-```
+**Procedure:** write at least one unit test per service method and one integration test per endpoint in api-design.md. Integration tests cover the success response, each documented error response and, for protected endpoints, a request without valid credentials.
 
 ### Step 12: Create API Documentation
 
@@ -347,10 +304,7 @@ async createUser(req, res) {
 - Include example requests/responses
 - Document error codes
 
-**Skills:**
-```bash
-/generate-api-documentation --api api-design.md --format openapi --output docs/api-spec.yaml
-```
+**Procedure:** write the OpenAPI file at `docs/api-spec.yaml` from api-design.md and the implemented routes. Every implemented endpoint appears in it; no endpoint appears that is not implemented.
 
 ### Step 13: Validate Implementation
 
@@ -489,3 +443,4 @@ STRICT blocks on any requirement left `partial` or `unlinked`.
 | 1.2.0 | 2026-09-22 | PROP-059: obsolete banner, phase/feature logging, Activity Logging section, notify-Charlie step removed; implementation-proposal approval returns BLOCKED for Roma to ask (AX-33); steps renumbered; CRITICAL emphasis rewritten. |
 | 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "Return Contract — Traceability Edges (PROP-042)" was never updated when PROP-058 (v3.5.0) rejected `implements`/`enforces`/`validates` edges. Replaced with the scanned source-comment mechanism; TRACEABILITY.md requirement removed throughout (retired, PROP-060 D3). |
 | 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-4 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P4 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
+| 1.5.0 | 2026-12-05 | ROME-PROP-062: skill section cited 20 skills of which 18 do not exist under `agents/reena/skills/`. Replaced with a table of the two real skills (`generate-api-endpoints`, `generate-authentication-middleware`) mapped to their steps; Discovery Skills block removed. Phantom citations in Steps 5–12 (`generate-dto-models`, `generate-api-controllers`, `generate-api-services`, `generate-validation-middleware`, `generate-api-tests`, `generate-api-documentation`) replaced by the real skill or by procedure for services, validation and logging middleware, tests and OpenAPI documentation. |

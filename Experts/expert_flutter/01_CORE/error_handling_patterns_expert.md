@@ -13,7 +13,6 @@
   - 📘 [Master Index](../00_MASTER_INDEX.md) - Documentation navigation
   - 📘 [Frontend DDD Architecture](frontend_ddd_architecture_expert.md) - Overall architecture context
   - 📘 [Sealed Classes vs Enums](../02_PATTERNS/sealed_classes_vs_enums_guide.md) - When to use sealed classes
-  - 📘 [Parse Server Integration](../03_INTEGRATIONS/parse_flutter_integration_patterns.md) - Network error handling
   - 📘 [Timeout Strategy](../02_PATTERNS/timeout_strategy_guide.md) - Timeout patterns
 
 **Quick Links**:
@@ -138,15 +137,15 @@ class ValidationException implements Exception {
 // 📁 lib/features/product_catalog/data/datasources/product_remote_data_source.dart
 
 class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
-  final ParseApiClient parseClient;
+  final ApiClient apiClient;
 
-  ProductRemoteDataSourceImpl({required this.parseClient});
+  ProductRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<List<ProductModel>> getAllProducts() async {
     try {
-      print('🌐 [ProductRemoteDS] Fetching products from Parse Server');
-      final response = await parseClient.query('Product');
+      print('🌐 [ProductRemoteDS] Fetching products from backend API');
+      final response = await apiClient.get('/products');
 
       if (response is! List) {
         throw ServerException(
@@ -156,7 +155,7 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
       }
 
       print('✅ [ProductRemoteDS] Successfully fetched ${response.length} products');
-      return response.map((p) => ProductModel.fromParse(p)).toList();
+      return response.map((p) => ProductModel.fromJson(p)).toList();
     } on ServerException {
       rethrow; // Already a ServerException, pass it through
     } catch (e) {
@@ -609,43 +608,42 @@ class _LoginPageState extends State<LoginPage> {
 ### 6.1 HTTP Status Codes
 
 ```dart
-// 📁 lib/core/network/parse_api_client.dart
+// 📁 lib/core/network/api_client.dart
+// Backend client per the project's P3 design and TDRs
 
-class ParseApiClient {
+class ApiClient {
   final String baseUrl;
-  final String applicationId;
-  final String masterKey;
   final http.Client client;
 
   // ... constructor ...
 
   /// Handle HTTP responses and convert to exceptions
   dynamic _handleResponse(http.Response response) {
-    print('📥 [ParseApiClient] Response status: ${response.statusCode}');
+    print('📥 [ApiClient] Response status: ${response.statusCode}');
 
     switch (response.statusCode) {
       case 200: // OK
       case 201: // Created
-        print('✅ [ParseApiClient] Success response');
+        print('✅ [ApiClient] Success response');
         return jsonDecode(response.body);
 
       case 400: // Bad Request
-        print('❌ [ParseApiClient] Bad request: ${response.body}');
+        print('❌ [ApiClient] Bad request: ${response.body}');
         throw ServerException(
           message: 'Bad request: ${response.body}',
           code: 400,
         );
 
       case 401: // Unauthorized
-        print('🔒 [ParseApiClient] Authentication failed');
+        print('🔒 [ApiClient] Authentication failed');
         throw AuthException(message: 'Authentication failed. Please login again.');
 
       case 403: // Forbidden
-        print('🚫 [ParseApiClient] Access forbidden');
+        print('🚫 [ApiClient] Access forbidden');
         throw AuthException(message: 'Access forbidden');
 
       case 404: // Not Found
-        print('🔍 [ParseApiClient] Resource not found');
+        print('🔍 [ApiClient] Resource not found');
         throw ServerException(
           message: 'Resource not found',
           code: 404,
@@ -654,14 +652,14 @@ class ParseApiClient {
       case 500: // Internal Server Error
       case 502: // Bad Gateway
       case 503: // Service Unavailable
-        print('🔥 [ParseApiClient] Server error: ${response.statusCode}');
+        print('🔥 [ApiClient] Server error: ${response.statusCode}');
         throw ServerException(
           message: 'Server error (${response.statusCode})',
           code: response.statusCode,
         );
 
       default:
-        print('⚠️ [ParseApiClient] Unknown status: ${response.statusCode}');
+        print('⚠️ [ApiClient] Unknown status: ${response.statusCode}');
         throw ServerException(
           message: 'Unexpected error (${response.statusCode})',
           code: response.statusCode,
@@ -672,8 +670,7 @@ class ParseApiClient {
   Map<String, String> _getHeaders() {
     return {
       'Content-Type': 'application/json',
-      'X-Parse-Application-Id': applicationId,
-      'X-Parse-Master-Key': masterKey,
+      // Authentication headers per the project's P3 design
     };
   }
 }

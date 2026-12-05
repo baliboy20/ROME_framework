@@ -2,7 +2,7 @@
 
 **Version**: 2.2
 **Last Updated**: 2025-12-30
-**Total Guides**: 25
+**Total Guides**: 24
 **Target Audience**: AI Agents, Flutter Developers
 
 ---
@@ -33,7 +33,7 @@
    - When to use: Beginning new project or onboarding
 
 2. **[Anti-Patterns & Approved Libraries](01_CORE/antipatterns_and_approved_libraries_expert.md)** (39KB)
-   - What NOT to do (31 anti-patterns)
+   - What NOT to do (30 anti-patterns)
    - Approved library list
    - When to use: Before writing any code
 
@@ -74,7 +74,7 @@
   - Caching, consistency, and performance patterns
   - Optimistic updates, conflict resolution, sync strategies
   - When to use: Building features with large API responses (100+ items)
-  - Related: Frontend DDD Architecture, Parse Server Integration
+  - Related: Frontend DDD Architecture
 
 - **[Core Artifacts & Entities](02_PATTERNS/core_artifacts_expert.md)** (18KB)
   - Shared enums, domain entities, validation rules
@@ -108,14 +108,6 @@
 
 **Priority: AS-NEEDED - Read when implementing specific integrations**
 
-### Backend Integration
-- **[Parse Server Integration](03_INTEGRATIONS/parse_flutter_integration_patterns.md)** (24KB)
-  - Native Parse SDK usage (NOT custom wrapper)
-  - Query patterns, authentication flows
-  - **CRITICAL**: JSON validation mandatory for all Parse responses
-  - When to use: All backend data access
-  - Related: Anti-Patterns (Section 1.8), Error Handling
-
 ### Payment Processing
 - **[Stripe Flutter Integration](03_INTEGRATIONS/stripe_flutter_integration_patterns.md)** (23KB)
   - Payment intent flow, webhook handling
@@ -127,7 +119,6 @@
 - **[Email Integration Patterns](03_INTEGRATIONS/email_flutter_integration_patterns.md)** (11KB)
   - Email sending patterns via backend
   - When to use: Implementing email notifications
-  - Related: Parse Server Integration
 
 ### Media & Storage
 - **[Image Storage Integration](03_INTEGRATIONS/image_storage_integration_patterns.md)** (5KB)
@@ -180,7 +171,7 @@
   - Standard timeout values: 5s (fast), 30s (normal), 60s (slow)
   - Retry with exponential backoff
   - When to use: All network operations
-  - Related: Error Handling, Parse Integration
+  - Related: Error Handling
 
 - **[Monitoring & Diagnostics](05_REFERENCE/monitoring_diagnostics_expert.md)** (37KB)
   - Logging, error tracking, performance monitoring
@@ -264,18 +255,16 @@
 ## 🗺️ Documentation Map by Feature
 
 ### Implementing Authentication
-1. Start: [Parse Server Integration](03_INTEGRATIONS/parse_flutter_integration_patterns.md) - Auth section
-2. Architecture: [Frontend DDD Architecture](01_CORE/frontend_ddd_architecture_expert.md) - Section 7
-3. Error handling: [Error Handling Patterns](01_CORE/error_handling_patterns_expert.md)
-4. Routing: [Routing Patterns](02_PATTERNS/routing_patterns_expert.md) - Auth guards
-5. Validation: [Input Validators](05_REFERENCE/input_validators_consolidation_guide.md) - Email/password
+1. Start: [Frontend DDD Architecture](01_CORE/frontend_ddd_architecture_expert.md) - Section 7
+2. Error handling: [Error Handling Patterns](01_CORE/error_handling_patterns_expert.md)
+3. Routing: [Routing Patterns](02_PATTERNS/routing_patterns_expert.md) - Auth guards
+4. Validation: [Input Validators](05_REFERENCE/input_validators_consolidation_guide.md) - Email/password
 
 ### Implementing Order Management
 1. Start: [Frontend DDD Architecture](01_CORE/frontend_ddd_architecture_expert.md) - Example flow
 2. State: [BLoC Event Naming](01_CORE/bloc_event_naming_convention_guide.md)
-3. Data: [Parse Server Integration](03_INTEGRATIONS/parse_flutter_integration_patterns.md)
-4. Errors: [Error Handling Patterns](01_CORE/error_handling_patterns_expert.md)
-5. Types: [Sealed Classes vs Enums](02_PATTERNS/sealed_classes_vs_enums_guide.md) - OrderStatus
+3. Errors: [Error Handling Patterns](01_CORE/error_handling_patterns_expert.md)
+4. Types: [Sealed Classes vs Enums](02_PATTERNS/sealed_classes_vs_enums_guide.md) - OrderStatus
 
 ### Implementing Payment Flow
 1. Start: [Stripe Integration](03_INTEGRATIONS/stripe_flutter_integration_patterns.md)
@@ -286,11 +275,10 @@
 
 ### Implementing Product Catalog
 1. Start: [Frontend DDD Architecture](01_CORE/frontend_ddd_architecture_expert.md) - Product example
-2. Data: [Parse Server Integration](03_INTEGRATIONS/parse_flutter_integration_patterns.md) - Query patterns
-3. Large Datasets: [Managing CRUD for Large Datasets](01_CORE/managing-crud-for-large-datasets.md) - Caching & sync
-4. State: [BLoC Event Naming](01_CORE/bloc_event_naming_convention_guide.md)
-5. UI: [Flutter UI Component Library](04_UI_UX/flutter_ui_component_library.md)
-6. Theme: [Platform Theme Architecture](04_UI_UX/platform_theme_architecture_guide.md)
+2. Large Datasets: [Managing CRUD for Large Datasets](01_CORE/managing-crud-for-large-datasets.md) - Caching & sync
+3. State: [BLoC Event Naming](01_CORE/bloc_event_naming_convention_guide.md)
+4. UI: [Flutter UI Component Library](04_UI_UX/flutter_ui_component_library.md)
+5. Theme: [Platform Theme Architecture](04_UI_UX/platform_theme_architecture_guide.md)
 
 ---
 
@@ -300,38 +288,33 @@
 |----------|-------|------------|----------|
 | **01_CORE** | 5 | 135KB | Complete |
 | **02_PATTERNS** | 6 | 128KB | Complete |
-| **03_INTEGRATIONS** | 4 | 62KB | Complete |
+| **03_INTEGRATIONS** | 3 | 38KB | Complete |
 | **04_UI_UX** | 3 | 79KB | Complete |
 | **05_REFERENCE** | 3 | 91KB | Complete |
 | **06_PLATFORM_SPECIFIC** | 4 | 3KB | Complete |
 | **07_DEPLOYMENT** | 0 | - | To be added |
-| **Total** | 25 | 498KB | - |
+| **Total** | 24 | 474KB | - |
 
 ---
 
 ## ⚠️ Common Robot Mistakes (AI Agents: Read This!)
 
-### 1. DON'T Create Custom ParseApiClient
-- ❌ **Wrong**: Creating HTTP wrapper for Parse Server
-- ✅ **Right**: Use native `parse_server_sdk_flutter` package
-- **See**: [Anti-Patterns](01_CORE/antipatterns_and_approved_libraries_expert.md) Section 1.8
-
-### 2. DON'T Use dartz for Error Handling
+### 1. DON'T Use dartz for Error Handling
 - ❌ **Wrong**: Using `Either<L, R>` from dartz package
 - ✅ **Right**: Use native Dart sealed classes `Result<T>`
-- **See**: [Anti-Patterns](01_CORE/antipatterns_and_approved_libraries_expert.md) Section 1.9
+- **See**: [Anti-Patterns](01_CORE/antipatterns_and_approved_libraries_expert.md) Section 1.8
 
-### 3. DON'T Put Business Logic in Widgets
+### 2. DON'T Put Business Logic in Widgets
 - ❌ **Wrong**: API calls in StatefulWidget
 - ✅ **Right**: Use BLoC + Repository pattern
 - **See**: [Frontend DDD Architecture](01_CORE/frontend_ddd_architecture_expert.md) Section 3
 
-### 4. DON'T Skip JSON Validation
-- ❌ **Wrong**: Directly deserializing Parse responses
+### 3. DON'T Skip JSON Validation
+- ❌ **Wrong**: Directly deserializing backend API responses
 - ✅ **Right**: Validate with `json_validation` library first
-- **See**: [Parse Server Integration](03_INTEGRATIONS/parse_flutter_integration_patterns.md) Section 1.3
+- **See**: [Anti-Patterns](01_CORE/antipatterns_and_approved_libraries_expert.md) Section 2.10
 
-### 5. DON'T Mix Navigation Patterns
+### 4. DON'T Mix Navigation Patterns
 - ❌ **Wrong**: Using Navigator or GetX for routing
 - ✅ **Right**: Use GoRouter exclusively
 - **See**: [Routing Patterns](02_PATTERNS/routing_patterns_expert.md) Section 1

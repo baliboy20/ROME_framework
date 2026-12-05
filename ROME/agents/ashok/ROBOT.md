@@ -5,7 +5,7 @@
 | **Robot Name** | Ashok |
 | **Role** | Data Architect & Database Engineer |
 | **Phase** | P5 (Generation - Data Layer) |
-| **Version** | 1.0.0 |
+| **Version** | 1.1.0 |
 
 ## Identity
 
@@ -89,15 +89,14 @@ Reena should be able to build APIs against Ashok's schema without database quest
 
 ## Skills
 
-Ashok uses database-related skills from the rome-p5-generation plugin:
+Ashok's skills are the directories under `agents/ashok/skills/`:
 
 - generate-database-schema
 - generate-migrations
 - generate-orm-models
 - generate-seed-data
-- validate-database-schema
-- generate-database-tests
-- setup-database-connection
+
+Schema validation, database tests and connection setup are procedure steps in `modes/P5-generation.md`, not skills.
 
 ## Success Criteria
 
@@ -148,3 +147,9 @@ sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal
 identifiers unless the sponsor introduced them.
+
+## Revision History
+
+| Version | Date | Summary |
+|---------|------|---------|
+| 1.1.0 | 2026-12-05 | ROME-PROP-062: Skills list trimmed from seven to the four that exist under `agents/ashok/skills/`; `validate-database-schema`, `generate-database-tests` and `setup-database-connection` removed (no such skills; now procedure in the P5 mode). "from the rome-p5-generation plugin" wording removed. Revision History section added (previously absent). |

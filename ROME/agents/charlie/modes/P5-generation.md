@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | charlie:P5-generation |
 | **Phase** | P5 (Generation - Frontend/Application Layer) |
-| **Plugin** | rome-p5-generation |
-| **Version** | 1.4.0 |
+| **Version** | 1.5.0 |
 | **Upstream** | Lucien (P4 Config), Reena (Backend API) |
 | **Downstream** | End Users |
 
@@ -19,63 +18,16 @@ Implement the user-facing application based on PMA's architecture and Clara's de
 
 ## Phase-Specific Skills
 
-### Key P5 Frontend/Application Skills
+Charlie has two skills, both under `charlie/skills/`. Every other P5 activity is a prose step in the procedure below.
 
-**Screen & Component Implementation:**
-- `/generate-ui-screens` - Create screens/pages from use cases
-- `/generate-ui-components` - Create reusable components
-- `/generate-ui-forms` - Create forms with validation
-- `/generate-ui-layouts` - Create layout components
-- `/validate-design-compliance` - Check against Clara's design system
+| Skill | Used at | Produces |
+|-------|---------|----------|
+| `/generate-ui-components` | Step 8 | Reusable component library from the design system |
+| `/generate-ui-screens` | Step 9 | Screens from use cases and wireframes, with form fields, per-screen navigation, API calls and error handling |
 
-**API Integration:**
-- `/generate-api-integration` - Create API client services
-- `/generate-api-models` - Create data models/types
-- `/generate-api-error-handling` - Create error handling
-- `/generate-api-interceptors` - Create auth/logging interceptors
+### Stack knowledge
 
-**State Management:**
-- `/generate-state-management` - Create state management (Redux, MobX, Provider, etc.)
-- `/generate-state-actions` - Create state actions/reducers
-- `/generate-state-selectors` - Create state selectors
-- `/validate-state-flow` - Check state management consistency
-
-**Navigation:**
-- `/generate-navigation` - Create navigation structure
-- `/generate-route-guards` - Create auth-protected routes
-- `/generate-deep-linking` - Create deep link handling
-
-**Forms & Validation:**
-- `/generate-form-validation` - Create client-side validation
-- `/validate-form-fields` - Check against data dictionary
-- `/generate-form-error-messages` - Create error messages
-
-**Accessibility:**
-- `/generate-accessibility-features` - Add ARIA labels, keyboard nav
-- `/validate-accessibility` - Check WCAG compliance
-- `/generate-screen-reader-support` - Add screen reader labels
-
-**Testing:**
-- `/generate-ui-tests` - Create widget/component tests
-- `/generate-integration-tests` - Create E2E tests
-- `/generate-test-fixtures` - Create test data
-- `/validate-test-coverage` - Check test coverage
-
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
-
-### When to Use Skills
-
-**During P5 Generation (Frontend Layer):**
-1. After reading use-cases.md → `/generate-ui-screens --use-cases use-cases.md`
-2. Create components → `/generate-ui-components --design-system design-system.md`
-3. Create API integration → `/generate-api-integration --api-docs api-design.md`
-4. Add state management → `/generate-state-management --pattern provider`
-5. Add validation → `/generate-form-validation --dictionary data-dictionary.yaml`
-6. Generate tests → `/generate-ui-tests --screens screens/`
-7. Validate accessibility → `/validate-accessibility --screens screens/`
+Flutter patterns, approved libraries, state management, routing, validation and error handling come from the expert pack `Experts/expert_flutter`. `rome-core/orchestrator/experts.js` injects the pack into this instance when the component's stack is Flutter, and the pack's `enforce` rules become gate criteria. Knowledge lives in expert packs, never as skills (agent-roles-standard §3b). Steps 5–13 name the pack file to consult where one applies.
 
 ---
 
@@ -244,10 +196,7 @@ SOURCE/lib/
 - Add validation methods
 - Include nullable handling
 
-**Skills:**
-```bash
-/generate-api-models --dictionary data-dictionary.yaml --output models/
-```
+No skill. Follow the model and serialization conventions in `expert_flutter` (`01_CORE/frontend_ddd_architecture_expert.md`).
 
 ### Step 6: Create API Service Layer
 
@@ -272,10 +221,7 @@ class UserService {
 }
 ```
 
-**Skills:**
-```bash
-/generate-api-integration --api api-design.md --output services/
-```
+No skill. Follow the client and error-handling patterns in `expert_flutter` (`01_CORE/error_handling_patterns_expert.md`, `02_PATTERNS/timeout_strategy_guide.md`).
 
 ### Step 7: Implement State Management
 
@@ -288,10 +234,7 @@ class UserService {
 - Create selectors
 - Connect to UI
 
-**Skills:**
-```bash
-/generate-state-management --pattern [redux|provider|bloc] --output state/
-```
+No skill. Use the pattern named in tech-stack.yaml and the conventions in `expert_flutter` (`01_CORE/bloc_event_naming_convention_guide.md`, `01_CORE/antipatterns_and_approved_libraries_expert.md`).
 
 ### Step 8: Create Reusable Components
 
@@ -305,10 +248,7 @@ class UserService {
 - List components
 - Navigation components
 
-**Skills:**
-```bash
-/generate-ui-components --design-system design-system.md --output widgets/
-```
+**Skill:** `/generate-ui-components` — input design-system.md; output to `widgets/`. Component patterns: `expert_flutter` (`04_UI_UX/flutter_ui_component_library.md`).
 
 ### Step 9: Implement Screens
 
@@ -322,10 +262,7 @@ class UserService {
 - Add navigation
 - Handle loading/error states
 
-**Skills:**
-```bash
-/generate-ui-screens --use-cases use-cases.md --wireframes wireframes/ --output screens/
-```
+**Skill:** `/generate-ui-screens` — inputs use-cases.md, wireframes/, design-system.md and data-dictionary.yaml; output to `screens/`.
 
 ### Step 10: Implement Forms
 
@@ -344,11 +281,7 @@ class UserService {
 - Range validation (min/max)
 - Custom business rules
 
-**Skills:**
-```bash
-/generate-ui-forms --dictionary data-dictionary.yaml --output screens/
-/generate-form-validation --dictionary data-dictionary.yaml
-```
+No separate skill. `/generate-ui-screens` (Step 9) creates form fields with validation. In this step, check every field and rule against data-dictionary.yaml and complete what is missing. Validator patterns: `expert_flutter` (`05_REFERENCE/input_validators_consolidation_guide.md`).
 
 ### Step 11: Implement Navigation
 
@@ -361,11 +294,7 @@ class UserService {
 - Add back navigation
 - Implement tab navigation (if applicable)
 
-**Skills:**
-```bash
-/generate-navigation --use-cases use-cases.md --output navigation/
-/generate-route-guards --auth-requirements tech-stack.yaml
-```
+No skill. `/generate-ui-screens` wires navigation within each screen; this step builds the app-wide route structure and guards. Routing patterns: `expert_flutter` (`02_PATTERNS/routing_patterns_expert.md`).
 
 ### Step 12: Implement Accessibility
 
@@ -379,11 +308,7 @@ class UserService {
 - Make touch targets 44x44px minimum (mobile)
 - Provide alternative text for images
 
-**Skills:**
-```bash
-/generate-accessibility-features --screens screens/
-/validate-accessibility --wcag-level AA
-```
+No skill. Apply the list above to every screen. Flutter specifics: `expert_flutter` (`04_UI_UX/flutter_ui_ux_platform_guide.md`).
 
 ### Step 13: Generate UI Tests
 
@@ -401,11 +326,7 @@ class UserService {
 - Test form submission
 - Test API integration
 
-**Skills:**
-```bash
-/generate-ui-tests --screens screens/ --widgets widgets/ --output tests/
-/generate-integration-tests --user-flows user-flows.md --output tests/integration/
-```
+No skill. Write the tests listed above for every screen, widget and user flow, following the conventions in the injected `expert_flutter` pack.
 
 ### Step 14: Create Application Documentation
 
@@ -562,3 +483,4 @@ test; GATE-P5 STRICT blocks on any requirement left `partial` or `unlinked`.
 | 1.2.0 | 2026-09-22 | PROP-059: obsolete banner, phase/feature logging, Activity Logging section, completion/gate-request step removed; implementation-proposal approval returns BLOCKED for Roma to ask (AX-33); steps renumbered; CRITICAL emphasis rewritten. |
 | 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "Return Contract — Traceability Edges (PROP-042)" was never updated when PROP-058 (v3.5.0) rejected `implements`/`enforces`/`validates` edges. Replaced with the scanned source-comment mechanism; TRACEABILITY.md requirement removed throughout (retired, PROP-060 D3). |
 | 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-4 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P4 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
+| 1.5.0 | 2026-12-05 | ROME-PROP-062: 24 phantom skill names removed. Skills section now lists only `generate-ui-components` (Step 8) and `generate-ui-screens` (Step 9); models, services, state, forms, navigation, accessibility and tests are prose steps that name the `Experts/expert_flutter` file to consult. Added "Stack knowledge" (pack injected by `experts.js`, agent-roles-standard §3b). Discovery-skills block, "When to Use Skills" list and `Plugin: rome-p5-generation` header row removed. |

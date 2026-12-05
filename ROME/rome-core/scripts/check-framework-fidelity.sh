@@ -360,8 +360,9 @@ echo ""
 # 8b: the agent-roles standard names model tiers by alias, never by version.
 # 8c: every role directory resolves to a tier in model-tiers.json, and every
 #     key in model-tiers.json is a real role directory.
+# 8d: every skill a role doc cites exists under agents/<role>/skills/ (PROP-062).
 # ─────────────────────────────────────────────────────────
-bold "Check 8: Prompt Hygiene & Model Tiers (PROP-059)"
+bold "Check 8: Prompt Hygiene, Model Tiers & Skill Citations (PROP-059/062)"
 
 AGENTS_DIR="$ROME_CORE/../agents"
 HYG=$(grep -rlE "MANDATORY FIRST ACTION|/log-phase-|mcp__activity_log__append" "$AGENTS_DIR" --include='*.md' 2>/dev/null || true)
@@ -393,6 +394,13 @@ else
     if [ ! -d "$AGENTS_DIR/$K" ]; then fail "8c: model-tiers.json names role '$K' with no agents/$K/"; TIER_FAIL=1; fi
   done
   [ "$TIER_FAIL" -eq 0 ] && pass "8c: every role resolves to a tier; every tier key is a role"
+fi
+
+SKILL_MISS=$(node "$SCRIPT_DIR/check-skill-citations.cjs" "$AGENTS_DIR" 2>&1)
+if [ $? -eq 0 ]; then
+  pass "8d: every skill a role doc cites exists under that role's skills/"
+else
+  fail "8d: role doc cites a skill with no skills/ directory — $SKILL_MISS (PROP-062)"
 fi
 echo ""
 

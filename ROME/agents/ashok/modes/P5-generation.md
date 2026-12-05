@@ -5,7 +5,7 @@
 | **Mode UID** | ashok:P5-generation |
 | **Phase** | P5 (Generation - Data Layer) |
 | **Plugin** | rome-p5-generation |
-| **Version** | 1.4.0 |
+| **Version** | 1.5.0 |
 | **Upstream** | Lucien (P4 Config) |
 | **Downstream** | Reena (Backend API) |
 
@@ -19,47 +19,16 @@ Implement the complete database layer from PMA's data dictionary. Generate schem
 
 ## Phase-Specific Skills
 
-### Key P5 Data Layer Skills
+Ashok has four skills. Each is cited at the step that uses it.
 
-**Schema & Migrations:**
-- `/generate-database-schema` - Create DDL from data dictionary
-- `/generate-migrations` - Create version-controlled migration scripts
-- `/validate-database-schema` - Check schema matches data dictionary
-- `/generate-migration-sequence` - Order migrations by dependencies
+| Skill | Use | Step |
+|-------|-----|------|
+| `/generate-database-schema` | Create DDL from data-dictionary.yaml | 4 |
+| `/generate-migrations` | Create sequential, reversible migration scripts | 5 |
+| `/generate-orm-models` | Create type-safe entity models from the schema | 6 |
+| `/generate-seed-data` | Create dev and test seed data | 8 |
 
-**ORM & Models:**
-- `/generate-orm-models` - Create type-safe entity models
-- `/generate-repository-pattern` - Create data access layer
-- `/validate-orm-models` - Check models match schema
-
-**Seed Data:**
-- `/generate-seed-data` - Create dev and test seed data
-- `/validate-seed-data` - Check seeds match test-data-specification
-- `/generate-realistic-data` - Create realistic test data
-
-**Database Tests:**
-- `/generate-database-tests` - Create constraint and validation tests
-- `/generate-integration-tests` - Test database operations
-- `/validate-constraints` - Check business rule enforcement
-
-**Setup & Configuration:**
-- `/setup-database-connection` - Configure DB connection
-- `/generate-setup-scripts` - Create DB initialization scripts
-- `/document-database-setup` - Create setup instructions
-
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
-
-### When to Use Skills
-
-**During P5 Generation (Data Layer):**
-1. After reading data-dictionary.yaml → `/generate-database-schema --source data-dictionary.yaml`
-2. Create migrations → `/generate-migrations --schema schema.sql --output migrations/`
-3. Generate models → `/generate-orm-models --schema schema.sql --output models/`
-4. Create seed data → `/generate-seed-data --spec test-data-specification.md --output seeds/`
-5. Validate schema → `/validate-database-schema --dictionary data-dictionary.yaml --schema schema.sql`
+Schema validation, repository code, database tests, connection setup, setup scripts and setup documentation have no skill. Steps 7, 9, 10, 11 and 12 state them as procedure.
 
 ---
 
@@ -202,6 +171,13 @@ ARTIFACTS/_design/design-decisions/tech-stack.yaml
 - Be sequentially numbered
 - Include timestamp metadata
 
+**Migration ordering:** order migrations by dependency. A table that holds a foreign key comes after the table it references. Indexes and constraints that span tables come after every table they touch. Each later migration takes the next free sequence number; never renumber an existing migration.
+
+**Skills:**
+```bash
+/generate-migrations --schema migrations/001_initial_schema.sql --output migrations/
+```
+
 ### Step 6: Generate ORM Models
 
 **Output:** `SOURCE/[data-workspace]/models/`
@@ -260,14 +236,17 @@ ARTIFACTS/_design/design-decisions/tech-stack.yaml
 - Migration execution
 - Seed data loading
 
-**Skills:**
-```bash
-/generate-database-tests --schema migrations/001_initial_schema.sql --output tests/
-```
+**Procedure:**
+- Write one test per constraint in the schema (unique, not null, foreign key, check) that attempts a violating write and asserts it is rejected.
+- Write one test per business rule in data-dictionary.yaml that the database enforces.
+- Apply every migration to an empty database, then roll each back, and assert both succeed.
+- Load the test seeds and assert every entity has rows.
 
 ### Step 10: Create Setup Scripts
 
 **Output:** `SOURCE/[data-workspace]/scripts/`
+
+**Connection setup:** read the connection settings (host, port, database name, user, password) from environment variables named in phase4-handover.md. Never write a credential into a script or source file. Provide a `.env.example` listing the variables with placeholder values.
 
 **Scripts:**
 - `setup_local_db.sh` - Initialize local database
@@ -432,3 +411,4 @@ declared normally, if you produce one — that path is unaffected.
 | 1.2.0 | 2026-09-22 | PROP-059: obsolete banner, phase/feature logging, Activity Logging section, notify-Reena step removed; implementation-proposal approval returns BLOCKED for Roma to ask (AX-33); steps renumbered; CRITICAL emphasis rewritten. |
 | 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "Return Contract — Traceability Edges (PROP-042)" was never updated when PROP-058 (v3.5.0) rejected `implements`/`enforces`/`validates` edges — this file still instructed the exact shape `subagent.js` throws out. Replaced with the scanned source-comment mechanism; TRACEABILITY.md requirement removed from the exit checklist (retired, PROP-060 D3). |
 | 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-4 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P4 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
+| 1.5.0 | 2026-12-05 | ROME-PROP-062: skill section cited 16 skills of which 12 do not exist under `agents/ashok/skills/`. Replaced with a table of the four real skills (`generate-database-schema`, `generate-migrations`, `generate-orm-models`, `generate-seed-data`), each mapped to its step; Discovery Skills block removed. Step 5 gains a migration-ordering rule and a `/generate-migrations` citation. Step 9's phantom generate-database-tests citation replaced by a test procedure. Step 10 gains a connection-setup paragraph. |

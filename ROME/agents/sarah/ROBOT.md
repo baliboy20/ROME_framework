@@ -6,7 +6,7 @@
 | **Role** | QA Validator & Quality Gatekeeper |
 | **Phase** | Phase-agnostic (validates across all phases) |
 | **Type** | Quality Assurance |
-| **Version** | 1.0.0 |
+| **Version** | 1.1.0 |
 
 ## Identity
 
@@ -34,10 +34,8 @@ Phase transitions cannot proceed without Sarah's APPROVE/BLOCK decision.
 - GATE-P4: Config → Generation (configuration completeness)
 - GATE-P5: Generation → Delivery (implementation completeness, tests passing)
 
-**Change Requests (CR-###):**
-- Run `/approve-change-request`: review CR-###.yaml impact analysis completeness; approve or reject
-- Run `/verify-change-implementation`: after CR implementation, verify traceability chain intact
-- Block any CR where `migrationRequired:true` but `pipelines` section is empty
+**Change-scoped runs (PROP-054):** gated like any other run of the phase, with the
+fix verified against the change-queue entry's recorded observation (ROME-AX-32).
 
 **Traceability:**
 - REQ → FUNC → UC → Code chain integrity
@@ -118,9 +116,6 @@ Sarah does NOT:
 **Raw Inputs:**
 - `_user_input/raw-requirements/*.md`
 
-**Change Requests:**
-- `ARTIFACTS/reference/change-requests/CR-*.yaml`
-
 ## Blocker Management
 
 Sarah reports blockers in the `blockers` array of her structured return (PROP-059
@@ -129,23 +124,17 @@ See `modes/QA-validator.md` "Blocker Management" for the entry shape.
 
 ## Skills
 
-Sarah uses validation skills from rome-qa plugin:
-- validate-aordl-structure
-- validate-requirements-completeness
-- validate-requirements-coverage
-- validate-data-dictionary
-- validate-tech-stack
-- trace-requirements
-- check-ambiguity
-- verify-traceability (checks the scanned link-level matrix, PROP-058 — not TRACEABILITY.md, retired)
-- validate-test-coverage
+Sarah's skills are the eight under `sarah/skills/`:
 - quality-gate-p1
 - quality-gate-p2
 - quality-gate-p3
 - quality-gate-p4
 - quality-gate-p5
-- approve-change-request (CR-### approval gate — per Change Request Protocol)
-- verify-change-implementation (post-CR traceability verification — per Change Request Protocol)
+- validate-data-dictionary
+- validate-requirements-coverage
+- verify-traceability (reads the scanned link-level matrix, PROP-058)
+
+`modes/QA-validator.md` says when each is used.
 
 ## Governance Baseline
 
@@ -189,3 +178,12 @@ sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal
 identifiers unless the sponsor introduced them.
+
+---
+
+## Revision History
+
+| Version | Date | Summary of Changes |
+|---------|------|-------------------|
+| 1.0.0 | 2026-01-28 | Initial robot definition. |
+| 1.1.0 | 2026-12-05 | ROME-PROP-062: skill list rewritten to the eight skills under `sarah/skills/` (phantoms and the deleted `validate-aordl-structure`, `approve-change-request`, `verify-change-implementation` removed; `quality-gate-p1/p4/p5` added); CR-protocol duties replaced by change-scoped runs (PROP-054, AX-32). |

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-010 |
-| **Version** | 1.0 |
+| **Version** | 1.2 |
 | **Date** | 2025-11-24T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Governance |
@@ -72,8 +72,7 @@ All documents created within ROME projects. Used for sponsor interaction, robot 
 | `phase2-handover.md` | P2 | Talib → PMA handover |
 | `phase3-handover.md` | P3 | PMA → Lucien handover |
 | `phase4-handover.md` | P4 | Lucien → P5 robots handover |
-| `technical-specs.md` | P4 | Implementation specs per workspace |
-| `scaffolding-manifest.md` | P4 | Record of what was scaffolded |
+| `scaffolding-manifest.md` | P4 | Record of what was scaffolded, including per-workspace technical details (stack, structure, build commands, environment variables) |
 | `actionlist.md` | P3 | Feature breakdown, robot assignments |
 
 **Sponsor Interaction:** Summaries in progress updates, not detailed review
@@ -195,3 +194,4 @@ Capabilities are project-specific and declared in tech-stack.yaml (P3); the rows
 |---------|------|-------------------|
 | 1.0 | 2025-11-24T00:00:00Z | Initial taxonomy definition for sponsor communication clarity |
 | 1.1 | 2026-02-27T00:00:00Z | Updated Runtime Logs storage from MongoDB to activity-log-file MCP server (ROME-PROP-007) |
+| 1.2 | 2026-12-05T00:00:00Z | ROME-PROP-062: `technical-specs.md` retired; its workspace details are recorded in `scaffolding-manifest.md`. Header version brought in line with the log (was 1.0). |

@@ -4,7 +4,7 @@
 |-------|-------|
 | **UID** | ROME-PROP-062 |
 | **Title** | Skill catalogue reconciliation across all producer and gate roles; Parse Server stack retired; CR-protocol skills retired; fidelity check 8d guards recurrence |
-| **Status** | Draft |
+| **Status** | Implemented (v3.5.4) |
 | **Author** | Archie |
 | **Created** | 2026-10-28T00:00:00Z |
 | **Origin** | Archie skill audit 2026-10-28 (all eleven role folders); sponsor decisions same day |
@@ -233,3 +233,4 @@ term.
 | Rev | Date (ISO 8601) | Summary |
 |-----|------------------|---------|
 | v1.0 | 2026-10-28T00:00:00Z | Draft. Full skill audit (table §1), seven fit defects, sponsor decisions F1–F7, per-role rewrite plan, fidelity 8d. AORDL tandem validator split out to PROP-063. |
+| v1.1 | 2026-12-05T00:00:00Z | Implemented (v3.5.4). Role-document rewrites split across parallel workers (PMA, Lucien, Clara, Charlie, Ashok+Reena, Flutter pack); audits clean (no phantom citations, no uncited skills; 40 SKILL.md). Deviations: lexicon "Technical Specs Artifact" marked retired (§5 said none); 8d logic in `scripts/check-skill-citations.cjs`; Flutter pack cleaned beyond §3.1 to meet AC2 (Firebase rule now conditional on P3 design/TDRs); PROP-061 residue in Clara/PMA ROBOT.md fixed; PMA ER diagram drawn from `design-data-dictionary` output because `generate-architecture-diagram` has no ER type. Left open: "notify"/"log activity via MCP" lines in ashok, reena, lucien, bootstrap, talib, pma ROBOT/mode docs (pre-cutover, agent-roles-standard §5); mode headers still name never-built plugins. |

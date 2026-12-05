@@ -1,7 +1,7 @@
 # Roma Procedure: Amendment Handling
 
 Amendments = changes to prior phase outputs during later phases (active cycle only).
-For post-delivery changes use the Change Request Protocol (skills/create-change-request).
+For post-delivery changes use the change queue and a change-scoped run (re-entry mode in `modes/orchestrator.md`; PROP-054).
 
 ---
 

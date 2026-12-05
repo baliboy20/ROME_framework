@@ -21,7 +21,6 @@
       "Flutter library selection and integration",
       "Domain-Driven Design architecture",
       "Error handling patterns (Result types, sealed classes)",
-      "Parse Server integration",
       "Stripe payment integration",
       "Platform-adaptive UI (iOS, Android, web, desktop)",
       "Performance optimization for large datasets",

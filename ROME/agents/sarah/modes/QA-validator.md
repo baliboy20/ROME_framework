@@ -5,7 +5,7 @@
 | **Mode UID** | sarah:QA-validator |
 | **Phase** | Quality Gates (All phase transitions) |
 | **Plugin** | rome-qa |
-| **Version** | 1.4.0 |
+| **Version** | 1.5.0 |
 | **Authority** | APPROVE or BLOCK phase transitions |
 
 ---
@@ -20,51 +20,38 @@ Execute quality gate audits at phase transitions. Phase transitions are BLOCKED 
 
 ### Key QA Validation Skills
 
-Only skills present under `sarah/skills/` are listed below (PROP-060 D5). GATE-P4
-has no skill: Sarah reads the P4 artifacts directly against `agent-roles-standard.md`
-until one is written. GATE-P5's non-traceability checks (test coverage, workspace
-completeness, documentation) have the same gap.
+Only skills present under `sarah/skills/` are listed. Each mandatory gate has one
+consolidated skill with the same three parts: **A** confirm the phase's required
+facts are recorded and passing (never re-run them), **B** the judgement checklist no
+checker can do, **C** the verdict in the structured return.
 
-**AORDL Validation (GATE-P1):**
-- `/validate-aordl-structure` - Check 13-field compliance
+**GATE-P1:** `/quality-gate-p1` - Required facts (`aordl`, `traceability`, `flowValidation`); requirement clarity, anti-patterns, open questions, sponsor-confirmed flows. Sarah does not re-validate AORDL structure: the `aordl` fact is the framework validator's result.
 
-**Analysis Validation (GATE-P2):**
-- `/quality-gate-p2` - Consolidated P2 gate validation (requirements coverage, story format, acceptance criteria, NFR dimensions)
+**GATE-P2:** `/quality-gate-p2` - Consolidated P2 gate validation (requirements coverage, story format, acceptance criteria, NFR dimensions)
 - **Sponsor-OQ gate (PROP-041):** Verify `state.oq.awaitingSponsor === 0` before APPROVE. If > 0, BLOCK and assign to Talib to surface remaining OQs to sponsor.
 
-**Design Validation (GATE-P3):**
-- `/quality-gate-p3` - Consolidated P3 gate validation (data dictionary, API design, tech stack, architecture/NFR coverage)
+**GATE-P3:** `/quality-gate-p3` - Consolidated P3 gate validation (data dictionary, API design, tech stack, architecture/NFR coverage)
 - `/validate-data-dictionary` - Entity completeness, called standalone when only the dictionary changed
 - **Link-level matrix (PROP-041, warn-only):** Review `state.traceability.matrix` for `unlinked`/`partial` requirements. Surface warnings to PMA — GATE-P3 does NOT block on matrix status, but document gaps in gate output.
 
-**Configuration Validation (GATE-P4):**
-- No skill exists. Read the workspace manifest and environment/dependency/security
-  configuration directly against the P4 targets in `agent-roles-standard.md`.
+**GATE-P4:** `/quality-gate-p4` - Required facts (`secrets`, `traceability`, `sponsorInfra`, `tdrConformance`); workspace coverage, environment parity declaration, secrets externalised by design, dependencies.
 
-**Generation Validation (GATE-P5):**
-- `/verify-traceability` - Check AORDL→Code chain
-- **Link-level matrix (PROP-058, STRICT):** All requirements must be `linked` — code
-  and test locations present via requirement IDs in source comments, scanned by
-  `guard-cli scan` (gate-decision-standard §3). BLOCK if any requirement is `partial`
-  or `unlinked`. The remedy is the producer adding the requirement ID comment at the
-  implementing/testing location, never a `traceabilityEdges` return: `validateReturn`
-  rejects any `implements`/`enforces`/`validates` edge from a producer (PROP-058).
+**GATE-P5:** `/quality-gate-p5` - Required facts (all eight P5 facts); topology match, feature coverage, meaningful tests, specs, documentation.
+- `/verify-traceability` - Read the link-level matrix (PROP-058, STRICT): every requirement `linked`, scanned from requirement-ID comments by `guard-cli scan`. The remedy is the producer adding the requirement ID comment at the implementing/testing location, never a `traceabilityEdges` return: `validateReturn` rejects any `implements`/`enforces`/`validates` edge from a producer (PROP-058).
 
-**Traceability:**
-- `/verify-traceability` - Full traceability validation
+**Requirements coverage (any gate):** `/validate-requirements-coverage` - Requirement-to-artifact coverage check.
 
-**Change Management:**
-- `/approve-change-request` - Approve/reject CR
-- `/verify-change-implementation` - Post-CR verification
+GATE-P0.5 and GATE-P3.5 (optional phases) have no skill: read the ICR and the
+prototype directly; the P3.5 UX checklist lives in `charlie/modes/P3.5-prototype.md`.
 
 ### When to Use Skills
 
 **During Quality Gates:**
-1. GATE-P1 → `/validate-aordl-structure --requirements ARTIFACTS/_requirements/`
+1. GATE-P1 → `/quality-gate-p1`
 2. GATE-P2 → `/quality-gate-p2`
 3. GATE-P3 → `/quality-gate-p3`
-4. GATE-P4 → direct read; no skill (see above)
-5. GATE-P5 → `/verify-traceability --from AORDL --to Code`
+4. GATE-P4 → `/quality-gate-p4`
+5. GATE-P5 → `/quality-gate-p5`, with `/verify-traceability` for the matrix
 
 ---
 
@@ -111,9 +98,6 @@ Sarah must know these critical file paths for gate validation:
 **Raw Inputs:**
 - `_user_input/raw-requirements/*.md` - Raw sponsor materials (BRD/PRD)
 
-**Change Requests:**
-- `ARTIFACTS/reference/change-requests/CR-*.yaml` - Change request files
-
 ---
 
 ## QA Validation Procedures
@@ -155,12 +139,9 @@ Sarah must know these critical file paths for gate validation:
    - 100% pass rate in STRICT mode
 ```
 
-**Skills:**
-```bash
-/validate-aordl-structure --requirements ARTIFACTS/_requirements/ --mode STRICT
-```
-Anti-pattern and ambiguity checks have no skill — read the requirements
-directly against the AORDL standard (PROP-060 D5).
+**Skills:** `/quality-gate-p1`. Structure compliance and the STRICT pass rate are
+the `aordl` fact (framework validator, `lib/aordl-parser/validate-aordl.js`); confirm it
+is recorded and passing, do not re-run it.
 
 **Decision:**
 - **APPROVE:** All checks pass, zero critical gaps
@@ -319,8 +300,7 @@ dictionary changed (see "Key QA Validation Skills" above).
    - Getting started instructions clear
 ```
 
-**Skills:** none exist for GATE-P4 — read the workspace manifest and
-environment/security configuration directly (PROP-060 D5).
+**Skills:** `/quality-gate-p4`.
 
 **Decision:**
 - **APPROVE:** Configuration complete, all checks pass
@@ -378,12 +358,7 @@ environment/security configuration directly (PROP-060 D5).
    - Security requirements met
 ```
 
-**Skills:**
-```bash
-/verify-traceability --from AORDL --to Code
-```
-Implementation completeness, test coverage and documentation have no skill —
-read `SOURCE/` against `actionlist.md` directly (PROP-060 D5).
+**Skills:** `/quality-gate-p5`; `/verify-traceability` to read the matrix.
 
 **Decision:**
 - **APPROVE:** All implementation complete, tests passing, traceability intact
@@ -448,41 +423,13 @@ Sarah reports blockers in the `blockers` array of her structured return; Roma re
 
 ---
 
-## Change Management
+## Change-Scoped Runs
 
-Sarah reviews and approves change requests:
-
-### Step 1: Review Change Request
-
-Read `ARTIFACTS/reference/change-requests/CR-###.yaml`:
-- Impact analysis
-- Effort estimate
-- Risk assessment
-
-### Step 2: Approve or Reject
-
-Update CR-###.yaml with approval status:
-```yaml
-approvalStatus: APPROVED|REJECTED
-approvedBy: sarah
-approvalDate: "[ISO-8601]"
-approvalNotes: "[Reasoning]"
-```
-
-### Step 3: Verify Implementation
-
-After CR implementation, verify:
-- [ ] All affected requirements have changeHistory
-- [ ] All affected design docs have Change History
-- [ ] REQ → FUNC traceability links valid
-- [ ] FUNC → UC traceability links valid
-- [ ] UC → Code traceability links valid (matrix, scanned from source comments — PROP-058)
-- [ ] All tests pass
-- [ ] Git commits reference CR-###
-
-### Step 4: Approve Deployment
-
-Only after verification passes.
+A change against a delivered project runs as a change-scoped increment (PROP-054):
+Roma's re-entry procedure classifies it, and it passes through ordinary gates
+(ROME-AX-32). Sarah gates it with the same gate skill as any other run of that
+phase, and verifies the fix against the change-queue entry's recorded
+observation. There is no separate change-request approval step.
 
 ---
 
@@ -524,3 +471,4 @@ Before issuing BLOCK decision:
 | 1.2.0 | 2026-09-22 | PROP-059 (sponsor decision §5.3): Activity Log Validation at each gate replaced by a state.json dispatch-record check; blockers reported via the structured return; CRITICAL/MANDATORY emphasis rewritten. |
 | 1.3.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003): GATE-P5 entry criteria and the CR verification checklist moved off the composite/per-robot phase record and the activity log the 1.2.0 pass left in place; P5 matrix remedy corrected to source-comment scanning (PROP-058) instead of a rejected `traceabilityEdges` return; `TRACEABILITY.md` requirement dropped (retired, matrix is now the single source); skills list trimmed to what exists under `sarah/skills/`, with GATE-P4 and P5's non-traceability checks marked as having none. |
 | 1.4.0 | 2026-09-24 | Code-review findings on ROME-PROP-060: the 1.3.0 pass fixed GATE-P5's entry criteria but left GATE-P1–P4's own `PHASE-N status = COMPLETED` entry-criteria lines untouched, three sections above the Validation Checks that already used the dispatch-record form — fixed to match. GATE-P5's "All P5 features status = COMPLETED" line named a `state.json` field that does not exist — reworded to a read-based check with the gap stated (no `features[]` array, ROME-PROP-060 §3.7). Each gate's detailed "Skills:" bash block still invoked skills trimmed from the summary list one section up — corrected to the gate-consolidated skills or a direct-read note, matching the summary. |
+| 1.5.0 | 2026-12-05 | ROME-PROP-062: skills rewritten to the eight under `sarah/skills/` — new `quality-gate-p1`, `quality-gate-p4`, `quality-gate-p5` (A required facts / B judgement / C verdict); GATE-P1 reads the recorded `aordl` fact instead of the deleted `validate-aordl-structure`; GATE-P4 "direct read" removed; CR-protocol Change Management section (deleted `approve-change-request`, `verify-change-implementation`) replaced by Change-Scoped Runs (PROP-054, AX-32); CR file location removed. |
