@@ -1,0 +1,16 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-015",
+      "path": "/Errors/0",
+      "severity": "ERROR"
+    },
+    {
+      "code": "AORDL-016",
+      "path": "/Errors/0",
+      "severity": "ERROR"
+    }
+  ]
+}

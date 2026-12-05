@@ -107,3 +107,62 @@ anti_patterns:
     - facilitate
     - maintain
     - deal
+
+# ── Added by ROME-PROP-063 (v3.6.0). These values were hardcoded in
+#    validate-aordl.js; both validators now read them from here
+#    (aordl-standard.md §8).
+
+# The CopilotMode values a requirement may declare (case-sensitive).
+copilot_modes:
+  - STRICT
+  - GUIDED
+  - PERMISSIVE
+
+# Fields scanned for UI language (AORDL-010) and technical jargon (AORDL-011).
+anti_pattern_fields:
+  - Intent
+  - Preconditions
+  - Conditions
+  - Postconditions
+  - Outcomes
+  - Invariants
+
+# Business terms that legitimately contain technical-looking words. When any
+# string in a field contains one of these (case-insensitive substring), that
+# field is not checked for technical jargon (AORDL-011).
+business_whitelist:
+  - api-token
+  - api token
+  - api authentication
+  - api requests
+  - api servers
+  - api access
+  - JSON format
+  - JSON file
+  - JSON data
+  - JSON schema
+  - JSON, CSV, PDF
+  - CSV format
+  - PDF format
+  - delete task
+  - delete team-member
+  - delete webhook
+  - delete api-token
+  - soft delete
+  - deleted
+  - deletion
+  - hard delete
+
+# An Invariants item containing one of these (case-insensitive substring) is
+# flagged as possibly implementation-specific (AORDL-013, warning).
+implementation_invariant_terms:
+  - database
+  - table
+  - column
+
+# An Outcomes item containing one of these (case-insensitive substring) is
+# flagged as possibly vague (AORDL-018, warning).
+vague_outcome_terms:
+  - improved
+  - better
+  - enhanced

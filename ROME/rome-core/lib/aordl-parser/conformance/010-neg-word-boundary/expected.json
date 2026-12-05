@@ -1,0 +1,6 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [],
+  "note": "'paged' and 'page_count' are not word matches."
+}

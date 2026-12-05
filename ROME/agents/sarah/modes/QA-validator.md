@@ -5,7 +5,7 @@
 | **Mode UID** | sarah:QA-validator |
 | **Phase** | Quality Gates (All phase transitions) |
 | **Plugin** | rome-qa |
-| **Version** | 1.5.0 |
+| **Version** | 1.6.0 |
 | **Authority** | APPROVE or BLOCK phase transitions |
 
 ---
@@ -140,7 +140,7 @@ Sarah must know these critical file paths for gate validation:
 ```
 
 **Skills:** `/quality-gate-p1`. Structure compliance and the STRICT pass rate are
-the `aordl` fact (framework validator, `lib/aordl-parser/validate-aordl.js`); confirm it
+the `aordl` fact (tandem run of the Node and Go validators, ROME-AX-43); confirm it
 is recorded and passing, do not re-run it.
 
 **Decision:**
@@ -472,3 +472,4 @@ Before issuing BLOCK decision:
 | 1.3.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003): GATE-P5 entry criteria and the CR verification checklist moved off the composite/per-robot phase record and the activity log the 1.2.0 pass left in place; P5 matrix remedy corrected to source-comment scanning (PROP-058) instead of a rejected `traceabilityEdges` return; `TRACEABILITY.md` requirement dropped (retired, matrix is now the single source); skills list trimmed to what exists under `sarah/skills/`, with GATE-P4 and P5's non-traceability checks marked as having none. |
 | 1.4.0 | 2026-09-24 | Code-review findings on ROME-PROP-060: the 1.3.0 pass fixed GATE-P5's entry criteria but left GATE-P1–P4's own `PHASE-N status = COMPLETED` entry-criteria lines untouched, three sections above the Validation Checks that already used the dispatch-record form — fixed to match. GATE-P5's "All P5 features status = COMPLETED" line named a `state.json` field that does not exist — reworded to a read-based check with the gap stated (no `features[]` array, ROME-PROP-060 §3.7). Each gate's detailed "Skills:" bash block still invoked skills trimmed from the summary list one section up — corrected to the gate-consolidated skills or a direct-read note, matching the summary. |
 | 1.5.0 | 2026-12-05 | ROME-PROP-062: skills rewritten to the eight under `sarah/skills/` — new `quality-gate-p1`, `quality-gate-p4`, `quality-gate-p5` (A required facts / B judgement / C verdict); GATE-P1 reads the recorded `aordl` fact instead of the deleted `validate-aordl-structure`; GATE-P4 "direct read" removed; CR-protocol Change Management section (deleted `approve-change-request`, `verify-change-implementation`) replaced by Change-Scoped Runs (PROP-054, AX-32); CR file location removed. |
+| 1.6.0 | 2026-12-05 | ROME-PROP-063: GATE-P1's `aordl` fact named as the tandem run (Node + Go, ROME-AX-43); `quality-gate-p1` blocks on DIVERGENCE/UNAVAILABLE as a framework problem. |

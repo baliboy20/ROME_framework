@@ -1,0 +1,12 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [
+    {
+      "code": "AORDL-018",
+      "path": "/Outcomes/0",
+      "severity": "WARN"
+    }
+  ],
+  "note": "STRICT fails on ERROR only (aordl-standard \u00a78.3)."
+}

@@ -1,0 +1,6 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [],
+  "note": "A key with a null value is present."
+}

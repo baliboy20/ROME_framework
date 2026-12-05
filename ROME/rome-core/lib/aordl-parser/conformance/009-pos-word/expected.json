@@ -1,0 +1,16 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-009",
+      "path": "/Intent",
+      "severity": "ERROR"
+    },
+    {
+      "code": "AORDL-010",
+      "path": "/Intent",
+      "severity": "ERROR"
+    }
+  ]
+}

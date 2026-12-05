@@ -88,6 +88,17 @@ else
   (cd ROME/rome-core/lib && npm install)
 fi
 
+echo ""
+echo "== Step 0.2b: build the Go AORDL validator (PROP-063) =="
+# The P1 'aordl' fact needs two validators that agree (Node and Go; ROME-AX-43).
+# Without Go, P1 can never complete, so stop here rather than at P1.
+if ! command -v go >/dev/null 2>&1; then
+  echo "error: Go is not installed (or not on PATH). ROME needs Go 1.22 or later to" >&2
+  echo "       run the second AORDL validator. Install it from https://go.dev/dl/ and re-run." >&2
+  exit 1
+fi
+node -e "const r=require('./ROME/rome-core/lib/aordl-parser/go-binary.cjs').resolveGoBinary({build:true,rebuild:true}); if(!r.bin){console.error('error: '+r.reason); process.exit(1)} console.log('built '+r.bin)"
+
 if [[ $skip_check -eq 1 ]]; then
   echo ""
   echo "== Step 0.3: sanity check == (skipped via --skip-check)"

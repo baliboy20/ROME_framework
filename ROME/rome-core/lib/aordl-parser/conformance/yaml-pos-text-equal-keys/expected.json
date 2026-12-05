@@ -1,0 +1,12 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-020",
+      "path": "",
+      "severity": "ERROR"
+    }
+  ],
+  "note": "Keys are compared as text: 1 and '1' are duplicates."
+}

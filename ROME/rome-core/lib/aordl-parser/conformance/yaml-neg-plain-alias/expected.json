@@ -1,0 +1,6 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [],
+  "note": "Ordinary aliases are expanded."
+}

@@ -1,0 +1,57 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-003",
+      "path": "/Actor",
+      "severity": "ERROR"
+    },
+    {
+      "code": "AORDL-004",
+      "path": "/Actor",
+      "severity": "WARN"
+    },
+    {
+      "code": "AORDL-001",
+      "path": "/CopilotMode",
+      "severity": "ERROR"
+    },
+    {
+      "code": "AORDL-002",
+      "path": "/ID",
+      "severity": "ERROR"
+    },
+    {
+      "code": "AORDL-006",
+      "path": "/Intent",
+      "severity": "ERROR"
+    },
+    {
+      "code": "AORDL-009",
+      "path": "/Intent",
+      "severity": "ERROR"
+    },
+    {
+      "code": "AORDL-010",
+      "path": "/Intent",
+      "severity": "ERROR"
+    },
+    {
+      "code": "AORDL-013",
+      "path": "/Invariants/0",
+      "severity": "WARN"
+    },
+    {
+      "code": "AORDL-018",
+      "path": "/Outcomes/0",
+      "severity": "WARN"
+    },
+    {
+      "code": "AORDL-011",
+      "path": "/Postconditions",
+      "severity": "ERROR"
+    }
+  ],
+  "note": "The pre-v3.6.0 bad fixture."
+}

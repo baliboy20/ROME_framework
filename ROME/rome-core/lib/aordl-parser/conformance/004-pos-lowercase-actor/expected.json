@@ -1,0 +1,12 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [
+    {
+      "code": "AORDL-004",
+      "path": "/Actor",
+      "severity": "WARN"
+    }
+  ],
+  "note": "A warning alone does not fail STRICT."
+}

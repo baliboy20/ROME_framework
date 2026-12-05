@@ -1,0 +1,12 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-008",
+      "path": "/Intent",
+      "severity": "ERROR"
+    }
+  ],
+  "note": "Repeats count."
+}

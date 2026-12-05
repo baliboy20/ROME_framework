@@ -1,0 +1,11 @@
+{
+  "mode": "GUIDED",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-003",
+      "path": "/Actor",
+      "severity": "ERROR"
+    }
+  ]
+}

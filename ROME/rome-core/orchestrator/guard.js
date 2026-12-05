@@ -129,6 +129,11 @@ function canAdvance(state) {
     const rec = (inc.verification[phaseId] || {})[key];
     if (!rec) return { ok: false, reason: `${phaseId}: missing mechanical check "${key}" (no verification record)` };
     if (!rec.pass) return { ok: false, reason: `${phaseId}: mechanical check "${key}" FAILED${rec.detail ? ' — ' + rec.detail : ''}` };
+    // ROME-AX-43 (PROP-063): an aordl record from before v3.6.0 (one validator,
+    // no source) is not a tandem result; re-run guard-cli verify --phase P1.
+    if (key === 'aordl' && !(rec.data && rec.data.source === 'tandem')) {
+      return { ok: false, reason: `${phaseId}: "aordl" was not recorded by the tandem validators (pre-v3.6.0 record) — run guard-cli verify --phase ${phaseId} (ROME-AX-43)` };
+    }
   }
 
   // PROP-049 / ROME-AX-24 (no silent stubs): at the P5 delivery edge, any stub

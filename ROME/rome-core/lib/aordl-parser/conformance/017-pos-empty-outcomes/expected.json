@@ -1,0 +1,11 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-017",
+      "path": "/Outcomes",
+      "severity": "ERROR"
+    }
+  ]
+}

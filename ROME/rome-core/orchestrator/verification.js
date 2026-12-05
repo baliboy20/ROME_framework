@@ -13,7 +13,8 @@
  *    guard at intake or change-begin. A check with no scope is INCONCLUSIVE,
  *    which the guard treats as not passing. No check takes scope from its caller.
  *  - Nothing derived is stored: buildMatrix returns, it does not write.
- * Others (executability/secrets/contracts/aordl) are recorded from their modules.
+ * Others (executability/secrets/contracts) are recorded from their modules.
+ * aordl: recordAordl, from lib/aordl-parser/validate-aordl-tandem.cjs (ROME-AX-43).
  * Pure with respect to the filesystem: the scan result is passed in.
  */
 
@@ -23,6 +24,11 @@ const { active } = require('./state');
 /** Record a mechanical fact for a phase. Mutates + returns state. */
 function recordVerification(state, phase, key, pass, detail, timestamp, data) {
   if (!timestamp) throw new Error('recordVerification: timestamp required');
+  // ROME-AX-43 (PROP-063): the aordl fact comes only from a tandem run of two
+  // independent validators. A record from one validator, or with no source, is refused.
+  if (key === 'aordl' && !(data && data.source === 'tandem')) {
+    throw new Error('recordVerification: the aordl fact must come from a tandem validator run (source "tandem"; ROME-AX-43) — use guard-cli verify --phase P1');
+  }
   const inc = active(state);
   inc.verification[phase] = inc.verification[phase] || {};
   inc.verification[phase][key] = { pass: !!pass, detail: detail || null, timestamp, ...(data !== undefined ? { data } : {}) };
@@ -481,4 +487,35 @@ function applyScan(state, scan, timestamp) {
   return state;
 }
 
-module.exports = { applyScan, scopeOf, recordVerification, checkTraceability, checkTestAdequacy, buildMatrix, checkMatrix, checkSponsorOq, checkStageConsistency, checkStubs, checkDesignAssets, checkSponsorAib, checkEnvDivergence, checkTdrConformance, checkFlowValidation };
+/**
+ * Record the aordl fact from a tandem run (PROP-063, ROME-AX-43). `t` is the
+ * object validate-aordl-tandem.cjs#runTandem returns. DIVERGENCE files an OPEN
+ * blocker on the phase; an agreeing run (PASS or FAIL) resolves earlier
+ * divergence blockers, because the disagreement they recorded is gone.
+ * Mutates + returns state.
+ */
+function recordAordl(state, phase, t, timestamp) {
+  if (!t || t.source !== 'tandem') throw new Error('recordAordl: not a tandem result (ROME-AX-43)');
+  const inc = active(state);
+  recordVerification(state, phase, 'aordl', t.result === 'PASS', t.detail, timestamp,
+    { source: 'tandem', state: t.state, result: t.result, mode: t.mode, files: t.files ?? null, failed: t.failed ?? null });
+  const open = (inc.blockers || []).filter(b => b.phase === phase && b.kind === 'aordl-divergence' && b.status !== 'RESOLVED');
+  if (t.result === 'DIVERGENCE') {
+    const id = `BLK-aordl-divergence-${(inc.blockers || []).filter(b => b.kind === 'aordl-divergence').length + 1}`;
+    const lines = t.divergence.map(d => `${d.file}: ${d.issue || ''}${(d.onlyNode || []).length ? ' only node [' + d.onlyNode.join('; ') + ']' : ''}${(d.onlyGo || []).length ? ' only go [' + d.onlyGo.join('; ') + ']' : ''}`);
+    inc.blockers.push({ id, kind: 'aordl-divergence', phase, owner: 'framework-maintenance', status: 'OPEN', openedAt: timestamp,
+      description: `AORDL validator divergence (ROME-AX-43): the two validators disagree. Framework maintenance adds a corpus case, fixes the wrong implementation, then the project re-runs guard-cli verify. ${lines.join(' | ')}`,
+      divergence: t.divergence });
+    state.audit.push({ event: 'AORDL_VALIDATOR_DIVERGENCE', phase, blocker: id, files: t.divergence.length, timestamp });
+  } else if (t.result === 'UNAVAILABLE') {
+    state.audit.push({ event: 'AORDL_VALIDATOR_UNAVAILABLE', phase, reason: t.reason, timestamp });
+  } else {
+    for (const b of open) {
+      b.status = 'RESOLVED'; b.resolvedAt = timestamp;
+      state.audit.push({ event: 'BLOCKER_RESOLVED', phase, blocker: b.id, reason: 'tandem validators agree', timestamp });
+    }
+  }
+  return state;
+}
+
+module.exports = { applyScan, scopeOf, recordVerification, recordAordl, checkTraceability, checkTestAdequacy, buildMatrix, checkMatrix, checkSponsorOq, checkStageConsistency, checkStubs, checkDesignAssets, checkSponsorAib, checkEnvDivergence, checkTdrConformance, checkFlowValidation };

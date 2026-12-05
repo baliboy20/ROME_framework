@@ -17,7 +17,7 @@ function ok(name, cond) { if (cond) { console.log(`  ✓ ${name}`); passed++; } 
 function threw(fn) { try { fn(); return false; } catch { return true; } }
 function fresh() { return createState({ project: 'demo', frameworkVersion: 'test', timestamp: TS }); }
 // record the mechanical facts a phase requires (so the guard precondition passes)
-function satisfy(s, phase) { for (const k of PHASE_BY_ID[phase].requires || []) recordVerification(s, phase, k, true, null, TS); return s; }
+function satisfy(s, phase) { for (const k of PHASE_BY_ID[phase].requires || []) recordVerification(s, phase, k, true, null, TS, k === "aordl" ? { source: "tandem" } : undefined); return s; }
 
 console.log('guard regression:');
 
@@ -98,7 +98,7 @@ console.log('guard regression:');
   recordGateVerdict(s, { phase: 'P1', verdict: VERDICT.APPROVE, role: 'sarah', timestamp: TS });
   ok('APPROVE without facts is BLOCKED', canAdvance(s).ok === false);
   ok('reason names the missing check', /mechanical check "aordl"/.test(canAdvance(s).reason));
-  recordVerification(s, 'P1', 'aordl', true, null, TS);
+  recordVerification(s, 'P1', 'aordl', true, null, TS, { source: 'tandem' });
   ok('still blocked with only one fact', canAdvance(s).ok === false);
   recordVerification(s, 'P1', 'traceability', true, null, TS);
   ok('still blocked with two of three facts', canAdvance(s).ok === false);

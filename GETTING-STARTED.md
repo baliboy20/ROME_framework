@@ -21,9 +21,13 @@ specialist sub-agents and enforces quality with deterministic checks**.
    git clone https://github.com/baliboy20/ROME_framework.git
    cd ROME_framework
    ```
-2. Install the one dependency the AORDL validator needs:
+2. Install what the two AORDL validators need. Node.js runs one; Go (1.22 or
+   later, https://go.dev/dl/) builds the other. Both must agree before the
+   requirements phase can finish (ROME-AX-43), so Go is required, not optional:
    ```bash
    cd ROME/rome-core/lib && npm install && cd -
+   go version                                   # must print go1.22 or later
+   node -e "console.log(require('./ROME/rome-core/lib/aordl-parser/go-binary.cjs').resolveGoBinary().bin)"   # builds the Go validator
    ```
 3. Sanity check (optional):
    ```bash
@@ -33,7 +37,7 @@ specialist sub-agents and enforces quality with deterministic checks**.
 
 ## Steps 0.2, 0.3, 1, 2 — automated
 After step 0.1 (clone + `cd ROME_framework`), if you already have your PRD/BRD
-file(s) ready, one command does the dependency install, the sanity check,
+file(s) ready, one command does the dependency install, the Go validator build, the sanity check,
 project scaffolding, and staging your inputs:
 ```bash
 ./bootstrap.sh my-app --intent greenfield -- path/to/prd.md

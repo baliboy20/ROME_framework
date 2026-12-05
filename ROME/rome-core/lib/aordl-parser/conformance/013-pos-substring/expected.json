@@ -1,0 +1,12 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [
+    {
+      "code": "AORDL-013",
+      "path": "/Invariants/1",
+      "severity": "WARN"
+    }
+  ],
+  "note": "'table' inside 'stable'."
+}

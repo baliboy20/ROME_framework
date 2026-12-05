@@ -15,7 +15,10 @@ Status: Complete
 - **SkillInvoker.js** - Skill invocation library for executing ROME skills
 - **SkillRegistry.js** - Skill registry management for auto-discovery
 - **aordl-parser/** - AORDL requirement utilities
-  - `validate-aordl.js` - AORDL requirement validation
+  - `validate-aordl.js` - AORDL requirement validation (Node; one of two)
+  - `validate-aordl-tandem.cjs` - runs the Node and Go validators and compares them; the only source of the P1 `aordl` fact (ROME-AX-43)
+  - `conformance/` - the corpus both validators must match (`run-conformance.cjs`)
+- **aordl-parser-go/** - the second AORDL validator, in Go (built locally; not committed as a binary)
   - `transform-aordl-to-bdd.js` - AORDL to BDD transformation
 
 ### Agents (`agents/`)

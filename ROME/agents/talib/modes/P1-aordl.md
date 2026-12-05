@@ -5,7 +5,7 @@
 | **Mode UID** | talib:P1-aordl |
 | **Phase** | P1 (AORDL) |
 | **Plugin** | rome-p1-aordl |
-| **Version** | 1.3.0 |
+| **Version** | 1.4.0 |
 | **Upstream** | Bootstrap |
 | **Downstream** | Talib (P2 Analysis) → PMA |
 
@@ -20,9 +20,14 @@ Transform raw sponsor materials into AORDL requirements (Actor-Oriented Requirem
 ### Key P1 AORDL Skills
 
 Only skills present under `talib/skills/` are listed below (PROP-060 D5).
-AORDL validation is not a skill: run the framework validator
-(`node ROME/rome-core/lib/aordl-parser/validate-aordl.js <file-or-dir> --mode STRICT`), the same program that records the
-`aordl` fact GATE-P1 requires. Anti-pattern detection, ambiguity tracking
+AORDL validation is not a skill: run the framework's Node validator
+(`node ROME/rome-core/lib/aordl-parser/validate-aordl.js <file-or-dir> --mode STRICT`)
+while authoring. It is one of the two validators whose agreement records the
+`aordl` fact GATE-P1 requires; Roma records that fact with
+`guard-cli verify --phase P1`, which runs both (ROME-AX-43). You do not record it.
+If the tandem run reports a DIVERGENCE (the two validators disagree), that is a
+framework defect, not a requirement defect: do not rewrite requirements to make
+it go away. Anti-pattern detection, ambiguity tracking
 and report generation have no skill: carry them out directly against the
 AORDL standard.
 
@@ -34,7 +39,7 @@ AORDL standard.
 
 **During P1 AORDL:**
 1. After creating each REQ-*.yaml → `node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/REQ-001.yaml --mode STRICT`; fix every finding
-2. Before returning → run `node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/ --mode STRICT` over the whole catalog; fix every finding
+2. Before returning → run `node ROME/rome-core/lib/aordl-parser/validate-aordl-tandem.cjs ARTIFACTS/_requirements/ --mode STRICT` over the whole catalog (both validators, the same check Roma records); fix every finding. Each finding carries a code `AORDL-###` defined in ROME-STD-AORDL §8.2
 3. For BDD generation → `/transform-aordl-to-bdd --requirement-file REQ-001.yaml`
 
 ---
@@ -363,3 +368,4 @@ Output: `ARTIFACTS/_requirements/phase1-handover.md`
 | 1.1.0 | 2026-09-22 | PROP-059: obsolete PROP-035 banner, MANDATORY FIRST/FINAL ACTION logging, activity-log exit criteria, notify and gate-request steps removed; blocker logging dropped from ambiguity resolution; steps renumbered; CRITICAL emphasis rewritten. |
 | 1.2.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003): the "Activity log responds" entry check and the "Activity Logging (P1)" section the 1.1.0 pass left behind are removed; skills list trimmed to what exists under `talib/skills/`, with catalog validation, anti-pattern detection, ambiguity tracking and report generation marked as having no skill. |
 | 1.3.0 | 2026-12-05 | ROME-PROP-062 (F3, F1): the `validate-aordl` skill copy is deleted; validation runs the framework validator `rome-core/lib/aordl-parser/validate-aordl.js --mode STRICT`, per file and over the catalog. Technical Brief example `parse-server, express` → `express, fastify` (Parse Server retired). |
+| 1.4.0 | 2026-12-05 | ROME-PROP-063: the `aordl` fact comes from the tandem run (Node + Go, ROME-AX-43) that Roma records via `guard-cli verify --phase P1`; Talib authors with the Node validator and checks the catalog with `validate-aordl-tandem.cjs`; findings carry `AORDL-###` codes; a DIVERGENCE is a framework defect, not grounds to rewrite requirements. |

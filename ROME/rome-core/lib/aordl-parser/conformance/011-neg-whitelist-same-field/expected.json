@@ -1,0 +1,6 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [],
+  "note": "A whitelist term anywhere in the field skips 011 for the whole field."
+}

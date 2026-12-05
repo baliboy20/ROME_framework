@@ -26,10 +26,15 @@ P1 requires `aordl`, `traceability`, `flowValidation` (`lifecycle.js`
 `PHASES[].requires`; ROME-AX-08).
 
 1. For each key, confirm `state.verification.P1[key]` is recorded AND passing.
-2. Do not re-run the checks. `aordl` comes from the framework validator; Sarah
-   does not re-validate AORDL structure.
+2. Do not re-run the checks. `aordl` comes from the tandem run of the Node and
+   Go validators (ROME-AX-43); its record carries `data.source: "tandem"` and
+   `data.result` PASS, FAIL, DIVERGENCE or UNAVAILABLE. Sarah does not
+   re-validate AORDL structure.
 3. Any fact missing, failing or INCONCLUSIVE → BLOCK, quoting the guard's wording
    (`guard-cli check` output).
+4. An `aordl` record with result DIVERGENCE or UNAVAILABLE is INCONCLUSIVE →
+   BLOCK, and say plainly that it is a framework problem (validators disagree or
+   one could not run), not a fault in Talib's requirements.
 
 ## B. Judgement checklist
 

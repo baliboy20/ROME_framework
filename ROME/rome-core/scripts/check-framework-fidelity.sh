@@ -290,7 +290,7 @@ else
   # increments.test.cjs — AX-20 is CHECKED, its tagged test exists but is not
   # demanded here).
   TESTS_DIR="$ROME_CORE/orchestrator/tests"
-  ENFORCED_AXIOMS="AX-01 AX-02 AX-03 AX-04 AX-05 AX-06 AX-07 AX-08 AX-17 AX-18 AX-19 AX-21 AX-22 AX-23 AX-24 AX-26 AX-27 AX-29 AX-30 AX-31 AX-32 AX-34 AX-35 AX-36 AX-37 AX-38 AX-39"
+  ENFORCED_AXIOMS="AX-01 AX-02 AX-03 AX-04 AX-05 AX-06 AX-07 AX-08 AX-17 AX-18 AX-19 AX-21 AX-22 AX-23 AX-24 AX-26 AX-27 AX-29 AX-30 AX-31 AX-32 AX-34 AX-35 AX-36 AX-37 AX-38 AX-39 AX-43"
   if [ ! -d "$TESTS_DIR" ]; then
     fail "6b: orchestrator/tests not found — ENFORCED axioms have no behavioural provenance"
   else
@@ -401,6 +401,39 @@ if [ $? -eq 0 ]; then
   pass "8d: every skill a role doc cites exists under that role's skills/"
 else
   fail "8d: role doc cites a skill with no skills/ directory — $SKILL_MISS (PROP-062)"
+fi
+echo ""
+
+# ─────────────────────────────────────────────────────────
+# Check 9: PROP-063 tandem AORDL validators. Runs in both quick and full mode.
+# 9a: the Node validator matches every conformance case.
+# 9b: the Go validator builds and matches every conformance case.
+# 9c: every finding code in aordl-standard §8.2 has a positive corpus case.
+# ─────────────────────────────────────────────────────────
+bold "Check 9: Tandem AORDL Validators (PROP-063, AX-43)"
+
+AORDL_LIB="$ROME_CORE/lib/aordl-parser"
+for IMPL in node go; do
+  OUT=$(node "$AORDL_LIB/run-conformance.cjs" --impl "$IMPL" 2>&1)
+  RC=$?
+  if [ $RC -eq 0 ]; then
+    pass "9$([ $IMPL = node ] && echo a || echo b): $(echo "$OUT" | tail -1)"
+  elif [ $RC -eq 2 ]; then
+    fail "9$([ $IMPL = node ] && echo a || echo b): $IMPL validator could not run — $(echo "$OUT" | tail -1)"
+  else
+    fail "9$([ $IMPL = node ] && echo a || echo b): $IMPL validator disagrees with the conformance corpus — $(echo "$OUT" | grep -c MISMATCH) case(s)"
+  fi
+done
+
+CODES=$(grep -oE '^\| AORDL-[0-9]{3} ' "$ROME_CORE/docs/standards/aordl-standard.md" | grep -oE 'AORDL-[0-9]{3}' | sort -u)
+UNCOVERED=""
+for C in $CODES; do
+  if ! grep -lq "\"$C\"" "$AORDL_LIB"/conformance/*-pos-*/expected.json "$AORDL_LIB"/conformance/legacy-bad/expected.json 2>/dev/null; then UNCOVERED="$UNCOVERED $C"; fi
+done
+if [ -z "$UNCOVERED" ]; then
+  pass "9c: every finding code ($(echo $CODES | wc -w | tr -d ' ')) has a positive conformance case"
+else
+  fail "9c: finding code(s) with no positive conformance case:$UNCOVERED"
 fi
 echo ""
 

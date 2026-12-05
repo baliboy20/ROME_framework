@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-002 |
-| **Version** | 4.38 |
+| **Version** | 4.39 |
 | **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Governance |
@@ -218,13 +218,14 @@ Relocated in v2.0 (PROP-035): `robot-templates/<robot>/CLAUDE.md` → `agents/<a
 | ROME-PROP-060 | Role-doc cutover fix — Sarah and Talib rewritten off pre-PROP-058/059 mechanisms | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-060-role-doc-cutover-fix.md` | Implemented (v3.5.2) |
 | ROME-PROP-061 | Clara role kind (validator → producer) and dispatch path (PMA-spawned → Roma-dispatched) corrected across standards, role docs and tests | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-061-clara-role-kind-and-dispatch.md` | Implemented (v3.5.3) |
 | ROME-PROP-062 | Skill catalogue reconciliation — every role's cited skills match its skills folder; Parse Server retired; CR-protocol skills retired; fidelity 8d | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-062-skill-catalogue-reconciliation.md` | Implemented (v3.5.4) |
-| ROME-PROP-063 | Tandem AORDL validation — independent Node and Go validators must agree (AX-43 proposed) | `/ROME_framework_maintenance/proposals/ROME-PROP-063-tandem-aordl-validator.md` | Draft |
+| ROME-PROP-063 | Tandem AORDL validation — independent Node and Go validators must agree (AX-43 proposed) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-063-tandem-aordl-validator.md` | Implemented (v3.6.0) |
 | ROME-PROP-064 | Maintainer material leaves the shipped tree — governance docs and fidelity tooling to `ROME_framework_maintenance/`, ROME-PRIN-001 to `docs/foundation/`, past migration steps read from release tags (AX-35 restated) | `/ROME_framework_maintenance/proposals/ROME-PROP-064-maintainer-material-out-of-shipped-tree.md` | Draft |
 | ROME-PROP-057 | Formal Workflows (FLOW artifacts above AORDL) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-057-formal-workflows.md` | Implemented (v3.4.0) |
 | ROME-MIG-3.5.0-3.5.1 | Migration step 3.5.0→3.5.1 (PROP-059; no transforms, no gaps) | `/ROME/rome-core/migrations/3.5.0-3.5.1/step.md` | Active |
 | ROME-MIG-3.5.1-3.5.2 | Migration step 3.5.1→3.5.2 (PROP-060; no transforms, no gaps) | `/ROME/rome-core/migrations/3.5.1-3.5.2/step.md` | Active |
 | ROME-MIG-3.5.2-3.5.3 | Migration step 3.5.2→3.5.3 (PROP-061) | `/ROME/rome-core/migrations/3.5.2-3.5.3/step.md` | Active |
 | ROME-MIG-3.5.3-3.5.4 | Migration step 3.5.3→3.5.4 (PROP-062) | `/ROME/rome-core/migrations/3.5.3-3.5.4/step.md` | Active |
+| ROME-MIG-3.5.4-3.6.0 | Migration step 3.5.4→3.6.0 (PROP-063) | `/ROME/rome-core/migrations/3.5.4-3.6.0/step.md` | Active |
 | ROME-STD-FLOW | Flow Standard (formal workflow artifacts) | `/ROME/rome-core/docs/standards/flow-standard.md` | Active |
 | ROME-DISC-001 | Discussion — OWL Ontological Definitions for ROME | published artifact (claude.ai/code/artifact/62d7cc6e-1e99-4137-85e8-48fe9ccfded5) | Discussion |
 | ROME-DISC-002 | Discussion — Rule Bloat Review | `/ROME_framework_maintenance/discussions/ROME-DISC-002-rule-bloat-review.md` | Discussion |
@@ -333,6 +334,7 @@ This registry MUST be updated when:
 | 3.7 | 2026-02-28T00:00:00Z | Registered ROME-PROP-029 (P5 Completion Enforcement — composite PHASE-5 event, GATE-P5 mandate, zero-timestamp rejection). |
 | 3.8 | 2026-03-03T20:00:00Z | Registered ROME-PROP-030 (Roma Robot Documentation Restructure — monolith split, proposal ref removal, capability-based rollback). |
 | 3.9 | 2026-03-04T00:00:00Z | Framework v1.2.1: PROP-030 implemented (Roma doc restructure), proposal reference removal sweep across 20+ operational docs. PATCH bump — no breaking changes. |
+| 4.39 | 2026-12-05T00:00:00Z | PROP-063 implemented (v3.6.0 "Antoninus" — MINOR) and moved to implemented-proposals/. Registered ROME-MIG-3.5.4-3.6.0. |
 | 4.38 | 2026-12-05T00:00:00Z | PROP-062 implemented (v3.5.4 — PATCH) and moved to implemented-proposals/. Registered ROME-MIG-3.5.3-3.5.4. |
 | 4.37 | 2026-12-05T00:00:00Z | PROP-061 implemented (v3.5.3 — PATCH) and moved to implemented-proposals/. Registered ROME-MIG-3.5.2-3.5.3. |
 | 4.0 | 2026-03-05T00:00:00Z | Registered ROME-PROP-034 (Phase Plugin Consolidation — retire phase plugins, elevate content to robot plugins and framework standards). Registered ROME-REV-005 (AORDL Ingest Pipeline Gap Review). |

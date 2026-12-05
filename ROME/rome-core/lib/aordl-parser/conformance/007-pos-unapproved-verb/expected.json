@@ -1,0 +1,11 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [
+    {
+      "code": "AORDL-007",
+      "path": "/Intent",
+      "severity": "WARN"
+    }
+  ]
+}

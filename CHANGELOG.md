@@ -2,6 +2,94 @@
 
 All notable changes to the ROME Framework will be documented in this file.
 
+## [2026-12-05] - v3.6.0 "Antoninus" — tandem AORDL validation (PROP-063)
+
+MINOR. Convention change: YES. The P1 `aordl` fact now means "two
+independently written validators agree" (ROME-AX-43). MIG-3.5.4→3.6.0 has one
+gap, G1 `aordl-rerun`: re-record the fact with `guard-cli verify --phase P1`.
+New prerequisite: Go 1.22 or later.
+
+### Why
+`validate-aordl.js` was the only source of the `aordl` fact. A defect in it
+could not be detected from inside the framework, and where the standard was
+vague, the code silently decided what AORDL meant.
+
+### Added
+- ROME-STD-AORDL §8: finding codes AORDL-001…021 with exact rule definitions,
+  the canonical report and the command line. Both validators implement it.
+  §9: tandem validation.
+- Conformance corpus `lib/aordl-parser/conformance/` (81 cases: a positive case
+  for every code, negative cases, mode cases, YAML-reading cases), written by
+  hand from §8, and `run-conformance.cjs`.
+- Go validator `lib/aordl-parser-go/`. Written in a clean-room session whose
+  only inputs were the standard, the rule manifest, the corpus and the test
+  harness; it never read the Node validator (input list in its README and in
+  PROP-063 v1.1). Standard library plus vendored `gopkg.in/yaml.v3`. Built
+  locally; binaries are not committed.
+- `validate-aordl-tandem.cjs`: PASS, FAIL, DIVERGENCE, UNAVAILABLE.
+- `guard-cli verify --phase P1` runs the tandem and records `aordl`; it is the
+  only writer. DIVERGENCE files a P1 blocker (kind `aordl-divergence`, owner
+  framework maintenance) and audits `AORDL_VALIDATOR_DIVERGENCE`; UNAVAILABLE
+  audits `AORDL_VALIDATOR_UNAVAILABLE`. Both record INCONCLUSIVE. An agreeing
+  re-run resolves the divergence blocker.
+- `verification.js#recordVerification` refuses an `aordl` record whose source
+  is not `tandem`. `guard.js#canAdvance` refuses a stored `aordl` record
+  without a tandem source (pre-v3.6.0 records).
+- AX-43 (ENFORCED, tagged tests), ontology 1.12; lexicon 1.13 Tandem
+  Validation, Validator Divergence. AX-41's known-missing list drops `aordl`.
+- Fidelity check 9 (both validators vs corpus; every code covered).
+  `rome-doctor` reports Go and corpus readiness. `bootstrap.sh` builds the Go
+  validator and stops if Go is missing; GETTING-STARTED lists Go.
+
+### Changed
+- `validate-aordl.js` 2.0.0: rewritten to §8. `--json` prints the canonical
+  report; the old report is `--json-full`. The `execute()` API is kept and
+  adds `findings`. The whitelist and term lists moved into the rule manifest.
+- Talib P1 1.4.0, Sarah QA-validator 1.6.0 and `quality-gate-p1`, Roma
+  orchestrator 5.5: the `aordl` fact is the tandem result, and a DIVERGENCE is a
+  framework defect, not a reason to rewrite requirements.
+
+### Found by the tandem before release
+Probes with YAML edge cases found four divergences and one Node crash. Each was
+pinned by a corpus case and §8.1 was made exact:
+- Node read `0b1` as an integer. YAML 1.2 core has no binary integers, so it is
+  a string; Node fixed.
+- Go accepted `!!timestamp` and `!!null ''`. Only core tags are allowed, and
+  `!!null` needs real null content; Go fixed.
+- Keys `1` and `'1'` (and `1.0` and `1`) were duplicates to Node and distinct
+  to Go. Keys are now compared as text; Go fixed.
+- A recursive alias in a scanned field crashed Node with a stack overflow; it
+  is now unparseable (AORDL-020).
+- Node also used YAML 1.1 extras (timestamps, `<<` merge); it now reads the
+  YAML 1.2 core schema.
+- Left unspecified in §8.1, where a divergence blocks safely: sequence or
+  mapping keys, non-integral float keys, integer keys beyond ±2^53, and the
+  `!` tag. The Go YAML library cannot see `!`.
+
+### Results on existing requirements
+302 requirement files from earlier ROME projects give the same pass/fail and
+the same rules as v3.5.4. Node and Go agree on all of them.
+
+### Open questions (not decided here)
+- STRICT and GUIDED give the same result, because warnings never fail a file.
+  §5 says "STRICT: any violation = FAIL". Should STRICT also fail on warnings?
+  It would fail many existing projects (unapproved verbs are warnings).
+- A null or empty `ID`, `Actor`, `Intent` or `CopilotMode` raises no finding,
+  only the presence check. `Invariants`, `Outcomes` and `Errors` that are not
+  lists are not checked.
+- AORDL-009 (UI word anywhere inside the Intent, e.g. "tab" in
+  "establishment") is a substring rule. It is kept as it was.
+
+### Deviation from the proposal
+- §3.4 gave the runner a `--ts` flag. The runner records nothing, so it has no
+  timestamp; `guard-cli verify` records the fact with its own `--ts`.
+- §3.3: the Go code was changed after the clean-room session by framework
+  maintenance, which had both implementations in view (three fixes above). The
+  clean-room claim covers the session that wrote the code, not these fixes.
+- Not in §3: `guard.js#canAdvance` also refuses pre-v3.6.0 `aordl` records,
+  because the migration gap alone would let an upgraded project mid-P1 advance
+  on an old record.
+
 ## [2026-12-05] - v3.5.4 — skill catalogue reconciliation (PROP-062)
 
 PATCH. Convention change: NO (MIG-3.5.3→3.5.4 has no transforms and no gaps).

@@ -1,0 +1,6 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [],
+  "note": "ScopeBoundary is not in anti_pattern_fields."
+}

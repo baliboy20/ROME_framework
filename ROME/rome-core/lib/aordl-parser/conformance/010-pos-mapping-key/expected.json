@@ -1,0 +1,12 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-010",
+      "path": "/Conditions",
+      "severity": "ERROR"
+    }
+  ],
+  "note": "Mapping keys are strings of the field."
+}

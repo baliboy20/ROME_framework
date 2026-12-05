@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-LEX-001 |
-| **Version** | 1.12 |
+| **Version** | 1.13 |
 | **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Foundation |
@@ -56,6 +56,8 @@ Centralized definition of all framework-specific terms to ensure terminological 
 | **Carve-Out** | The record on a TDR that a sponsor-approved *scoped* deviation has replaced its decision for one scope only. The TDR stays APPROVED and binding for all other scopes; a TDR becomes SUPERSEDED only by an unscoped (whole-TDR) approval, never by accumulation of carve-outs without sponsor confirmation (ROME-AX-37). | `tdr.carveOuts[]` | Partial supersession record (PROP-056 §2.4) |
 | **Flow** | A sponsor-owned formal workflow artifact composing Requirements by reference: steps (REQ refs, system actions, decisions, ends), transitions carrying the arrows AORDL cannot hold (actor/system/timer/error triggers), and per-error routing. DRAFT until sponsor-confirmed with recorded Confirmation; only confirmed, validator-clean Flows bind design (ROME-AX-38). System behaviour lives ONLY in Flow system steps — AORDL's actor rule is untouched. | `FLOW-###` (`ARTIFACTS/_requirements/flows/`) | Journey artifact (ROME-STD-FLOW; ROME-ONT-001 ENT-21; PROP-057) |
 | **Error Routing** | A Flow's explicit map from every error declared by its referenced Requirements to an onward route (step or terminal). `UNROUTED` marks a pending sponsor decision — permitted only while DRAFT; a confirmed Flow with an unrouted or stale route fails validation (ROME-AX-39). | `ErrorRouting[]` | Failure-path record (ROME-STD-FLOW; PROP-057) |
+| **Tandem Validation** | One mechanical fact computed by two independently written implementations that must produce the same canonical result. Currently only the `aordl` fact (Node and Go AORDL validators). Agreement is required for the fact to pass. | `validate-aordl-tandem.cjs` | Fact provenance (ROME-AX-43; ROME-STD-AORDL §9; PROP-063) |
+| **Validator Divergence** | A Tandem Validation run whose implementations disagree on any file's findings or pass/fail. Recorded as INCONCLUSIVE plus an OPEN blocker; never a pass. Resolved by framework maintenance (corpus case, implementation fix, standard amendment), then an agreeing re-run. | Blocker kind `aordl-divergence`; audit `AORDL_VALIDATOR_DIVERGENCE` | Framework defect signal (ROME-AX-43; PROP-063) |
 | **Flow Index** | The DERIVED reverse map Requirement → Flows, written by the validator, never hand-authored (it cannot go stale). Requirements referenced by no Flow surface as orphans for sponsor disposition. | `flows/flow-index.json` | Derived cross-reference (PROP-057) |
 | **Carrier Reliability** | The rule that TDR authority never exceeds the reliability of the document carrying it: in a non-Reliable input every APPROVED TDR is downgraded to PROPOSED at extraction (ROME-AX-30). | `intake.js#applyCarrierReliability` | Authority bound (PROP-052 §2.1) |
 | **Model Tier** | The Claude Code model alias (`opus`, `sonnet`, `haiku`, `fable`) assigned to a Role in `rome-core/orchestrator/model-tiers.json`; resolved by `loadRoleSpec` and passed by Roma at dispatch. Names no model version. | `model-tiers.json`, `dispatch[].model` | Model routing that cannot go stale (PROP-059) |
@@ -253,6 +255,7 @@ Per ROME-GOV-011 (Git Conventions). All branch names and commit messages in ROME
 | Version | Date/Time (ISO 8601) | Summary |
 |---------|----------------------|---------|
 | 1.0 | — | Initial issue. (Predates revision logging on this document; reconstructed entry.) |
+| 1.13 | 2026-12-05T00:00:00Z | PROP-063 companion additions: Tandem Validation, Validator Divergence (cross-linked to AX-43, ROME-STD-AORDL §9). |
 | 1.12 | 2026-12-05T00:00:00Z | PROP-062 companion change: **Technical Specs Artifact** marked retired; its content moved to the P4 scaffolding manifest. |
 | 1.11 | 2026-09-22T00:00:00Z | PROP-059 companion additions: Model Tier, Operating Rules (cross-linked to REL-27, ROME-STD-AGENT-ROLES §2/§3). |
 | 1.10 | 2026-09-17T00:00:00Z | Correction: header version/date brought in line with the revision log; PROP-058 row renumbered 1.7 → 1.9. |

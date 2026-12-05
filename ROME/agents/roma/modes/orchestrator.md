@@ -5,7 +5,7 @@
 | **Mode UID** | roma:orchestrator |
 | **Phase** | ALL (P0–P5) — Phase-Agnostic |
 | **Plugin** | rome-core |
-| **Version** | 5.4 |
+| **Version** | 5.5 |
 | **Authority** | Drives the lifecycle; the deterministic guard enforces transitions |
 | **Implements** | ROME-PROP-035..040 |
 
@@ -46,8 +46,12 @@ Location: `ROME/rome-core/orchestrator/` (pure Node, no deps). See its `README.m
 | `visualize.js` | Mermaid from state/topology/traceability (emit each phase) |
 | `driver.js` | `nextAction(state)` — the deterministic next step |
 
-The AORDL mechanical gate is `ROME/rome-core/lib/aordl-parser/validate-aordl.js`
-(STRICT at P1). Standards: `ROME/rome-core/docs/standards/`.
+The AORDL mechanical gate is the tandem run of two independent validators
+(`ROME/rome-core/lib/aordl-parser/validate-aordl-tandem.cjs`: Node + Go, STRICT
+at P1, ROME-AX-43). Record it only with `guard-cli verify --phase P1`. A
+DIVERGENCE files a P1 blocker owned by framework maintenance: tell the sponsor
+plainly that the framework's checkers disagree, and do not send Talib to rewrite
+requirements over it. UNAVAILABLE usually means Go is missing: run `rome-doctor`. Standards: `ROME/rome-core/docs/standards/`.
 
 ---
 
@@ -80,7 +84,7 @@ The AORDL mechanical gate is `ROME/rome-core/lib/aordl-parser/validate-aordl.js`
       file they touch; a return that declares implements/enforces/validates edges is
       rejected. Design (`documents`) edges are still returned, and may not cite the
       producer's own artifact.
-        P1:   validate-aordl STRICT → 'aordl'; checkTraceability → 'traceability'
+        P1:   guard-cli verify --phase P1 → 'aordl' (tandem, AX-43) + 'traceability'
         P2:   checkTraceability → 'traceability'; checkSponsorOq → 'sponsorOq';
               checkStageConsistency → 'stageConsistency'
         P3:   checkTraceability → 'traceability'; checkMatrix → 'matrix';
@@ -251,4 +255,5 @@ RE-ENTRY, not greenfield. The sponsor wants something changed. Rules:
 | 5.1 | 2026-07-17 | v3.2.0 consistency pass: VERIFY step (c) rebuilt complete from lifecycle.js (was stale — P2/P3/P3.5 facts and matrix/integration missing); intake finalization via `guard-cli intake` (persists TDRs/infraConstraints — PROP-047/051/052); new step (c2) sponsor AIB checkpoint (issue → deliver → respond → REDIRECT loop, AX-27) and TDR deviation resolution (AX-29/30); AX-28 blocker note. |
 | 5.3 | 2026-09-22 | PROP-059: model tier passed at dispatch (`spec.model`); new section on delegation, pausing and reporting. |
 | 5.4 | 2026-12-05 | PROP-061: delegation rule no longer names Clara as verification (she is a P3 producer); P3 dispatch row states Clara is dispatched after PMA's use-case return. |
+| 5.5 | 2026-12-05 | ROME-PROP-063: the P1 `aordl` fact is the tandem run (Node + Go) recorded by `guard-cli verify --phase P1`; DIVERGENCE is a framework-maintenance blocker, not a Talib rework; UNAVAILABLE → `rome-doctor`. |
 | 5.2 | 2026-07-27 | PROP-054/055 (v3.3.0): Re-entry mode — live triage via change queue, trace-verified CT classification (AX-31), mechanism routing (change-scoped increments vs rome-increment), blast-radius honesty, compatibility read mode + migration-log duty (AX-34), sponsor register + one-voice questions (AX-33). |

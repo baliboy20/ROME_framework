@@ -19,7 +19,7 @@ const TS = '2026-07-27T00:00:00Z';
 let passed = 0, failed = 0;
 function ok(name, cond) { if (cond) { console.log(`  ✓ ${name}`); passed++; } else { console.log(`  ✗ ${name}`); failed++; } }
 function threw(re, fn) { try { fn(); return false; } catch (e) { return re.test(e.message); } }
-function satisfy(s, phase) { for (const k of PHASE_BY_ID[phase].requires || []) recordVerification(s, phase, k, true, null, TS); return s; }
+function satisfy(s, phase) { for (const k of PHASE_BY_ID[phase].requires || []) recordVerification(s, phase, k, true, null, TS, k === "aordl" ? { source: "tandem" } : undefined); return s; }
 function completeActive(s) {
   while (active(s).currentPhase) {
     const p = active(s).currentPhase;

@@ -47,7 +47,7 @@ function produce(role, phase, deltas) {
 function gateAndAdvance(phase) {
   const def = PHASE_BY_ID[phase];
   // record the phase's required mechanical facts (the guard now demands them)
-  for (const k of def.requires || []) recordVerification(s, phase, k, true, null, TS);
+  for (const k of def.requires || []) recordVerification(s, phase, k, true, null, TS, k === "aordl" ? { source: "tandem" } : undefined);
   if (def.gate) guard.recordGateVerdict(s, { phase, verdict: 'APPROVE', role: 'sarah', timestamp: TS });
   guard.advance(s, TS);
 }

@@ -4,7 +4,7 @@
 |-------|-------|
 | **UID** | ROME-PROP-063 |
 | **Title** | Dual-implementation AORDL validator (existing Node + clean-room Go), run in tandem; divergence is INCONCLUSIVE and files a blocker |
-| **Status** | Draft |
+| **Status** | Implemented (v3.6.0) |
 | **Author** | Archie |
 | **Created** | 2026-10-28T00:00:00Z |
 | **Origin** | Sponsor decision 2026-10-28 on PROP-062 defect F3 |
@@ -180,3 +180,4 @@ new P1 work; `rome-upgrade.cjs` writes it to `state.upgrade.pending`.
 | Rev | Date (ISO 8601) | Summary |
 |-----|------------------|---------|
 | v1.0 | 2026-10-28T00:00:00Z | Draft. Sponsor decision: dual-language tandem validator. Schema, corpus, clean-room rule, four-outcome runner, AX-43, costs, MINOR bump with re-record gap. |
+| v1.1 | 2026-12-05T00:00:00Z | Implemented (v3.6.0). **Clean-room input list (AC3)** — the Go session opened only: `ROME/rome-core/docs/standards/aordl-standard.md`, `ROME/rome-core/lib/registry/validate-aordl.yaml`, `ROME/rome-core/lib/aordl-parser/run-conformance.cjs`, `ROME/rome-core/lib/aordl-parser/go-binary.cjs` (harness; no validation logic), the 71 `conformance/*/REQ.yaml` + `expected.json` of the time, and the yaml.v3 source in the Go module cache; it was instructed not to read `validate-aordl.js`, its tests or fixtures, and reported that it did not. It recorded 23 ambiguities (its README). Corpus authored by hand from §8, then Node checked against it (71/71 first run). Tandem probes then found 4 divergences + 1 Node crash; each pinned (corpus 81 cases), §8.1 made exact, wrong side fixed; Go fixes made post-clean-room by maintenance. §7 verification: 1–6 all run and passing (mutation of a scratch Go copy → 4 corpus mismatches and tandem DIVERGENCE + blocker + guard refusal; binary absent with no Go on PATH → UNAVAILABLE). Deviations: runner has no `--ts`; `guard.js#canAdvance` also refuses pre-v3.6.0 records; YAML-reading rules added to §8.1; corner cases declared unspecified (divergence blocks). Open questions carried in CHANGELOG v3.6.0 (STRICT vs warnings; null/empty scalar fields; non-list list fields). |

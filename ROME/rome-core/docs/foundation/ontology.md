@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-ONT-001 |
-| **Version** | 1.11 |
-| **Date** | 2026-09-22T00:00:00Z |
+| **Version** | 1.12 |
+| **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Active |
 | **Document Type** | Foundation |
 | **Author** | Archie |
@@ -143,8 +143,9 @@ contiguous with its siblings.)
 | AX-38 | Business flow is authored and sponsor-confirmed, never inferred into bindingness: GATE-P1 requires every FLOW validator-clean and SPONSOR_CONFIRMED (with recorded Confirmation), or a recorded sponsor flows-omission. Generated skeletons are drafts until confirmed; absence of journeys is a decision, never a default. | ENFORCED (`verification.js#checkFlowValidation` as required `flowValidation` fact via `guard.js#canAdvance`; `state.js#recordFlowsOmission` refuses non-sponsor omission; PROP-057) |
 | AX-39 | No unrouted failure: every error declared by a requirement referenced in a flow has an explicit onward route (step or terminal). UNROUTED survives only in DRAFT; a confirmed flow carrying one fails validation, and a route for an error the requirement no longer declares fails as stale. | ENFORCED (`flow-lib.cjs#validateFlow` V4a/V4b; PROP-057) |
 | AX-40 | Nothing derived is stored without a recomputation that can contradict it. `byReq`/`byArtifact` are recomputed from edges, `testCoverage` from the union of increment manifests, and every requirement-scoped fact from a fresh check before `guard-cli check`/`advance` trusts the record. A stored value that disagrees with its recomputation is refused, whatever it says. The stored `traceability.matrix` that no version ever wrote is dropped on load. | ENFORCED (`axioms.js#checkDerivedValues`; `guard-cli.cjs#driftedFacts` on check/advance; `state.js#load` drop; PROP-058) |
-| AX-41 | A mechanical fact declared in `lifecycle.js` `PHASES[].requires` has a checker function, or its absence is a failing test — never a silent gap satisfied by assertion. Known without a checker at v3.5.0: `aordl`, `secrets`, `integration`, `contracts`, `executability`; each is its own proposal. | CHECKED (`tests/axioms.test.cjs` AX-41 enumerates `lifecycle.js` `PHASES[].requires` against `verification.js`; PROP-058 §2.7) |
+| AX-41 | A mechanical fact declared in `lifecycle.js` `PHASES[].requires` has a checker function, or its absence is a failing test — never a silent gap satisfied by assertion. Known without a checker at v3.6.0: `secrets`, `integration`, `contracts`, `executability`; each is its own proposal. (`aordl` gained one in v3.6.0: the tandem runner, AX-43.) | CHECKED (`tests/axioms.test.cjs` AX-41 enumerates `lifecycle.js` `PHASES[].requires` against `verification.js`; PROP-058 §2.7) |
 | AX-42 | Code and test traceability is READ FROM SOURCE, never declared: a file satisfies a requirement when a comment in it carries the requirement id, and `guard-cli scan` derives the links. A producer return that declares an `implements`/`enforces`/`validates` edge is rejected. Design links stay declared but may not cite their own document. Requirement scope for every scoped fact comes from the increment record, never from the caller; an unset or empty scope is INCONCLUSIVE, which the guard treats as not passing. | ENFORCED (`scan.js`; `subagent.js#validateReturn`; `verification.js#scopeOf`; `state.js#setScope`; PROP-058) |
+| AX-43 | The `aordl` fact is recorded only from a tandem run of two independently implemented AORDL validators (Node, Go) over the same input, mode and rules. If their canonical reports differ (Validator Divergence) or either cannot run, the fact is INCONCLUSIVE, which the guard treats as not passing; divergence also files an OPEN blocker on the phase, resolved only by an agreeing re-run after framework maintenance. A record from one validator, or with no source, is refused. | ENFORCED (`verification.js#recordVerification` source check; `verification.js#recordAordl`; `guard.js#canAdvance` blockers and failing facts; `lib/aordl-parser/validate-aordl-tandem.cjs`; PROP-063) |
 
 > **AX-06 — skipping vs reordering.** These are not the same invariant and the framework treats them differently. `resolveRouting` rejects any routing whose phases are out of canonical relative order, but accepts any *subset*: a routing that omits an optional phase is valid, by design (intent routing, PROP-036). "Phases cannot be skipped" is therefore **false** as a framework guarantee and must not be stated as one. What holds is: order is fixed, membership is chosen once at routing time, and thereafter no phase in the routing may be jumped.
 
@@ -159,6 +160,8 @@ contiguous with its siblings.)
 | P3.5 | `traceability`, `matrix` |
 | P4 | `secrets`, `traceability`, `sponsorInfra`, `tdrConformance` |
 | P5 | `executability`, `integration`, `testAdequacy`, `secrets`, `contracts`, `traceability`, `matrix`, `tdrConformance` |
+
+**AX-43 — what agreement proves (honest limit).** Two implementations agreeing shows they read the standard the same way, not that the reading is right. They can share a misreading only where the conformance corpus also does; the corpus (`lib/aordl-parser/conformance/`) is the guard against that, and it is authored and reviewed, never generated from either implementation. The Go implementation's independence (written from the standard, manifest and corpus only) is a process claim recorded in its README and the PROP-063 log; no check can verify it.
 
 ### Tier 2 — CHECKED
 
@@ -191,6 +194,7 @@ contiguous with its siblings.)
 
 | Version | Date/Time (ISO 8601) | Summary |
 |---------|----------------------|---------|
+| 1.12 | 2026-12-05T00:00:00Z | PROP-063 implemented (v3.6.0): AX-43 (tandem AORDL validation; divergence/unavailability INCONCLUSIVE; divergence files a blocker) ENFORCED with tagged test; honest-limit note; AX-41 known-missing list drops `aordl`. |
 | 1.11 | 2026-09-22T00:00:00Z | PROP-059 implemented (v3.5.1). Added REL-27 Role has-model-tier Model Tier. No axiom change. |
 | 1.10 | 2026-09-17T00:00:00Z | Correction: AX-41 cited the `requires` field of lifecycle.js in module#function form, as if it were a function (fidelity check 6 failed); reworded to the field `PHASES[].requires`. AX-08 table P1 row += `flowValidation` (present in `lifecycle.js` since PROP-057; table was stale). Duplicate revision number 1.6 (2026-07-17) renumbered 1.5.1. |
 | 1.9 | 2026-09-11T00:00:00Z | PROP-058 implemented (v3.5.0): AX-40 (derived values recomputed, stored matrix dropped), AX-41 (every required fact has a checker or a failing test), AX-42 (code/test traceability scanned from source; scope from state; INCONCLUSIVE third state). |
