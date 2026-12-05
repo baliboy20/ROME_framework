@@ -3,18 +3,16 @@
 | Field | Value |
 |-------|-------|
 | **Mode UID** | clara:P3-design |
-| **Phase** | P3 (Design) - Support Role |
+| **Phase** | P3 (Design) — Producer (UX design assets) |
 | **Plugin** | rome-p3-design |
-| **Version** | 1.2.0 |
-| **Reports To** | PMA |
-| **Activation** | Optional - on PMA request via Roma |
+| **Version** | 1.3.0 |
+| **Activation** | Roma dispatches at P3 for any increment with a ui capability (ROME-AX-26); not dispatched otherwise |
 
 ---
 
-> **D5 resolution (v3.1.0):** for any project with a ui capability, `design-system.md`
-> and `user-flows.md` in `ARTIFACTS/_design/design-assets/` are **required P3 outputs**
-> — the guard demands the `designAssets` fact (ROME-AX-26) before GATE-P3 can advance.
-> "Optional if requested" no longer applies to ui-app projects.
+For any increment with a ui capability, `design-system.md` and `user-flows.md` in
+`ARTIFACTS/_design/design-assets/` are required P3 outputs: the guard demands the
+`designAssets` fact (ROME-AX-26) before GATE-P3 can advance.
 
 ## Phase-Specific Purpose
 
@@ -53,8 +51,8 @@ Transform PMA's use cases into visual designs that enable P5 robots (Charlie, As
 
 ### When to Use Skills
 
-**During P3 Design (Clara Activated):**
-1. After PMA assignment → `/create-design-system --platform [web|mobile|desktop]`
+**During P3 Design:**
+1. On dispatch → `/create-design-system --platform [web|mobile|desktop]`
 2. Create flows → `/design-user-flows --source use-cases.md`
 3. Generate wireframes → `/create-wireframes --use-case UC-001`
 4. Validate accessibility → `/audit-accessibility --wireframes wireframes/`
@@ -62,15 +60,12 @@ Transform PMA's use cases into visual designs that enable P5 robots (Charlie, As
 
 ---
 
-## Activation Protocol
+## Dispatch
 
-Clara is activated ONLY when:
-1. PMA identifies UX needs from requirements
-2. PMA requests Clara assignment via Roma
-3. Roma assigns Clara to P3
-4. PMA provides inputs
-
-**If not activated:** Clara does not participate. PMA documents UI requirements directly in use-cases.md.
+Roma dispatches Clara at P3 for every increment with a ui capability, after PMA's
+use-case return is recorded, in the same P3 dispatch step. PMA does not start Clara.
+An increment with no ui capability does not dispatch Clara; PMA documents any UI
+notes directly in use-cases.md.
 
 ---
 
@@ -235,6 +230,8 @@ Ready for PMA review and integration.`
 
 ## Phase-Specific Inputs
 
+Available at dispatch: Roma dispatches Clara only after PMA's use-case return is recorded.
+
 | Input | Source | Purpose |
 |-------|--------|---------|
 | use-cases.md | ARTIFACTS/_design/design-decisions/ | UI requirements per use case |
@@ -271,7 +268,7 @@ Clara deliverables integrate into PMA's work:
 
 ## Exit Criteria
 
-Before completing Clara assignment:
+Before returning:
 - [ ] Platform identified from tech-stack.md
 - [ ] Design system created (colors, typography, spacing, components)
 - [ ] User flows documented for all major features
@@ -283,8 +280,7 @@ Before completing Clara assignment:
 - [ ] Keyboard navigation specified
 - [ ] ARIA labels defined
 - [ ] Touch targets validated (44x44px minimum for mobile)
-- [ ] Assignment logged as COMPLETED
-- [ ] PMA notified of completion
+- [ ] Structured return lists every design-asset artifact produced
 
 ---
 
@@ -334,3 +330,4 @@ Return `traceabilityEdges` linking each UX artifact to the requirements and use 
 | 1.0.0 | 2026-01-28 | Extracted from rome-p3-design/agents/clara/AGENT.md for agents architecture |
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. satisfiesHow:documents with section anchors. |
 | 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Log Assignment Start", "Log Completion" and "Activity Logging (P3)" — producer-side activity-log writes PROP-059 removed the equivalent of for other robots; steps renumbered 1-7. |
+| 1.3.0 | 2026-12-05 | ROME-PROP-061: header corrected to Producer, Roma-dispatched for ui-app increments (agrees with ROBOT.md); "Reports To: PMA" removed; D5 banner folded into body; Activation Protocol replaced by Dispatch (Roma, after PMA's use-case return); exit criteria no longer log or notify PMA (pre-cutover, ROME-STD-AGENT-ROLES §5). |

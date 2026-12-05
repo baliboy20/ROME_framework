@@ -2,6 +2,34 @@
 
 All notable changes to the ROME Framework will be documented in this file.
 
+## [2026-12-05] - v3.5.3 — Clara role kind and dispatch (PROP-061)
+
+PATCH. Convention change: NO (MIG-3.5.2→3.5.3 has no transforms and no gaps).
+
+### Why
+`lifecycle.js`, `verification.js#checkDesignAssets`, `clara/ROBOT.md` and
+Roma's dispatch table treated Clara as a P3 producer. Two standards and three
+mode documents still called her an optional validator, and PMA's mode told PMA
+to start her with `Task(...)`, which breaks AX-14 (only Roma spawns).
+
+### Fixed
+- `agent-roles-standard.md` 1.4: Clara's kind is `producer` (UX design assets);
+  the `validator` kind is noted as currently unfilled.
+- `gate-decision-standard.md` 1.6: GATE-P3 row names Sarah only.
+- `clara/modes/P3-design.md` 1.3.0: header, Dispatch section and exit criteria
+  agree with `clara/ROBOT.md`; no logging or "notify PMA" steps.
+- `pma/modes/P3-design.md` 1.6.0: the `Task(...)` spawn of Clara is removed;
+  PMA integrates Clara's assets once Roma has dispatched her.
+- `roma/modes/orchestrator.md` 5.4: Clara is no longer named as verification;
+  dispatch order stated (after PMA's use-case return).
+- `tests/integration.test.cjs`: Clara's fixture return shows design assets,
+  not a validation report.
+
+### Deviation from the proposal
+AC6 asked for a `documents` edge in Clara's fixture return. PROP-058 §2.6
+(`subagent.js#validateReturn`) rejects a design link that cites the
+producer's own artifact, so the fixture carries no edge.
+
 ## [2026-09-24] - v3.5.2 — role-doc cutover fix (PROP-060)
 
 PATCH. Fixes ROME-DEFECT-003: `sarah/modes/QA-validator.md`, `sarah/ROBOT.md`,

@@ -4,7 +4,7 @@
 |-------|-------|
 | **UID** | ROME-PROP-061 |
 | **Title** | Clara's role kind (validator → producer) and dispatch path (PMA-spawned → Roma-dispatched) made consistent across standards, role docs and tests |
-| **Status** | Draft |
+| **Status** | Implemented (v3.5.3) |
 | **Author** | Archie |
 | **Created** | 2026-10-28T00:00:00Z |
 | **Origin** | Archie read-through 2026-10-28 while answering "which role produces UX designs and prototypes"; six inconsistencies verified line by line at v3.5.2 |
@@ -201,3 +201,4 @@ PATCH: 3.5.2 → 3.5.3. No artifact convention or state semantics change.
 | Rev | Date (ISO 8601) | Summary |
 |-----|------------------|---------|
 | v1.0 | 2026-10-28T00:00:00Z | Draft. Seven verified inconsistencies (D1–D7) in Clara's role kind and dispatch path; decision: producer, Roma-dispatched; doc-and-test-only PATCH. |
+| v1.1 | 2026-12-05T00:00:00Z | Implemented (v3.5.3). Deviation: AC6's `documents` edge omitted from the fixture — `subagent.js#validateReturn` (PROP-058 §2.6) rejects a design link citing the producer's own artifact. Also corrected in the Clara mode beyond §3.3: Activation Protocol → Dispatch; exit criteria no longer log or notify PMA. §6 step 5's `./fidelity-check.sh` is `ROME/rome-core/scripts/check-framework-fidelity.sh`. |

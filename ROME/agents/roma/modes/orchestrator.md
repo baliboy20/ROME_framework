@@ -5,7 +5,7 @@
 | **Mode UID** | roma:orchestrator |
 | **Phase** | ALL (P0–P5) — Phase-Agnostic |
 | **Plugin** | rome-core |
-| **Version** | 5.3 |
+| **Version** | 5.4 |
 | **Authority** | Drives the lifecycle; the deterministic guard enforces transitions |
 | **Implements** | ROME-PROP-035..040 |
 
@@ -132,7 +132,7 @@ checks over LLM judgment where they exist (§3.5.3). Incremental change: use
 | P0.5 intake (optional) | Surveyor | Sarah |
 | P1 requirements | Talib | Sarah (after AORDL STRICT passes) |
 | P2 analysis | Talib | Sarah |
-| P3 design | PMA (produce: architecture, specs, data dictionary) + Clara (produce: design system, user flows — REQUIRED for ui-app projects, feeds the `designAssets` P3 fact) | Sarah |
+| P3 design | PMA (produce: architecture, specs, data dictionary) + Clara (produce: design system, user flows — REQUIRED for ui-app projects, feeds the `designAssets` P3 fact; dispatched after PMA's use-case return) | Sarah |
 | P3.5 prototype (optional) | Reena/Charlie (throwaway prototype per PROP-037) | Sarah (+ sponsor visual approval) |
 | P4 config | Lucien | Sarah |
 | P5 generation | capability instances (Ashok/Reena/Charlie per component) | Sarah |
@@ -158,8 +158,8 @@ All retries/escalations/blocks are recorded in `state.json` + audit. No silent r
 
 Start a sub-agent only for a role the routing assigns to the current phase, or a
 P5 component node. Do not start agents to explore, to double-check a producer, or
-to verify a gate: Clara and Sarah are the verification, and the guard's mechanical
-checks run in Node. Work you can finish in a few tool calls, do yourself.
+to verify a gate: Sarah's gate and the guard's mechanical checks are the
+verification; the checks run in Node. Work you can finish in a few tool calls, do yourself.
 
 In P5, dispatch every node of a batch in one message so they run concurrently, and
 process returns as they arrive rather than waiting for the slowest.
@@ -250,4 +250,5 @@ RE-ENTRY, not greenfield. The sponsor wants something changed. Rules:
 | 5.0 | 2026-06-18 | ROME-PROP-035..040: rewritten as the single-session lifecycle driver over the deterministic substrate (state/guard/subagent/topology/executability/contracts/routing/budget). Drives only; guard enforces. Replaces log-based coordination with call/return + guard. |
 | 5.1 | 2026-07-17 | v3.2.0 consistency pass: VERIFY step (c) rebuilt complete from lifecycle.js (was stale — P2/P3/P3.5 facts and matrix/integration missing); intake finalization via `guard-cli intake` (persists TDRs/infraConstraints — PROP-047/051/052); new step (c2) sponsor AIB checkpoint (issue → deliver → respond → REDIRECT loop, AX-27) and TDR deviation resolution (AX-29/30); AX-28 blocker note. |
 | 5.3 | 2026-09-22 | PROP-059: model tier passed at dispatch (`spec.model`); new section on delegation, pausing and reporting. |
+| 5.4 | 2026-12-05 | PROP-061: delegation rule no longer names Clara as verification (she is a P3 producer); P3 dispatch row states Clara is dispatched after PMA's use-case return. |
 | 5.2 | 2026-07-27 | PROP-054/055 (v3.3.0): Re-entry mode — live triage via change queue, trace-verified CT classification (AX-31), mechanism routing (change-scoped increments vs rome-increment), blast-radius honesty, compatibility read mode + migration-log duty (AX-34), sponsor register + one-voice questions (AX-33). |

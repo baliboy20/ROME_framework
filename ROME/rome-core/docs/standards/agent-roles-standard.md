@@ -65,10 +65,12 @@ checked by fidelity 7a.
 | Surveyor | producer | P0.5 | input characterization / as-is derivation (PROP-036) | `sonnet` |
 | Talib | producer | P1, P2 | requirements, analysis | `sonnet` |
 | PMA | producer | P3 | design, contracts | `opus` |
-| Clara | validator | P3 | design-domain validation (advises; no gate authority) | `sonnet` |
+| Clara | producer | P3 | UX design assets: design system, user flows, wireframes, accessibility spec (required `designAssets` P3 fact for ui-app increments, ROME-AX-26; not dispatched when no ui capability) | `sonnet` |
 | Lucien | producer | P4 | config, secrets-as-config | `sonnet` |
 | Ashok / Reena / Charlie | producer (capability instances) | P5 | `generate-schema` / `generate-service` / `generate-ui` (+ shared-lib, integration) | `sonnet` (`opus` for a component Roma marks difficult) |
 | Sarah | gate authority | all gates | issues APPROVE/BLOCK; the only role the guard accepts a verdict from | `opus` |
+
+The `validator` kind is defined (§1, ENT-03) but currently unfilled; P3 design validation is GATE-P3.
 
 **Separation of duties (EP-5):** producer ≠ validator ≠ gate authority. The guard
 makes self-approval structurally impossible.
@@ -148,4 +150,5 @@ Every producer that writes or edits a source or test file writes the requirement
 | 1.0 | 2026-06-18 | Initial standard — reframes agents as sub-agent roles/capabilities under the single-session model; role catalog + responsibility matrix + return contract; retires the session/switch notion without rewriting each ROBOT.md. |
 | 1.1 | 2026-06-19 | Added recommended-model column + model-selection principle (Opus on Roma/Sarah/PMA; Sonnet producers; Haiku intake/scaffold). |
 | 1.3 | 2026-09-22 | PROP-059: model column by tier alias (`model-tiers.json`, passed at dispatch); shared operating rules appended to every sub-agent prompt; §5 rewritten (pre-cutover logging removed from role docs); intro no longer claims role content unchanged. |
+| 1.4 | 2026-12-05 | PROP-061: Clara's kind corrected validator → producer (UX design assets, ROME-AX-26); `validator` kind noted as currently unfilled. |
 | 1.2 | 2026-07-27 | PROP-054 Part C: consolidated MCP set inherited by every sub-agent (fidelity 7a); §2.1 sponsor communication — plain-English register (ROME-AX-33) + hybrid channel split (display direct via Seez, questions one-voice through Roma). |

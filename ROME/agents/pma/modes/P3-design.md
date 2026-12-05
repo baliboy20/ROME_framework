@@ -5,7 +5,7 @@
 | **Mode UID** | pma:P3-design |
 | **Phase** | P3 (Design) |
 | **Plugin** | rome-p3-design |
-| **Version** | 1.5.0 |
+| **Version** | 1.6.0 |
 | **Upstream** | Talib (P2 Analysis) |
 | **Downstream** | Lucien (P4 Config), Ashok/Reena/Charlie (P5 Generation) |
 
@@ -87,7 +87,7 @@ STAGE 1: FOUNDATION (Steps 1-4)
 STAGE 2: CORE DESIGN (Steps 5-11)
   Data Dictionary ←→ API Design ←→ Use Cases → Feature Specs → System Architecture
   [Iterate until artifacts internally consistent]
-  [Clara UX loop if assigned]
+  [Clara design assets — ui-app increments; Roma-dispatched]
   [Sponsor design review]
 
 STAGE 3: FINALIZATION (Steps 12-20)
@@ -460,38 +460,13 @@ user-notification step and no path outside the orchestrator.
 
 ---
 
-## Clara Coordination (Optional)
+## Design assets (ui-app increments)
 
-For projects requiring UX design, spawn Clara as a subagent:
+PMA does not dispatch Clara. For any increment with a ui capability, Roma dispatches
+Clara after PMA's use-case return is recorded (ROME-AX-26 requires her design assets
+for GATE-P3). When Clara's return is present in `state.json`:
 
-```javascript
-// Read Clara's identity and mode
-const claraRobot = Read("ROME/agents/clara/ROBOT.md")
-const claraMode = Read("ROME/agents/clara/modes/P3-design.md")
-
-// Spawn Clara as subagent
-Task({
-  subagent_type: "general-purpose",
-  prompt: `${claraRobot}\n---\n${claraMode}\n---\n
-    You are Clara (UX Designer). Create design assets for this project.
-
-    Read these inputs:
-    - ARTIFACTS/_requirements/user-stories.md
-    - ARTIFACTS/_design/data-models/data-dictionary.yaml
-    - ARTIFACTS/_design/design-decisions/use-cases.md
-
-    Produce these outputs:
-    - ARTIFACTS/_design/design-assets/design-system.md
-    - ARTIFACTS/_design/design-assets/wireframes/ (one per screen)
-    - ARTIFACTS/_design/design-assets/user-flows.md
-    - ARTIFACTS/_design/design-assets/accessibility.md
-
-    Follow your ROBOT.md and P3-design.md instructions exactly.`
-})
-```
-
-After Clara completes:
-1. Review Clara's design assets
+1. Review Clara's design assets in `ARTIFACTS/_design/design-assets/`
 2. Integrate wireframe references into feature specs (SPEC-###)
 3. Update use cases with UI-specific flows if needed
 
@@ -574,3 +549,4 @@ Return `traceabilityEdges` (not `traceabilityDeltas`). Each design artifact you 
 | 1.3.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep, continued: removed "Log Phase Start" (old Step 2) and "Log Phase Completion" (old Step 19), which the first 1.2.0 pass missed; "Create Feature Entries" no longer writes to a non-existent activity-log FEATURE type — points to phase3-handover.md instead (no features[] array exists, same gap as roma/procedures/p5-capability-coordination.md); steps renumbered 1-20 throughout, including the 4a-0/4a/4b/4c sub-labels and the Stage overview ranges. |
 | 1.4.0 | 2026-09-24 | Code-review finding: the 4a-0 sub-section's own citation to "AIB-P3 (Step 18)" was wrong after the 1.3.0 renumbering — AIB-P3 production is Step 19, not Step 18. Fixed. |
 | 1.5.0 | 2026-09-24 | Code-review finding: "PHASE-2 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P2 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
+| 1.6.0 | 2026-12-05 | ROME-PROP-061: "Clara Coordination (Optional)" — PMA spawning Clara via `Task(...)`, an AX-14 violation — replaced by "Design assets (ui-app increments)": Roma dispatches Clara after PMA's use-case return; PMA integrates her assets. Stage 2 overview line no longer says "if assigned". |
