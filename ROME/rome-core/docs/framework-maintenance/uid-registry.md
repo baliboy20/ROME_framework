@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-002 |
-| **Version** | 4.32 |
-| **Date** | 2026-09-24T00:00:00Z |
+| **Version** | 4.36 |
+| **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Governance |
 | **Author** | Framework Analyst & Architect |
@@ -216,6 +216,10 @@ Relocated in v2.0 (PROP-035): `robot-templates/<robot>/CLAUDE.md` → `agents/<a
 | ROME-DEFECT-002 | Defect Report — Framework Document Consistency (seven open defects, D1–D7) | `/ROME_framework_maintenance/defect-reports/ROME-DEFECT-002-framework-document-consistency.md` | Draft (open) |
 | ROME-DEFECT-003 | Defect Report — Role documents carry pre-cutover instructions after PROP-058/059 (D1-D5 closed by PROP-060, including the full D1 sweep; D6 open) | `/ROME_framework_maintenance/defect-reports/ROME-DEFECT-003-role-doc-cutover-residue.md` | Draft (mostly closed) |
 | ROME-PROP-060 | Role-doc cutover fix — Sarah and Talib rewritten off pre-PROP-058/059 mechanisms | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-060-role-doc-cutover-fix.md` | Implemented (v3.5.2) |
+| ROME-PROP-061 | Clara role kind (validator → producer) and dispatch path (PMA-spawned → Roma-dispatched) corrected across standards, role docs and tests | `/ROME_framework_maintenance/proposals/ROME-PROP-061-clara-role-kind-and-dispatch.md` | Draft |
+| ROME-PROP-062 | Skill catalogue reconciliation — every role's cited skills match its skills folder; Parse Server retired; CR-protocol skills retired; fidelity 8d | `/ROME_framework_maintenance/proposals/ROME-PROP-062-skill-catalogue-reconciliation.md` | Draft |
+| ROME-PROP-063 | Tandem AORDL validation — independent Node and Go validators must agree (AX-43 proposed) | `/ROME_framework_maintenance/proposals/ROME-PROP-063-tandem-aordl-validator.md` | Draft |
+| ROME-PROP-064 | Maintainer material leaves the shipped tree — governance docs and fidelity tooling to `ROME_framework_maintenance/`, ROME-PRIN-001 to `docs/foundation/`, past migration steps read from release tags (AX-35 restated) | `/ROME_framework_maintenance/proposals/ROME-PROP-064-maintainer-material-out-of-shipped-tree.md` | Draft |
 | ROME-PROP-057 | Formal Workflows (FLOW artifacts above AORDL) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-057-formal-workflows.md` | Implemented (v3.4.0) |
 | ROME-MIG-3.5.0-3.5.1 | Migration step 3.5.0→3.5.1 (PROP-059; no transforms, no gaps) | `/ROME/rome-core/migrations/3.5.0-3.5.1/step.md` | Active |
 | ROME-MIG-3.5.1-3.5.2 | Migration step 3.5.1→3.5.2 (PROP-060; no transforms, no gaps) | `/ROME/rome-core/migrations/3.5.1-3.5.2/step.md` | Active |
@@ -223,6 +227,7 @@ Relocated in v2.0 (PROP-035): `robot-templates/<robot>/CLAUDE.md` → `agents/<a
 | ROME-DISC-001 | Discussion — OWL Ontological Definitions for ROME | published artifact (claude.ai/code/artifact/62d7cc6e-1e99-4137-85e8-48fe9ccfded5) | Discussion |
 | ROME-DISC-002 | Discussion — Rule Bloat Review | `/ROME_framework_maintenance/discussions/ROME-DISC-002-rule-bloat-review.md` | Discussion |
 | ROME-DISC-003 | Discussion — Expedited Changes (sponsor-directed edits, post-approval) | `/ROME_framework_maintenance/discussions/ROME-DISC-003-expedited-changes.md` | Discussion |
+| ROME-DISC-004 | Discussion — Anthropic agent literature review (nine sources; 28 candidates for triage) | `/ROME_framework_maintenance/discussions/ROME-DISC-004-anthropic-agent-literature-review.md` | Discussion |
 | ROME-PROP-058 | Derived Traceability (scanned matrix, scope from state, stored matrix removed; consolidates DISC-007 and CHG-118/119/120/123) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-058-derived-traceability.md` | Implemented (v3.5.0) |
 | ROME-REVIEW-PROP-058 | Proof run of derived traceability on frob-admin-Bacon (PROP-058 AC11) | `/ROME_framework_maintenance/reviews/ROME-REVIEW-PROP-058-proof-frob-admin.md` | Complete |
 | ROME-PROP-059 | Current-Model Alignment (model tiers by alias passed at dispatch, shared sub-agent operating rules, Roma delegation/pause rules, obsolete and over-emphasised prompt text removed) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-059-current-model-alignment.md` | Implemented (v3.5.1; AC8 proof run pending) |
@@ -327,6 +332,10 @@ This registry MUST be updated when:
 | 3.8 | 2026-03-03T20:00:00Z | Registered ROME-PROP-030 (Roma Robot Documentation Restructure — monolith split, proposal ref removal, capability-based rollback). |
 | 3.9 | 2026-03-04T00:00:00Z | Framework v1.2.1: PROP-030 implemented (Roma doc restructure), proposal reference removal sweep across 20+ operational docs. PATCH bump — no breaking changes. |
 | 4.0 | 2026-03-05T00:00:00Z | Registered ROME-PROP-034 (Phase Plugin Consolidation — retire phase plugins, elevate content to robot plugins and framework standards). Registered ROME-REV-005 (AORDL Ingest Pipeline Gap Review). |
+| 4.36 | 2026-12-05T00:00:00Z | Registered ROME-PROP-064 (maintainer material out of the shipped tree; PATCH; lands after PROP-061–063). Header version/date corrected: was 4.33 / 2026-09-25 while the log reached 4.35. |
+| 4.35 | 2026-10-28T00:00:00Z | Registered ROME-PROP-062 (skill catalogue reconciliation across all roles: ~100 phantom skill citations, 23 uncited skills, Parse Server retired by sponsor decision, five CR-protocol skills retired, three gate skills added, fidelity 8d) and ROME-PROP-063 (tandem AORDL validation, Node + clean-room Go, divergence = INCONCLUSIVE + blocker; AX-43 proposed; MINOR). |
+| 4.34 | 2026-10-28T00:00:00Z | Registered ROME-PROP-061 (Clara is a P3 producer dispatched by Roma — seven verified inconsistencies across agent-roles-standard, gate-decision-standard, clara/pma/roma mode docs and the integration test fixture; doc-and-test-only PATCH proposed). |
+| 4.33 | 2026-09-25T00:00:00Z | Registered ROME-DISC-004 (Anthropic agent literature review — nine sponsor-supplied sources read against ROME; 28 candidates grouped for triage, none adopted). |
 | 4.32 | 2026-09-24T00:00:00Z | PROP-060 v1.2: code-review pass found eight defects in the proposal's own fix (including a false AC3 claim, and P5 producer docs never updated to the checker their own file was fixed to expect); all eight fixed, plus seven more instances of the same PHASE-N entry-criteria pattern found across every P3/P4/P5 producer during verification. |
 | 4.31 | 2026-09-24T00:00:00Z | PROP-060 v1.1: same-session sweep of every file named in DEFECT-003 D1's secondary list (bootstrap, clara, pma, lucien, five roma procedures, talib/ROBOT.md, one sarah skill). Closes D1-D5 in full. D6 (fidelity check 8a) still open, three low-confidence items left unresolved, sarah/ROBOT.md skill-list drift left as a new unregistered finding. |
 | 4.30 | 2026-09-24T00:00:00Z | PROP-060 implemented (v3.5.2 — PATCH) and moved to implemented-proposals/. Registered ROME-MIG-3.5.1-3.5.2. Closes ROME-DEFECT-003 D1/D2/D4/D5 for sarah/talib and D3 (TRACEABILITY.md retired); D6 and a further 12-file sweep left open, scoped in PROP-060 §3.5. |
