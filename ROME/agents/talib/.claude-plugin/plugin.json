@@ -22,8 +22,6 @@
     "rome-core": "^1.0.0",
     "plugins": [],
     "mcps": [
-      "activity-log-file",
-      "iterm2-terminal",
       "Seez"
     ]
   },

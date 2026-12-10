@@ -3,15 +3,13 @@
 Triggered after GATE-P4 APPROVE. Roma reads capability declarations and dependencies
 from `tech-stack.yaml` and coordinates parallel execution.
 
-**Gap, not fixed here (ROME-PROP-060 §3.5):** every step below tracked
-per-capability, per-feature and per-story progress by querying the activity
-log. PROP-059 removed the activity log as a coordination channel and did not
-add a `state.json` equivalent — there is no `features[]`, `capabilities[]` or
-`stories[]` array to query instead. The `mcp__activity-log__*` calls below
-do not work; the surrounding procedural intent is kept as a description of
-what Roma still needs to do, by whatever means, until a proposal gives it a
-mechanism. `dispatch[]` only tracks phase-level completion per robot, not
-this finer granularity.
+**Gap, not fixed here (ROME-PROP-060 §3.5):** the steps below once tracked
+per-capability, per-feature and per-story progress in the activity log. That
+log is retired (PROP-059 removed it as a coordination channel; PROP-065
+removed the server). `state.json` has no `features[]`, `capabilities[]` or
+`stories[]` array; `dispatch[]` tracks completion per dispatched instance only.
+The procedural intent below describes what Roma still needs to do until a
+proposal gives finer-grained tracking a record.
 
 ---
 
@@ -24,7 +22,7 @@ const dependencies = techStack.dependencies  // {api: [database], ui-app: [api],
 
 FOR EACH capability in capabilities:
   deps = dependencies[capability.id] or []
-  IF all deps have status COMPLETED in activity log:
+  IF every dependency's P5 dispatch is COMPLETE in state.json (dispatch[]):
     capability is READY — assign robot to start
   ELSE:
     capability is BLOCKED — wait for dependencies
@@ -41,20 +39,6 @@ the same robot execute sequentially by that robot.
 Parse actionlist.md for feature assignments:
 
 For each feature (FEAT-###):
-  Create feature entry:
-    mcp__activity-log__append({
-      type: "FEATURE",
-      id: "FEAT-[xxx]",
-      attributes: {
-        title: "[Feature Title]",
-        priority: "HIGH|MEDIUM|LOW",
-        status: "PENDING",
-        robot: "roma",
-        phase: "P5-Generation",
-        created: "[ISO-8601]"
-      }
-    })
-
   Create capability stories:
     FOR EACH capability in tech-stack.yaml.capabilities:
       Create stories: STORY-[EPIC]-[FEAT]-[SEQ]-[capability.id]
@@ -129,23 +113,21 @@ When integration issues arise:
 1. Identify affected capabilities
    Example: "Charlie's UI requires API field not in Reena's endpoint"
 
-2. Create coordination entry:
-   mcp__activity-log__append({
-     type: "BLOCKER",
-     id: "BLOCK-[NUM]",
-     attributes: {
-       title: "API contract mismatch",
-       description: "Charlie needs [field] from Reena's [endpoint]",
-       severity: "MEDIUM",
-       assignedTo: "reena",
-       robot: "roma",
-       status: "OPEN",
-       created: "[ISO-8601]"
-     }
-   })
+2. The instance that found the mismatch reports it as a blocker in its
+   structured return; `subagent.js#processReturn` records it in
+   `state.json` `blockers[]` (owner, phase, description). Roma writes no
+   separate entry.
 
 3. Coordinate fix:
    - Notify affected robot
    - Track resolution
    - Notify dependent robot when resolved
 ```
+
+---
+
+## Revision History
+
+| Rev | Date (ISO 8601) | Summary |
+|-----|------------------|---------|
+| 1.1 | 2026-12-10T00:00:00Z | ROME-PROP-065: gap note rewritten: the activity log and its server are retired (PROP-059, PROP-065); two `mcp__activity-log__append` calls removed (feature entry: no state record exists; blocker: recorded from the structured return); dependency readiness read from `state.json` dispatch records. |

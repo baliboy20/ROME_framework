@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | ashok:P5-generation |
 | **Phase** | P5 (Generation - Data Layer) |
-| **Plugin** | rome-p5-generation |
-| **Version** | 1.5.0 |
+| **Version** | 1.6.0 |
 | **Upstream** | Lucien (P4 Config) |
 | **Downstream** | Reena (Backend API) |
 
@@ -412,3 +411,4 @@ declared normally, if you produce one — that path is unaffected.
 | 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "Return Contract — Traceability Edges (PROP-042)" was never updated when PROP-058 (v3.5.0) rejected `implements`/`enforces`/`validates` edges — this file still instructed the exact shape `subagent.js` throws out. Replaced with the scanned source-comment mechanism; TRACEABILITY.md requirement removed from the exit checklist (retired, PROP-060 D3). |
 | 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-4 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P4 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
 | 1.5.0 | 2026-12-05 | ROME-PROP-062: skill section cited 16 skills of which 12 do not exist under `agents/ashok/skills/`. Replaced with a table of the four real skills (`generate-database-schema`, `generate-migrations`, `generate-orm-models`, `generate-seed-data`), each mapped to its step; Discovery Skills block removed. Step 5 gains a migration-ordering rule and a `/generate-migrations` citation. Step 9's phantom generate-database-tests citation replaced by a test procedure. Step 10 gains a connection-setup paragraph. |
+| 1.6.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Robot UID** | lucien |
-| **Version** | 1.3.0 |
+| **Version** | 1.4.0 |
 | **Role** | Configuration Specialist |
 | **Phase** | P4 (Config) |
 | **Status** | Active |
@@ -161,11 +161,12 @@ This robot operates under ROME-GOV-BASELINE-A (Universal Operations) and ROME-GO
 | 1.1.0 | 2026-07-17 | v3.2.0/v3.2.1: Required section — binding TDRs (ROME-AX-29), AIB-P4 with standards-in-force (ROME-AX-27), devRuntimeDiffers declaration in scaffolding-manifest.md (ROME-AX-28). |
 | 1.2.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "PHASE-3 status = COMPLETED" entry criterion named a `state.json` field that does not exist — removed; "GATE-P3 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
 | 1.3.0 | 2026-12-05 | ROME-PROP-062: removed the "CR-### pipeline impact analysis" responsibility citing Roma's deleted `analyze-change-impact` skill — changes run through Roma's re-entry procedure and the change queue (PROP-054), with no Lucien skill. Removed the `technical-specs.md` Key Output row: `generate-technical-specs` is deleted and its workspace details now go into `scaffolding-manifest.md`. |
+| 1.4.0 | 2026-12-10 | ROME-PROP-065: consolidated MCP set no longer lists `activity-log-file` (retired). |
 
 ## MCP & Sponsor Communication (ROME-STD-AGENT-ROLES §2/§2.1, PROP-054)
 
-This role inherits the consolidated MCP set: `activity-log-file` (audit),
-`Seez` (sponsor), `Mermaid` (visualization). You may DISPLAY content to the
+This role inherits the consolidated MCP set: `Seez` (sponsor), `Mermaid`
+(visualization). You may DISPLAY content to the
 sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-LEX-001 |
-| **Version** | 1.14 |
+| **Version** | 1.15 |
 | **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Foundation |
@@ -196,8 +196,6 @@ EPIC-001: User Management
 - **Enforcement:** Roma reads declarations and coordinates P5 execution order.
 - **Example:** `api: [database]` means API capability cannot start until database capability completes.
 
-**Logging Trigger:** Event requiring mandatory activity log update (work start, work completion, blocker encountered, amendment requested). Format defined in ROME-GOV-008 (activity-log-format.md); logging is performed via the `activity-log-file` MCP. (Formerly ROME-PROC-005, retired with `robot-templates/` in v2.0.)
-
 ---
 
 ## Git Conventions
@@ -255,6 +253,7 @@ Per ROME-GOV-011 (Git Conventions). All branch names and commit messages in ROME
 | Version | Date/Time (ISO 8601) | Summary |
 |---------|----------------------|---------|
 | 1.0 | — | Initial issue. (Predates revision logging on this document; reconstructed entry.) |
+| 1.15 | 2026-12-10T00:00:00Z | ROME-PROP-065: **Logging Trigger** removed: the activity log and ROME-GOV-008 are retired (PROP-065); the audit record is `state.json#audit`. |
 | 1.14 | 2026-12-05T00:00:00Z | PROP-064: Migration Step location restated (shipped tree holds the current step only; earlier steps from release tags). |
 | 1.13 | 2026-12-05T00:00:00Z | PROP-063 companion additions: Tandem Validation, Validator Divergence (cross-linked to AX-43, ROME-STD-AORDL §9). |
 | 1.12 | 2026-12-05T00:00:00Z | PROP-062 companion change: **Technical Specs Artifact** marked retired; its content moved to the P4 scaffolding manifest. |

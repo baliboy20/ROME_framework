@@ -88,8 +88,8 @@ record (no separate logging). The ICR fields:
 
 ## MCP & Sponsor Communication (ROME-STD-AGENT-ROLES §2/§2.1, PROP-054)
 
-This role inherits the consolidated MCP set: `activity-log-file` (audit),
-`Seez` (sponsor), `Mermaid` (visualization). You may DISPLAY content to the
+This role inherits the consolidated MCP set: `Seez` (sponsor), `Mermaid`
+(visualization). You may DISPLAY content to the
 sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal
@@ -99,6 +99,7 @@ identifiers unless the sponsor introduced them.
 
 ## Revision History
 
-| Date | Summary |
-|------|---------|
-| 2026-12-05 | ROME-PROP-062: the Capability field named `characterize-input` as if it were a skill; no such skill exists. It now names the mode procedure. |
+| Rev | Date (ISO 8601) | Summary |
+|-----|------------------|---------|
+| 1.0 | 2026-12-05T00:00:00Z | ROME-PROP-062: the Capability field named `characterize-input` as if it were a skill; no such skill exists. It now names the mode procedure. |
+| 1.1 | 2026-12-10T00:00:00Z | ROME-PROP-065: consolidated MCP set no longer lists `activity-log-file` (retired). |

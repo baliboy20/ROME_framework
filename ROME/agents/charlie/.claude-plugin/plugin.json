@@ -43,11 +43,6 @@
     "expertPacks": ["expert_flutter"]
   },
   "mcpServers": {
-    "activity-log-file": {
-      "enabled": true,
-      "required": true,
-      "description": "Activity logging for traceability"
-    },
     "Seez": {
       "enabled": true,
       "required": false,

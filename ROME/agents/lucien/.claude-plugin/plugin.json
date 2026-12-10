@@ -60,9 +60,7 @@
     ]
   },
   "mcps": [
-    "activity-log-file",
-    "Seez",
-    "iterm2-terminal"
+    "Seez"
   ],
   "status": "active",
   "exports": {

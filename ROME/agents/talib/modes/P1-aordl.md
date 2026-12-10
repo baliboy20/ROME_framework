@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | talib:P1-aordl |
 | **Phase** | P1 (AORDL) |
-| **Plugin** | rome-p1-aordl |
-| **Version** | 1.4.0 |
+| **Version** | 1.5.0 |
 | **Upstream** | Bootstrap |
 | **Downstream** | Talib (P2 Analysis) → PMA |
 
@@ -369,3 +368,4 @@ Output: `ARTIFACTS/_requirements/phase1-handover.md`
 | 1.2.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003): the "Activity log responds" entry check and the "Activity Logging (P1)" section the 1.1.0 pass left behind are removed; skills list trimmed to what exists under `talib/skills/`, with catalog validation, anti-pattern detection, ambiguity tracking and report generation marked as having no skill. |
 | 1.3.0 | 2026-12-05 | ROME-PROP-062 (F3, F1): the `validate-aordl` skill copy is deleted; validation runs the framework validator `rome-core/lib/aordl-parser/validate-aordl.js --mode STRICT`, per file and over the catalog. Technical Brief example `parse-server, express` → `express, fastify` (Parse Server retired). |
 | 1.4.0 | 2026-12-05 | ROME-PROP-063: the `aordl` fact comes from the tandem run (Node + Go, ROME-AX-43) that Roma records via `guard-cli verify --phase P1`; Talib authors with the Node validator and checks the catalog with `validate-aordl-tandem.cjs`; findings carry `AORDL-###` codes; a DIVERGENCE is a framework defect, not grounds to rewrite requirements. |
+| 1.5.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

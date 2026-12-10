@@ -3,11 +3,10 @@
 | Field | Value |
 |-------|-------|
 | **Skill UID** | rome-p2-analysis:analyze-requirement |
-| **Version** | 1.0.0 |
+| **Version** | 1.1.0 |
 | **Date** | 2026-01-07T00:00:00Z |
 | **Status** | Active |
 | **Document Type** | Skill Definition |
-| **Plugin** | rome-p2-analysis |
 | **Tier** | 2 (Composition) |
 | **Phase** | P02-analysis |
 
@@ -80,3 +79,4 @@ See `/analyze-requirement.js` in rome-core library for implementation details.
 | Version | Date | Summary of Changes |
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-07T00:00:00Z | Initial skill definition for rome-p2-analysis plugin |
+| 1.1.0 | 2026-12-10T00:00:00Z | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

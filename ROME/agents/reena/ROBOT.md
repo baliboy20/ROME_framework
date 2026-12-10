@@ -5,8 +5,7 @@
 | **Robot Name** | Reena |
 | **Role** | Backend Engineer |
 | **Phase** | P5 (Generation) |
-| **Plugin** | agents/reena |
-| **Version** | 1.1.0 |
+| **Version** | 1.2.0 |
 
 ## Identity
 
@@ -145,8 +144,8 @@ SOURCE/[backend_root]/
 
 ## MCP & Sponsor Communication (ROME-STD-AGENT-ROLES §2/§2.1, PROP-054)
 
-This role inherits the consolidated MCP set: `activity-log-file` (audit),
-`Seez` (sponsor), `Mermaid` (visualization). You may DISPLAY content to the
+This role inherits the consolidated MCP set: `Seez` (sponsor), `Mermaid`
+(visualization). You may DISPLAY content to the
 sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal
@@ -157,3 +156,4 @@ identifiers unless the sponsor introduced them.
 | Version | Date | Summary |
 |---------|------|---------|
 | 1.1.0 | 2026-12-05 | ROME-PROP-062: Skills list trimmed from seven to the two real skills (`generate-api-endpoints`, `generate-authentication-middleware`); `generate-api-controllers`, `generate-api-services`, `generate-validation-middleware`, `generate-api-tests` and `generate-api-documentation` removed (no such skills; now procedure in the P5 mode). "from the rome-p5-generation plugin" wording removed. Revision History section added (previously absent). |
+| 1.2.0 | 2026-12-10 | ROME-PROP-065: consolidated MCP set no longer lists `activity-log-file` (retired); `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

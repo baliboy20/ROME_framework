@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | bootstrap:P0-bootup |
 | **Phase** | P0 (Bootup) |
-| **Plugin** | rome-p0-bootup |
-| **Version** | 1.2.0 |
+| **Version** | 1.3.0 |
 
 ---
 
@@ -19,7 +18,7 @@ Before starting, confirm:
 - [ ] ROME framework location known (e.g., `/path/to/ROME`)
 - [ ] Project name defined
 - [ ] Project path determined
-- [ ] MCP servers running (activity-log-file, Seez)
+- [ ] Seez MCP server running
 
 **Auto-Config:** If launched via `ignite_bootstrap-robot.sh`, check for `.bootstrap-config` file in current directory - it contains PROJECT_NAME, PROJECT_PATH, and ROME_PATH.
 
@@ -232,22 +231,11 @@ echo "=========================================="
 
 ### Step 2: Validate MCP Server Requirements
 
-**Read plugin requirements:**
+The one required MCP server is Seez (sponsor display and questions).
 
-Check `ROME/rome-p0-bootup/.claude-plugin/plugin.json` for required MCP servers.
-
-**Test each required server:**
+**Test it:**
 
 ```javascript
-// Validate activity-log-file MCP server
-try {
-  mcp__activity-log__get_statistics()
-  console.log("✓ activity-log-file available")
-} catch (error) {
-  console.error("✗ activity-log-file UNAVAILABLE")
-  throw new Error("Required MCP server unavailable")
-}
-
 // Validate Seez MCP server
 try {
   mcp__Seez__list_tabs()
@@ -323,3 +311,4 @@ After bootstrap completes:
 | 1.0.0 | 2026-01-28 | Extracted from rome-p0-bootup/agents/bootstrap/AGENT.md for agents architecture |
 | 1.1.0 | 2026-02-27 | ROME-PROP-027: add rome-config.yaml write step to capture framework version at project creation |
 | 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed the activity-log file initialization and PHASE-0 append/query instructions (PROP-059 made the orchestrator, not the producer, write the phase record); bootstrap now confirms state.json exists rather than creating a parallel log. |
+| 1.3.0 | 2026-12-10 | ROME-PROP-065: activity-log health check and checklist item removed; Step 2 tests Seez only (the never-built `rome-p0-bootup` plugin manifest reference removed); `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

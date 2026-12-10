@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | talib:P2-analysis |
 | **Phase** | P2 (Analysis) |
-| **Plugin** | rome-p2-analysis |
-| **Version** | 1.4.0 |
+| **Version** | 1.5.0 |
 | **Upstream** | Talib (P1 AORDL) |
 | **Downstream** | PMA |
 
@@ -315,3 +314,4 @@ Include `openQuestions` in your structured return alongside `traceabilityEdges`:
 | 1.2.0 | 2026-09-22 | PROP-059: obsolete PROP-035 banner, MANDATORY FIRST/FINAL ACTION logging, activity-log exit criteria, notify and gate-request steps removed; blocker logging dropped from ambiguity resolution; steps renumbered; CRITICAL emphasis rewritten. |
 | 1.3.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003, D1 sweep): the "Activity Logging (P2)" section the 1.2.0 pass left behind is removed. |
 | 1.4.0 | 2026-12-05 | ROME-PROP-062: skill list rewritten to the four P2 skills under `talib/skills/` (`analyze-requirement`, `batch-analyze-requirements`, `generate-user-stories`, `transform-aordl-to-bdd`); eight nonexistent skills and the Discovery Skills block removed; decomposition, acceptance criteria, requirements matrix, ambiguity and slicing stated as procedure without a skill; traceability computed by `guard-cli verify`. |
+| 1.5.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

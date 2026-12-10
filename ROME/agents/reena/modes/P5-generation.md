@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | reena:P5-generation |
 | **Phase** | P5 (Generation - Backend/API Layer) |
-| **Plugin** | rome-p5-generation |
-| **Version** | 1.5.0 |
+| **Version** | 1.6.0 |
 | **Upstream** | Lucien (P4 Config), Ashok (Data Layer) |
 | **Downstream** | Charlie (Frontend - API consumer) |
 
@@ -444,3 +443,4 @@ STRICT blocks on any requirement left `partial` or `unlinked`.
 | 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "Return Contract — Traceability Edges (PROP-042)" was never updated when PROP-058 (v3.5.0) rejected `implements`/`enforces`/`validates` edges. Replaced with the scanned source-comment mechanism; TRACEABILITY.md requirement removed throughout (retired, PROP-060 D3). |
 | 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-4 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P4 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
 | 1.5.0 | 2026-12-05 | ROME-PROP-062: skill section cited 20 skills of which 18 do not exist under `agents/reena/skills/`. Replaced with a table of the two real skills (`generate-api-endpoints`, `generate-authentication-middleware`) mapped to their steps; Discovery Skills block removed. Phantom citations in Steps 5–12 (`generate-dto-models`, `generate-api-controllers`, `generate-api-services`, `generate-validation-middleware`, `generate-api-tests`, `generate-api-documentation`) replaced by the real skill or by procedure for services, validation and logging middleware, tests and OpenAPI documentation. |
+| 1.6.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

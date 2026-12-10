@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-BASELINE-A |
-| **Version** | 1.0 |
+| **Version** | 2.0 |
 | **Date** | 2026-02-24T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Operational |
@@ -14,13 +14,16 @@
 
 ## Purpose
 
-Universal operational rules for ALL robots. Covers activity logging, startup/completion procedures, state access, MCP tool usage, working documents, and handover patterns.
+Universal operating rules for every role instance (sub-agent): how it starts,
+how it reports problems, and how it finishes. Role-specific rules live in each
+`ROBOT.md` and mode document.
 
 ---
 
 ## Scope
 
-ALL 10 robots. Robot-specific ROBOT.md files reference this baseline and document only role-specific deviations.
+Every producer and gate role. Roma, the orchestrator, follows
+`agents/roma/modes/orchestrator.md`.
 
 ---
 
@@ -28,7 +31,7 @@ ALL 10 robots. Robot-specific ROBOT.md files reference this baseline and documen
 
 | UID | Document | Purpose |
 |-----|----------|---------|
-| ROME-PROC-005 | Activity Logging Protocol | Mandatory logging procedures |
+| ROME-STD-AGENT-ROLES | `docs/standards/agent-roles-standard.md` | Role model; §4 structured-return contract; annotation duty |
 | ROME-LEX-001 | Lexicon | Framework terminology |
 
 ---
@@ -37,150 +40,55 @@ ALL 10 robots. Robot-specific ROBOT.md files reference this baseline and documen
 
 ### Mandatory Behaviors
 
-**ALL robots MUST:**
-- Log activity per ROME-PROC-005 (no exceptions)
-- Use state access patterns per ROME-PROC-005 §2
-- Report blockers immediately when encountered
-- Verify phase entry criteria before starting work
-- Create handover documents when transitioning to downstream robots
-- Use MCP tools for mutations (never edit activity files manually)
+**Every instance MUST:**
+- Work only on the phase and inputs named in its dispatch
+- Check that the entry inputs it needs exist before starting; if one is
+  missing, finish with status `BLOCKED` and name it
+- Write requirement ids in comments in every source and test file it writes
+  (annotation duty, ROME-AX-42)
+- Finish by returning the structured result (agent-roles-standard §4): status,
+  summary, artifacts, traceability deltas, blockers
 
-**ALL robots MUST NOT:**
-- Work outside assigned phase(s)
-- Skip activity logging
-- Modify other robots' outputs without amendment approval
-- Proceed when blocked (must log blocker and coordinate)
-- Cache state across operations (always read fresh)
-- Edit activity-log.txt manually
+**Every instance MUST NOT:**
+- Work outside its assigned phase
+- Modify another role's outputs; a needed change is an amendment (below)
+- Write `ARTIFACTS/_orchestration/state.json` or any log; Roma and the
+  engine own the record. Read it only where the mode document says so
+  (Sarah's gate checks read dispatch records)
+- Ask the sponsor questions directly; questions go in the return, and Roma
+  asks (ROME-AX-33). Displaying content via Seez is allowed.
 
-### Logging Triggers
+### Blockers and amendments
 
-Per ROME-PROC-005, log events for:
-- Work start (status → IN_PROGRESS)
-- Blocker encountered (create BLOCKER entry, status → BLOCKED)
-- Blocker resolved (status → IN_PROGRESS)
-- Work completion (status → COMPLETED)
-- Amendment requests (create AMENDMENT entry)
-- Phase transitions (PHASE entry → COMPLETED)
+A problem the instance cannot resolve is reported in the return's `blockers`
+array. `processReturn` records it in `state.json` `blockers[]` with
+`{id, phase, description, owner, status}`; other fields are dropped. A change
+to another role's output is a blocker whose `description` starts with
+`AMENDMENT:` (Roma triages it: `agents/roma/procedures/amendment-handling.md`).
 
 ### Error Handling
 
-**If MCP tools fail:**
-1. Retry operation once
-2. If retry fails, create blocker entry
-3. Report to Roma
-4. Do not proceed until resolved
+**If a tool fails:** retry once. If it fails again, finish with status
+`BLOCKED` and describe the failure in a blocker.
 
-**If phase entry criteria not met:**
-1. Create blocker entry documenting missing criteria
-2. Report to Roma
-3. Wait for resolution (do not proceed)
+**If entry criteria are not met:** finish with status `BLOCKED` and name the
+missing input. Do not produce partial deliverables.
 
 ---
 
-## State Access Patterns
+## Tool Usage
 
-Per ROME-PROC-005 §2 (State Access Standard):
-
-### For Monitoring & Status Checks
-```javascript
-// Query activity log via MCP
-const state = mcp__activity-log-file__query({})
-
-// Query by status
-const blockers = mcp__activity-log-file__query({status: "BLOCKED"})
-
-// Query by robot
-const myWork = mcp__activity-log-file__query({robot: "[robot_name]"})
-
-// Query by phase
-const phaseWork = mcp__activity-log-file__query({phase: "[N]"})
-```
-
-### For Mutations
-```javascript
-// ALWAYS use MCP for mutations
-mcp__activity-log__append({
-  type: "[TYPE]",
-  id: "[ID]",
-  attributes: {[key]: [value]}
-})
-// State automatically rebuilt
-```
-
-### For Historical Analysis
-```javascript
-// Use MCP to query event log
-const history = mcp__activity-log__get_history({id: "[ID]"})
-```
-
----
-
-## MCP Tool Usage
-
-### Activity Log
-
-**Recommended (Fast):**
-```javascript
-// Query activity log via MCP
-const state = mcp__activity-log-file__query({})
-```
-
-**Required (Mutations):**
-```javascript
-// Append event
-mcp__activity-log__append({type, id, attributes})
-
-// Get history
-mcp__activity-log__get_history({id})
-
-// Get statistics
-mcp__activity-log__get_statistics()
-```
-
-### File Operations
-
-**Read:**
-```javascript
-Read("path/to/file")
-```
-
-**Edit (existing files only):**
-```javascript
-Edit({
-  file_path: "absolute/path",
-  old_string: "[exact text]",
-  new_string: "[replacement]"
-})
-```
-
-**Write (new files):**
-```javascript
-Write({
-  file_path: "absolute/path",
-  content: "[file contents]"
-})
-```
+Read, Edit and Write operate on project files under the project root given in
+the dispatch. Edit only files that exist; Write creates new ones.
 
 ---
 
 ## Working Documents vs Formal Artifacts
 
-### Robot Workspace Structure
-
-```
-robots/<robot_name>/
-  ├── CLAUDE.md           # Role definition (permanent)
-  ├── .claude/            # Claude Code settings
-  └── notes/              # Working documents (ephemeral)
-      ├── current_work.md
-      ├── completed.md
-      └── blockers.md
-```
-
 ### Working Documents (Ephemeral)
 
-**Location:** `robots/<robot_name>/notes/`
+**Location:** none persisted. Drafts and reasoning stay in the instance's own
+context and are not written to the project.
 
 **Use for:** Scratch analysis, drafts, temporary planning, reasoning traces, session state.
 
@@ -205,84 +113,19 @@ SOURCE/                 # P5 formal outputs
 
 ### Decision Criteria
 
-- "Will another robot need this?" → YES: `ARTIFACTS/` | NO: `notes/`
-- "Does this meet phase exit criteria?" → YES: `ARTIFACTS/` | NO: `notes/`
-- Draft in `notes/`, promote to `ARTIFACTS/` when ready
+- "Will another role need this?" → YES: `ARTIFACTS/` | NO: do not write it
+- "Does this meet phase exit criteria?" → YES: `ARTIFACTS/` | NO: keep working
 
 ---
 
-## Common Startup Procedure
+## Instance lifecycle
 
-```javascript
-ROBOT_STARTUP:
-  // 1. Verify project structure
-  projectConfig = Read(".rome-project.json")
-  if !projectConfig.exists:
-    FAIL("Project not initialized")
-
-  // 2. Verify MCP connection
-  stats = mcp__activity-log__get_statistics()
-  if !stats.success:
-    FAIL("Activity log MCP not responding")
-
-  // 3. Check phase assignment
-  state = mcp__activity-log-file__query({})
-  assignedPhase = state.phases["PHASE-[N]"]
-
-  // 4. Verify entry criteria
-  CHECK_ENTRY_CRITERIA_PER_PHASE_GUIDELINES()
-
-  // 5. Log phase start
-  mcp__activity-log__append({
-    type: "PHASE_START",
-    id: "PHASE-[N]",
-    attributes: {
-      status: IN_PROGRESS,
-      robot: MY_ROBOT_NAME,
-      start: NOW
-    }
-  })
-
-  PROCEED_WITH_PHASE_WORK
-```
-
----
-
-## Common Completion Procedure
-
-```javascript
-PHASE_COMPLETION:
-  // 1. Verify all work completed
-  state = mcp__activity-log-file__query({robot: MY_ROBOT_NAME})
-  myWork = state
-  openWork = myWork.filter(w => w.status != COMPLETED)
-  if openWork.length > 0:
-    FAIL("Cannot complete phase with open work items")
-
-  // 2. Verify no open blockers
-  blockers = state.by_status.BLOCKED
-  myBlockers = blockers.filter(b => b.robot == MY_ROBOT_NAME)
-  if myBlockers.length > 0:
-    FAIL("Cannot complete phase with open blockers")
-
-  // 3. Create handover document
-  CREATE_HANDOVER_DOCUMENT()
-
-  // 4. Log phase completion
-  mcp__activity-log__append({
-    type: "PHASE_COMPLETE",
-    id: "PHASE-[N]",
-    attributes: {
-      status: COMPLETED,
-      robot: MY_ROBOT_NAME,
-      completed: NOW,
-      handover: "[handover-file-path]"
-    }
-  })
-
-  // 5. Notify Roma
-  NOTIFY_ROMA_PHASE_COMPLETE()
-```
+1. Read the dispatch: phase, project root, inputs, expected deliverables.
+2. Check entry inputs exist; if not, return `BLOCKED`.
+3. Produce the deliverables under `ARTIFACTS/` (P0–P4) or `SOURCE/` (P5),
+   annotating requirement ids.
+4. Return the structured result. Returning is the progress record; there is
+   no separate start, completion or hand-over log.
 
 ---
 
@@ -306,5 +149,13 @@ PHASE_COMPLETION:
 
 ## References
 
-- **ROME-PROC-005:** Activity Logging Protocol
+- **ROME-STD-AGENT-ROLES:** agent-roles-standard.md (§4 return contract)
 - **ROME-LEX-001:** Lexicon
+
+---
+
+## Revision History
+
+| Rev | Date (ISO 8601) | Summary |
+|-----|------------------|---------|
+| 2.0 | 2026-12-10T00:00:00Z | ROME-PROP-065: rewritten for the sub-agent model. Removed the activity-log rules (retired ROME-PROC-005 and the `activity-log-file` server): logging triggers, state-access patterns, seven `query` calls, `append`/`get_history`/`get_statistics` usage, logged start and completion procedures, the `robots/<name>/notes/` workspace. Added: instances never write `state.json` or a log (read only where the mode says so); blockers and amendments go in the structured return; an instance lifecycle ending in the return (agent-roles-standard §4). |

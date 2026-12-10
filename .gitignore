@@ -3,6 +3,7 @@
 frob-admin-Bacon
 frob-admin-Bacon/
 .DS_Store
+.idea/
 
 # Dependencies are declared in package.json and installed with npm install.
 # Never commit installed packages.

@@ -29,11 +29,18 @@ specialist sub-agents and enforces quality with deterministic checks**.
    go version                                   # must print go1.22 or later
    node -e "console.log(require('./ROME/rome-core/lib/aordl-parser/go-binary.cjs').resolveGoBinary().bin)"   # builds the Go validator
    ```
+   Then tell the framework where your Seez MCP server is. Seez shows you
+   documents during a run and asks you questions; it is a separate Dart
+   program, not part of this repository. `.mcp.json` reads its location from
+   an environment variable:
+   ```bash
+   export SEEZ_MCP_PATH=/path/to/seez_mcp/bin/mcp_server.dart   # add to your shell profile
+   ```
 3. Sanity check (optional):
    ```bash
    node ROME/rome-core/orchestrator/tests/run.cjs   # should be all green
    ```
-4. Open a **Claude Code session on Opus 4.8** with `ROME_framework/` (the folder from step 1, where you just ran `npm install`) as its working directory. That session *is* the orchestrator — keep it there for every step below; `my-app/` is created as a subfolder of it, and all paths in this guide (`my-app/...`, `ROME/...`) are relative to it.
+4. Open a **Claude Code session on the `opus` model tier** (see `ROME/rome-core/orchestrator/model-tiers.json`) with `ROME_framework/` (the folder from step 1, where you just ran `npm install`) as its working directory. That session *is* the orchestrator — keep it there for every step below; `my-app/` is created as a subfolder of it, and all paths in this guide (`my-app/...`, `ROME/...`) are relative to it.
 
 ## Steps 0.2, 0.3, 1, 2 — automated
 After step 0.1 (clone + `cd ROME_framework`), if you already have your PRD/BRD
@@ -81,13 +88,12 @@ my-app/_user_input/raw-requirements/
 ```
 (Just drop in your `*.md` PRD/BRD files.)
 
-**Writing the PRD/BRD first?** Use the authoring guide at the repo root —
-`REQUIREMENTS-AUTHORING-GUIDE.md`. Paste it into the Claude session where you
-draft your requirements: specs written to it convert into the framework's formal
-requirements almost mechanically, pass validation first time, and skip the
-clarification round-trips. Hand-drawn screen sketches are welcome too — photograph
-them, add the small text annotation file the guide describes (`WF-*`), and stage
-them here; they become the layout contract AND switch the prototype step on.
+**Writing the PRD/BRD first?** The formal requirement format and its word
+lists are in `ROME/rome-core/docs/standards/aordl-standard.md`; decided
+technology choices go in the form described in `TECHNICAL-SPEC-AUTHORING-GUIDE.md`.
+Hand-drawn screen sketches are welcome too — photograph them, add a short text
+note for each (a wireframe sidecar, `WF-*`), and stage them here; they become the
+layout contract AND switch the prototype step on.
 
 `rome-start` deliberately does **not** judge your inputs yet — it sets up the
 folders and stops. The input specialist (**Surveyor**) reads what you actually

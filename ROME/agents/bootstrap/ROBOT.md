@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Robot UID** | bootstrap |
-| **Version** | 1.0.0 |
+| **Version** | 1.1.0 |
 | **Role** | Project Initialization Robot |
 | **Type** | Single-Phase |
 | **Phases** | P0 (Bootup) |
@@ -95,11 +95,12 @@ Bootstrap operates in single mode:
 | Version | Date | Summary of Changes |
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Extracted from rome-p0-bootup/agents/bootstrap/AGENT.md for agents architecture |
+| 1.1.0 | 2026-12-10 | ROME-PROP-065: consolidated MCP set no longer lists `activity-log-file` (retired). |
 
 ## MCP & Sponsor Communication (ROME-STD-AGENT-ROLES §2/§2.1, PROP-054)
 
-This role inherits the consolidated MCP set: `activity-log-file` (audit),
-`Seez` (sponsor), `Mermaid` (visualization). You may DISPLAY content to the
+This role inherits the consolidated MCP set: `Seez` (sponsor), `Mermaid`
+(visualization). You may DISPLAY content to the
 sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal

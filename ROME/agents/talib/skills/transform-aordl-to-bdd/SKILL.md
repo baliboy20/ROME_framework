@@ -3,11 +3,10 @@
 | Field | Value |
 |-------|-------|
 | **Skill UID** | rome-p1-aordl:transform-aordl-to-bdd |
-| **Version** | 1.0.0 |
+| **Version** | 1.1.0 |
 | **Date** | 2026-01-07T00:00:00Z |
 | **Status** | Active |
 | **Document Type** | Skill Definition |
-| **Plugin** | rome-p1-aordl |
 | **Tier** | 1 (Atomic) |
 | **Phase** | P01-aordl |
 
@@ -84,3 +83,4 @@ See `/transform-aordl-to-bdd.js` in rome-core library for implementation details
 | Version | Date | Summary of Changes |
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-07T00:00:00Z | Initial skill definition for rome-p1-aordl plugin |
+| 1.1.0 | 2026-12-10T00:00:00Z | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

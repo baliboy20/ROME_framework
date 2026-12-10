@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-005 |
-| **Version** | 1.1 |
+| **Version** | 1.2 |
 | **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Governance |
@@ -69,9 +69,7 @@ Tier 0: Foundation (highest authority)
 ├── operational/                      # Tier 1 — robot execution context
 │   ├── baseline-universal.md             # Tier A: all robots
 │   ├── baseline-coordination.md          # Tier B: orchestrator + coordinators
-│   ├── activity-log-format.md
-│   ├── sponsor-interaction.md
-│   └── mcp-server-dependencies.md
+│   └── sponsor-interaction.md
 │
 │
 (Tier 1 "framework maintenance" is NOT in the shipped tree — PROP-064:)
@@ -244,7 +242,6 @@ For any given topic, there is one authoritative source:
 | Document structure | ROME-GOV-005 | `/ROME_framework_maintenance/governance/document-architecture.md` |
 | UIDs | ROME-GOV-002 | `/ROME_framework_maintenance/governance/uid-registry.md` |
 | Robot behavior | ROME-ROBOT-### | `/agents/[name]/ROBOT.md` |
-| Activity logging | ROME-GOV-008 | `/operational/activity-log-format.md` |
 
 ---
 
@@ -276,3 +273,4 @@ Quarterly review:
 |---------|------|---------|
 | 1.0 | 2025-11-21T00:00:00Z | Initial document. |
 | 1.1 | 2026-12-05T00:00:00Z | ROME-PROP-064: Tier 1 framework-maintenance documents moved out of the shipped tree to `ROME_framework_maintenance/governance/`; `core-principles.md` (ROME-PRIN-001) to `docs/foundation/`; folder tree, tier table, naming example and reference table rewritten. Revision history added (previously absent). |
+| 1.2 | 2026-12-10T00:00:00Z | ROME-PROP-065: `activity-log-format.md` (ROME-GOV-008) and `mcp-server-dependencies.md` (ROME-GOV-009) removed from the tree and reference table (withdrawn). |

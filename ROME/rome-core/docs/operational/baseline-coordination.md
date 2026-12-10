@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-BASELINE-B |
-| **Version** | 1.0 |
+| **Version** | 1.1 |
 | **Date** | 2026-02-24T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Operational |
@@ -103,19 +103,10 @@ mcp__Seez__ask_questions({
 mcp__Seez__show_doc({label: "Status Update", content: "..."})
 ```
 
-**Always log interaction:**
-```javascript
-mcp__activity-log__append({
-  type: "SPONSOR_INTERACTION",
-  id: "SPONSOR-[NUM]",
-  attributes: {
-    question: "[question asked]",
-    response: "[sponsor response]",
-    robot: "[robot_name]",
-    created: NOW
-  }
-})
-```
+**Recording the answer:** a sponsor answer that decides something is recorded
+in `state.json` by the command for that decision (for example `guard-cli aib
+respond`, `guard-cli deviation resolve`, `guard-cli intake`). There is no
+separate interaction log.
 
 ---
 
@@ -125,46 +116,19 @@ mcp__activity-log__append({
 
 When robot needs to amend prior phase output during an active cycle:
 
-```javascript
-REQUEST_AMENDMENT:
-  // 1. Create amendment entry
-  mcp__activity-log__append({
-    type: "AMENDMENT",
-    id: "AMD-[NUM]",
-    attributes: {
-      title: "[What needs changing]",
-      description: "[Why needed]",
-      requestedBy: MY_ROBOT_NAME,
-      targetPhase: "[PHASE-NUMBER]",
-      status: PENDING_REVIEW,
-      created: NOW
-    }
-  })
-
-  // 2. Coordinate with Roma
-  REPORT_TO_ROMA("Amendment requested: AMD-[NUM]")
-
-  // 3. Wait for approval
-  WAIT_FOR_STATUS(AMD-[NUM], APPROVED)
-
-  // 4. If approved, make change and log
-  if amendment.status == APPROVED:
-    MAKE_CHANGE()
-    mcp__activity-log__append({
-      type: "AMENDMENT_COMPLETE",
-      id: "AMD-[NUM]",
-      attributes: {status: COMPLETED, completed: NOW}
-    })
-```
+Report it in the structured return as a blocker whose `description` starts
+with `AMENDMENT:` and names the artifact, the change and the reason. Roma
+triages it (`agents/roma/procedures/amendment-handling.md`); an approved
+amendment is carried out by a new dispatch, which records its own return.
 
 ---
 
 ## Conflicting Requirements
 
 **If conflicting requirements discovered:**
-1. Create blocker entry
-2. Request sponsor clarification via Roma
-3. Log in activity log for traceability
+1. Report a blocker in the structured return
+2. Roma asks the sponsor
+3. The blocker in `state.json` is the record
 
 ---
 
@@ -173,3 +137,11 @@ REQUEST_AMENDMENT:
 - **ROME-GOV-BASELINE-A:** Universal Operations (Tier A)
 - **ROME-GOV-006:** Sponsor Interaction
 - **ROME-PRIN-001:** Core Principles
+
+---
+
+## Revision History
+
+| Rev | Date (ISO 8601) | Summary |
+|-----|------------------|---------|
+| 1.1 | 2026-12-10T00:00:00Z | ROME-PROP-065: three `mcp__activity-log__append` calls removed: sponsor answers are recorded by the deciding command; amendments are `AMENDMENT:` blockers in the structured return; conflicting requirements are a returned blocker. |

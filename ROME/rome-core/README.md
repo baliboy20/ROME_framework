@@ -6,7 +6,7 @@ Status: Complete
 
 ## Overview
 
-`rome-core` is the foundation plugin for the ROME Framework, providing shared libraries, the Roma orchestrator agent, activity logging infrastructure, and AORDL utilities required by all ROME phase plugins.
+`rome-core` is the foundation plugin for the ROME Framework, providing shared libraries, the Roma orchestrator agent, and AORDL utilities required by all ROME phase plugins.
 
 ## Contents
 
@@ -29,13 +29,10 @@ Status: Complete
   - Manages blockers and dependencies
   - Enforces AORDL traceability
 
-### MCP Servers (`servers/`)
+### MCP Servers
 
-- **activity-log/activity-log-file/** - Activity logging MCP server
-  - Event-based file system for activity tracking
-  - Append-only event log (`activity-log.txt`)
-  - Live state queries via `mcp__activity-log-file__query({})`
-  - Tools: `append()`, `query()`, `get_history()`, `get_statistics()`
+None. The activity-log server was retired by ROME-PROP-065; the audit record
+is `state.json#audit`, written by the orchestrator engine.
 
 ### Templates (`templates/`)
 
@@ -68,24 +65,6 @@ Phase plugins declare `rome-core` as a dependency in their `.claude-plugin/plugi
 }
 ```
 
-### MCP Server Configuration
-
-The activity-log MCP server is configured via `.mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "activity-log": {
-      "command": "node",
-      "args": ["${pluginPath}/servers/activity-log/activity-log-file/index.js"],
-      "env": {
-        "PROJECT_ROOT": "${projectRoot}"
-      }
-    }
-  }
-}
-```
-
 ### Using Shared Libraries
 
 ```javascript
@@ -110,7 +89,6 @@ The Roma agent is defined in `agents/roma/AGENT.md` and coordinates:
 
 - **Libraries**: skillInvoker, skillRegistry, aordlParser, aordlValidator
 - **Agents**: roma
-- **MCP Servers**: activity-log
 - **Templates**: aordl
 
 ## Dependencies
@@ -129,3 +107,11 @@ ROME Framework Team
 ## Repository
 
 https://github.com/rome-framework/rome-core
+
+---
+
+## Revision History
+
+| Rev | Date (ISO 8601) | Summary |
+|-----|------------------|---------|
+| 1.1 | 2026-12-10T00:00:00Z | ROME-PROP-065: activity-log MCP server section, configuration example and Provides entry removed (server retired). |

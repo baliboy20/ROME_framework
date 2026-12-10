@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | clara:P3-design |
 | **Phase** | P3 (Design) — Producer (UX design assets) |
-| **Plugin** | rome-p3-design |
-| **Version** | 1.4.0 |
+| **Version** | 1.5.0 |
 | **Activation** | Roma dispatches at P3 for any increment with a ui capability (ROME-AX-26); not dispatched otherwise |
 
 ---
@@ -300,3 +299,4 @@ Return `traceabilityEdges` linking each UX artifact to the requirements and use 
 | 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Log Assignment Start", "Log Completion" and "Activity Logging (P3)" — producer-side activity-log writes PROP-059 removed the equivalent of for other robots; steps renumbered 1-7. |
 | 1.3.0 | 2026-12-05 | ROME-PROP-061: header corrected to Producer, Roma-dispatched for ui-app increments (agrees with ROBOT.md); "Reports To: PMA" removed; D5 banner folded into body; Activation Protocol replaced by Dispatch (Roma, after PMA's use-case return); exit criteria no longer log or notify PMA (pre-cutover, ROME-STD-AGENT-ROLES §5). |
 | 1.4.0 | 2026-12-05 | ROME-PROP-062: "Phase-Specific Skills" (14 phantom skills, Discovery Skills block) and "When to Use Skills" replaced by "Deliverables and procedure" (four required assets, reference to the ROBOT.md AORDL-to-UI translation, step order). Five slash-command skill blocks in Steps 2–6 replaced by prose instructions. Clara has no skills folder; none created. | Step 7 "Report to PMA" retitled "Display deliverables and return" (PROP-061: Clara returns to Roma).
+| 1.5.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

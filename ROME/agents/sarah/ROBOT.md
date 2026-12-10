@@ -6,7 +6,7 @@
 | **Role** | QA Validator & Quality Gatekeeper |
 | **Phase** | Phase-agnostic (validates across all phases) |
 | **Type** | Quality Assurance |
-| **Version** | 1.1.0 |
+| **Version** | 1.2.0 |
 
 ## Identity
 
@@ -172,8 +172,8 @@ This robot operates under ROME-GOV-BASELINE-A (Universal Operations) and ROME-GO
 
 ## MCP & Sponsor Communication (ROME-STD-AGENT-ROLES §2/§2.1, PROP-054)
 
-This role inherits the consolidated MCP set: `activity-log-file` (audit),
-`Seez` (sponsor), `Mermaid` (visualization). You may DISPLAY content to the
+This role inherits the consolidated MCP set: `Seez` (sponsor), `Mermaid`
+(visualization). You may DISPLAY content to the
 sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal
@@ -187,3 +187,4 @@ identifiers unless the sponsor introduced them.
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Initial robot definition. |
 | 1.1.0 | 2026-12-05 | ROME-PROP-062: skill list rewritten to the eight skills under `sarah/skills/` (phantoms and the deleted `validate-aordl-structure`, `approve-change-request`, `verify-change-implementation` removed; `quality-gate-p1/p4/p5` added); CR-protocol duties replaced by change-scoped runs (PROP-054, AX-32). |
+| 1.2.0 | 2026-12-10 | ROME-PROP-065: consolidated MCP set no longer lists `activity-log-file` (retired). |

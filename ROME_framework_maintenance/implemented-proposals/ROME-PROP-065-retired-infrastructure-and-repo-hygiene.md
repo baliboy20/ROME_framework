@@ -4,7 +4,7 @@
 |-------|-------|
 | **UID** | ROME-PROP-065 |
 | **Title** | The activity-log MCP server, the iTerm2 MCP and the never-built phase plugins are removed from role documents, standards and manifests; the Seez path becomes portable; a missing guide is unlinked; editor files are untracked; a CI workflow runs the tests, the AORDL corpus and the fidelity script |
-| **Status** | Draft |
+| **Status** | Implemented (v3.6.2) |
 | **Author** | Archie |
 | **Created** | 2026-12-10T00:00:00Z |
 | **Origin** | ROME-DISC-005 (external critique of v3.5.0 and its recheck, verified against v3.6.1 on 2026-12-10): findings 3, 6 and 8 |
@@ -266,3 +266,4 @@ nothing calls it.
 |-----|------------------|---------|
 | v1.0 | 2026-12-10T00:00:00Z | Draft from ROME-DISC-005 findings 3, 6, 8, verified against v3.6.1. Two sponsor decisions: retire the activity-log server (recommended) or keep it as an export; Seez path by environment variable. |
 | v1.1 | 2026-12-10T00:00:00Z | Recheck: `baseline-universal.md` also has seven `mcp__activity-log-file__query` calls (added to §1.1, §3.2); aordl-standard section is §7 Maintenance, not §8; `rome-terminal` server prefix noted; CI 7b(ii) fails until tags are pushed; `scripts/` folder removed when emptied; no other GOV-008/009 citations. |
+| v1.2 | 2026-12-10T00:00:00Z | Implemented (v3.6.2). Options taken: §2.1 A (retire the server), §2.2 A (`${SEEZ_MCP_PATH}`), as recommended. Deviations: `baseline-universal.md` rewritten as 2.0 instead of replacing its seven queries (built on retired ROME-PROC-005); fidelity 4c removed (tested GOV-008); rome-core README, ROME-GOV-005 and Sarah's QA mode also corrected. Verification 1–6 run; 7 (CI green on GitHub) and 8 (Seez from the variable) need the sponsor's push and shell variable. |

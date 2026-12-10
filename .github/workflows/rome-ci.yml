@@ -1,0 +1,37 @@
+# ROME framework CI (ROME-PROP-065 §3.6): orchestrator tests, AORDL validator
+# tests and conformance corpus (Node and Go), and the full fidelity check.
+name: rome-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # fidelity 7b(ii) reads past migration steps from rome-v* tags
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ROME/rome-core/lib/aordl-parser-go/go.mod
+
+      - name: Install validator dependencies
+        working-directory: ROME/rome-core/lib
+        run: npm ci
+
+      - name: Orchestrator tests
+        run: node ROME/rome-core/orchestrator/tests/run.cjs
+
+      - name: AORDL validator tests and conformance corpus (Node and Go)
+        working-directory: ROME/rome-core/lib
+        run: npm test
+
+      - name: Framework fidelity check
+        run: bash ROME_framework_maintenance/scripts/check-framework-fidelity.sh

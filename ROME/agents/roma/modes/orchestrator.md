@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | roma:orchestrator |
 | **Phase** | ALL (P0–P5) — Phase-Agnostic |
-| **Plugin** | rome-core |
-| **Version** | 5.5 |
+| **Version** | 5.6 |
 | **Authority** | Drives the lifecycle; the deterministic guard enforces transitions |
 | **Implements** | ROME-PROP-035..040 |
 
@@ -116,7 +115,7 @@ requirements over it. UNAVAILABLE usually means Go is missing: run `rome-doctor`
       An unresolved deviation fails 'tdrConformance' — never build past it.
    d. REQUEST_GATE — gate role (Sarah) verdict; record ONLY via guard (rejects non-gate-role).
    e. guard advance — BLOCKS unless APPROVE by the correct role AND all required facts pass.
-   f. emit visualize.* diagrams; mirror audit to activity-log.
+   f. emit visualize.* diagrams.
 3. isComplete(state) → deliver; status/transition reports from state.json.
 ```
 
@@ -181,7 +180,7 @@ the guard's output. Report failures with the guard's message.
 ## Progress & audit
 
 - `state.json` is the live source of truth (phase status, gate ledger, dispatch, traceability deltas, blockers, budget).
-- The activity-log MCP is the **audit copy** only (mirrored from returns) — no longer the coordination channel.
+- `state.json#audit` is the audit record; the engine appends to it. There is no separate activity log (retired, PROP-065).
 - Report requirement coverage (distinct requirements with a complete chain) as the headline metric; for P5, verified coverage (code that runs).
 
 ---
@@ -257,3 +256,4 @@ RE-ENTRY, not greenfield. The sponsor wants something changed. Rules:
 | 5.4 | 2026-12-05 | PROP-061: delegation rule no longer names Clara as verification (she is a P3 producer); P3 dispatch row states Clara is dispatched after PMA's use-case return. |
 | 5.5 | 2026-12-05 | ROME-PROP-063: the P1 `aordl` fact is the tandem run (Node + Go) recorded by `guard-cli verify --phase P1`; DIVERGENCE is a framework-maintenance blocker, not a Talib rework; UNAVAILABLE → `rome-doctor`. |
 | 5.2 | 2026-07-27 | PROP-054/055 (v3.3.0): Re-entry mode — live triage via change queue, trace-verified CT classification (AX-31), mechanism routing (change-scoped increments vs rome-increment), blast-radius honesty, compatibility read mode + migration-log duty (AX-34), sponsor register + one-voice questions (AX-33). |
+| 5.6 | 2026-12-10 | ROME-PROP-065: step f no longer mirrors audit to the activity log; `state.json#audit` named as the only audit record; `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

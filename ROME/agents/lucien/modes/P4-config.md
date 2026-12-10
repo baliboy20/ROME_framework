@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | lucien:P4-config |
 | **Phase** | P4 (Config) |
-| **Plugin** | rome-p4-config |
-| **Version** | 1.3.0 |
+| **Version** | 1.4.0 |
 | **Upstream** | PMA (P3 Design) |
 | **Downstream** | Ashok/Reena/Charlie (P5 Generation) |
 
@@ -387,3 +386,4 @@ Before marking P4 complete:
 | 1.1.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Log Phase Start", "Log Workspace Creation", "Log Phase Completion" and "Activity Logging (P4)" — producer-side activity-log writes contradicting this file's own Step 12 Return Contract; steps renumbered 1-12, substeps 4.1-4.4 and 5.1-5.3. |
 | 1.2.0 | 2026-09-24 | Code-review finding: "PHASE-3 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P3 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
 | 1.3.0 | 2026-12-05 | ROME-PROP-062: skill list rewritten to the seven skills under `skills/` — phantoms mapped per PROP-062 §3.6 (`configure-environments`, `create-env-templates`, `create-config-files`, `create-db-connection-template` → `configure-environment`; `configure-build-stages` → `configure-build-system`; `validate-env-config`, `validate-pipeline-syntax`, `validate-db-structure` → `validate-workspace-structure`; `document-environment-setup`, `document-pipeline` → `create-scaffolding-manifest`), `init-project`/`install-dependencies` → `scaffold-workspace`, build/test config split to `configure-build-system`/`setup-test-framework`, `prepare-data-workspace` kept as prose (Step 5); Discovery Skills block removed; skill cited at each step that uses it. Step 3 no longer produces `technical-specs.md` — workspace details go into the scaffolding manifest; output row and exit criterion updated. |
+| 1.4.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

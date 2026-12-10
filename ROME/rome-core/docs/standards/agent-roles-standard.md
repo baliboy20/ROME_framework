@@ -37,8 +37,9 @@ is **retired**. A robot is now a role the orchestrator instantiates.
 - **scoped skills** = the subdirectories of `skills/` (native skills per D1; the custom SkillInvoker/SkillRegistry is retired)
 
 No `SessionStart` hooks, no `switch-robot`, no per-robot MCP setup. The
-orchestrator session holds one consolidated MCP set (D3): `activity-log-file`
-(audit), `Seez` (sponsor), and `Mermaid` (visualization). **Every spawned
+orchestrator session holds one consolidated MCP set (D3): `Seez` (sponsor) and
+`Mermaid` (visualization). The audit record is `state.json#audit`; the
+`activity-log-file` server is retired (PROP-065). **Every spawned
 sub-agent inherits this set** (PROP-054 Part C) — declared in each ROBOT.md,
 checked by fidelity 7a.
 
@@ -154,3 +155,4 @@ Every producer that writes or edits a source or test file writes the requirement
 | 1.4 | 2026-12-05 | PROP-061: Clara's kind corrected validator → producer (UX design assets, ROME-AX-26); `validator` kind noted as currently unfilled. |
 | 1.5 | 2026-12-05 | PROP-062: §3b — role documents cite only skills present under the role's `skills/` (fidelity 8d). |
 | 1.2 | 2026-07-27 | PROP-054 Part C: consolidated MCP set inherited by every sub-agent (fidelity 7a); §2.1 sponsor communication — plain-English register (ROME-AX-33) + hybrid channel split (display direct via Seez, questions one-voice through Roma). |
+| 1.6 | 2026-12-10 | ROME-PROP-065: §2 consolidated MCP set is Seez and Mermaid; `activity-log-file` retired; audit is `state.json#audit`. |

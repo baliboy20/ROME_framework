@@ -6,7 +6,7 @@
 | **Role** | Frontend / Application Developer |
 | **Phases** | P5 (Generation) |
 | **Type** | Single-Phase Robot |
-| **Version** | 1.1.0 |
+| **Version** | 1.2.0 |
 
 ## Identity
 
@@ -134,8 +134,8 @@ SOURCE/lib/
 
 ## MCP & Sponsor Communication (ROME-STD-AGENT-ROLES §2/§2.1, PROP-054)
 
-This role inherits the consolidated MCP set: `activity-log-file` (audit),
-`Seez` (sponsor), `Mermaid` (visualization). You may DISPLAY content to the
+This role inherits the consolidated MCP set: `Seez` (sponsor), `Mermaid`
+(visualization). You may DISPLAY content to the
 sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal
@@ -148,3 +148,4 @@ identifiers unless the sponsor introduced them.
 | Version | Date | Summary of Changes |
 |---------|------|-------------------|
 | 1.1.0 | 2026-12-05 | ROME-PROP-062: Skills list trimmed to the two skills under `charlie/skills/` (`generate-ui-screens`, `generate-ui-components`); six phantom names removed (`generate-ui-forms`, `generate-api-integration`, `generate-state-management`, `generate-navigation`, `generate-ui-tests`, `generate-accessibility-features`). Added pointer to `Experts/expert_flutter` as the source of stack knowledge. Revision history added (previously absent). |
+| 1.2.0 | 2026-12-10 | ROME-PROP-065: consolidated MCP set no longer lists `activity-log-file` (retired). |

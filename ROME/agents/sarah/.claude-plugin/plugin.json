@@ -44,8 +44,6 @@
   "dependencies": {
     "plugins": [],
     "mcps": [
-      "activity-log-file",
-      "iterm2-terminal",
       "Seez"
     ]
   },

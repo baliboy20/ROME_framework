@@ -8,9 +8,6 @@
       "aordlParser",
       "aordlValidator"
     ],
-    "mcpServers": [
-      "activity-log-file"
-    ],
     "templates": [
       "aordl"
     ]
@@ -23,19 +20,11 @@
         "mode": "phase-agnostic",
         "source": "agents/roma"
       }
-    ],
-    "mcpServers": [
-      {
-        "name": "activity-log-file",
-        "reason": "Core framework dependency — all robots log activity via this server",
-        "optional": false
-      }
     ]
   },
   "exports": {
     "lib/aordl-parser/validate-aordl.js": "AORDL requirement validation utility",
     "lib/aordl-parser/transform-aordl-to-bdd.js": "AORDL to BDD transformation utility",
-    "servers/activity-log/activity-log-file/": "Activity logging MCP server",
     "templates/aordl/": "AORDL requirement authoring templates"
   },
   "author": "ROME Framework Team",
@@ -49,7 +38,6 @@
     "framework",
     "orchestration",
     "aordl",
-    "requirements",
-    "activity-logging"
+    "requirements"
   ]
 }

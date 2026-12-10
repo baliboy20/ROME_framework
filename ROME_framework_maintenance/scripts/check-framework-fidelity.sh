@@ -29,7 +29,6 @@ LEXICON="$ROME_CORE/docs/foundation/lexicon.md"
 DOCS_DIR="$ROME_CORE/docs"
 PROPOSALS_DIR="$ROME_ROOT/ROME_framework_maintenance/proposals"
 IMPL_PROPOSALS_DIR="$ROME_ROOT/ROME_framework_maintenance/implemented-proposals"
-ACTIVITY_LOG_FORMAT="$ROME_CORE/docs/operational/activity-log-format.md"
 VERSION_FILE="$ROME_CORE/VERSION"
 ONTOLOGY="$ROME_CORE/docs/foundation/ontology.md"
 
@@ -173,7 +172,8 @@ echo ""
 # ─────────────────────────────────────────────────────────
 # CHECK 4: PROP-026 Consistency
 # Verify PROP-015 is in proposals/, PROP-026 in registry,
-# CHANGE_REQUEST type in activity-log-format.md
+# (4c, CHANGE_REQUEST type in activity-log-format.md, removed by PROP-065:
+#  ROME-GOV-008 is withdrawn with the activity-log server)
 # ─────────────────────────────────────────────────────────
 bold "Check 4: ROME-PROP-026 Consistency"
 
@@ -196,12 +196,6 @@ else
   fail "ROME-PROP-026 NOT registered in uid-registry.md"
 fi
 
-# 4c: CHANGE_REQUEST type in activity-log-format.md
-if grep -q "CHANGE_REQUEST" "$ACTIVITY_LOG_FORMAT" 2>/dev/null; then
-  pass "CHANGE_REQUEST type defined in activity-log-format.md"
-else
-  fail "CHANGE_REQUEST type missing from activity-log-format.md"
-fi
 echo ""
 
 fi  # end of non-quick checks
@@ -376,7 +370,7 @@ echo ""
 #     key in model-tiers.json is a real role directory.
 # 8d: every skill a role doc cites exists under agents/<role>/skills/ (PROP-062).
 # ─────────────────────────────────────────────────────────
-bold "Check 8: Prompt Hygiene, Model Tiers & Skill Citations (PROP-059/062)"
+bold "Check 8: Prompt Hygiene, Model Tiers, Skill Citations & MCP Servers (PROP-059/062/065)"
 
 AGENTS_DIR="$ROME_CORE/../agents"
 HYG=$(grep -rlE "MANDATORY FIRST ACTION|/log-phase-|mcp__activity_log__append" "$AGENTS_DIR" --include='*.md' 2>/dev/null || true)
@@ -415,6 +409,13 @@ if [ $? -eq 0 ]; then
   pass "8d: every skill a role doc cites exists under that role's skills/"
 else
   fail "8d: role doc cites a skill with no skills/ directory — $SKILL_MISS (PROP-062)"
+fi
+
+MCP_MISS=$(node "$SCRIPT_DIR/check-mcp-servers.cjs" "$ROME_CORE/.." 2>&1)
+if [ $? -eq 0 ]; then
+  pass "8e: every MCP server named in role docs, shipped docs and manifests is allowed (Seez, Mermaid, context7)"
+else
+  fail "8e: retired or unknown MCP server named — $MCP_MISS (PROP-065)"
 fi
 echo ""
 

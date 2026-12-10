@@ -48,9 +48,9 @@ New to ROME? Start here, in order:
 
 If you're preparing inputs *before* your first run:
 
-- **[REQUIREMENTS-AUTHORING-GUIDE.md](./REQUIREMENTS-AUTHORING-GUIDE.md)** —
-  write a requirements spec that converts cleanly to AORDL with no
-  clarification round-trips.
+- **[aordl-standard.md](./ROME/rome-core/docs/standards/aordl-standard.md)** —
+  the formal requirement format (AORDL) and its word lists; write a spec
+  against it to avoid clarification round-trips.
 - **[TECHNICAL-SPEC-AUTHORING-GUIDE.md](./TECHNICAL-SPEC-AUTHORING-GUIDE.md)**
   — already decided your stack, vendors, or architecture? Write them as
   Technical Decision Records (TDRs) so the framework treats them as binding,

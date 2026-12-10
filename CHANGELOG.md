@@ -2,6 +2,66 @@
 
 All notable changes to the ROME Framework will be documented in this file.
 
+## [2026-12-10] - v3.6.2 — retired infrastructure leaves the role documents; CI (PROP-065)
+
+PATCH. Convention change: NO (MIG-3.6.1→3.6.2 is a declared no-op).
+
+### Why
+An external review (ROME-DISC-005) found role documents still telling agents to
+use a logging server nothing reads, a macOS-only terminal tool and plugins that
+were never built; a Seez path that exists only on the author's machine; links to
+a guide deleted in July; tracked editor files; and no CI.
+
+### Removed
+- `activity-log-file` MCP server (`rome-core/servers/`), `rome-core/.mcp.json`,
+  `rome-core/scripts/validate-mcp-dependencies.cjs`.
+- ROME-GOV-008 (Activity Log Format) and ROME-GOV-009 (MCP Server Dependencies):
+  Withdrawn; UIDs not reused. Lexicon 1.15: Logging Trigger removed.
+- `activity-log-file` from the consolidated MCP set (agent-roles-standard 1.6 §2;
+  eight ROBOT.md files) and from seven `plugin.json` manifests; `iterm2-terminal`
+  from five.
+- Every `mcp__activity-log__*` / `mcp__activity-log-file__*` call in role and
+  operational documents: P0 bootup health check; Roma's "mirror audit" step;
+  P5 capability coordination (2); baseline-coordination (3); baseline-universal (7
+  queries plus append/history/statistics usage).
+- 16 `**Plugin**` header rows (10 modes, 5 Talib skills, Reena's ROBOT.md).
+- Fidelity 4c (it checked GOV-008).
+
+### Changed
+- `baseline-universal.md` 2.0 (ROME-GOV-BASELINE-A): rewritten for the sub-agent
+  model — instances never write `state.json` or a log; blockers and amendments
+  (`AMENDMENT:` blockers) go in the structured return; instance lifecycle ends in
+  the return.
+- `baseline-coordination.md` 1.1: sponsor answers recorded by the deciding
+  command; amendments and conflicts reported as returned blockers.
+- Root `.mcp.json`: Seez path from `${SEEZ_MCP_PATH}`; GETTING-STARTED step 2
+  explains it. GETTING-STARTED names the `opus` model tier, not "Opus 4.8".
+- README, GETTING-STARTED, aordl-standard 1.3 §7: no link to the withdrawn
+  `REQUIREMENTS-AUTHORING-GUIDE.md`.
+- `.gitignore` adds `.idea/`; 15 editor files untracked (kept on disk).
+- Archie's Stop hook runs `terminal-notifier` only where it exists.
+
+### Added
+- `.github/workflows/rome-ci.yml`: orchestrator tests, validator tests and
+  conformance corpus (Node and Go), full fidelity check; full history checkout
+  for 7b(ii).
+- Fidelity 8e (`ROME_framework_maintenance/scripts/check-mcp-servers.cjs`):
+  every MCP server named in role docs, shipped docs and manifests is Seez,
+  Mermaid or context7.
+
+### Deviation from the proposal
+- `baseline-universal.md` was rewritten (2.0) rather than having its seven
+  `query` calls replaced: the whole document was built on the retired logging
+  protocol (ROME-PROC-005), and agent-roles-standard §5 calls such instructions
+  a defect. Sub-agents do not read state through a CLI; they report through the
+  return.
+- Fidelity 4c removed (not in the proposal): it tested the withdrawn GOV-008.
+- `rome-core/README.md` and ROME-GOV-005 also listed the server and the
+  withdrawn documents; both updated.
+- Sarah's QA mode still called the server "the audit copy"; corrected.
+- Statements that the server is retired remain in agent-roles-standard §2, the
+  rome-core README and Roma's retired-procedure notes.
+
 ## [2026-12-05] - v3.6.1 — maintainer material leaves the shipped tree (PROP-064)
 
 PATCH. Convention change: NO (MIG-3.6.0→3.6.1 is a declared no-op).

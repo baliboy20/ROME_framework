@@ -41,20 +41,10 @@
     ]
   },
   "mcpServers": {
-    "activity-log-file": {
-      "enabled": true,
-      "required": true,
-      "description": "Activity logging for traceability"
-    },
     "Seez": {
       "enabled": true,
       "required": false,
       "description": "Interactive UI for user feedback"
-    },
-    "iterm2-terminal": {
-      "enabled": true,
-      "required": false,
-      "description": "Terminal management for server tasks"
     }
   },
   "plugins": [

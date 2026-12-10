@@ -90,7 +90,7 @@ Regression: `node ROME/rome-core/lib/aordl-parser/validate-aordl.test.cjs` (Node
 
 ## 7. Maintenance
 
-To change a rule: edit this standard, `validate-aordl.yaml` and the conformance corpus together, then make both implementations pass the corpus (fidelity check 9). The corpus is the unit of change. Do not hardcode rule values in the validator code. **ROME-GUIDE-001** (repo root, `REQUIREMENTS-AUTHORING-GUIDE.md`) quotes the verb and anti-pattern lists verbatim for external authors — update it in the same change.
+To change a rule: edit this standard, `validate-aordl.yaml` and the conformance corpus together, then make both implementations pass the corpus (fidelity check 9). The corpus is the unit of change. Do not hardcode rule values in the validator code.
 
 ## 8. Finding codes and canonical report (ROME-PROP-063)
 
@@ -273,3 +273,4 @@ re-runs `guard-cli verify --phase P1`.
 | 1.0 | 2026-06-18 | Initial standard — extracted from REQ-TEMPLATE + validate-aordl skills (PROP-034 Track A); paired with restored rules manifest and validator regression (PLAN-035 Stage 1.x). |
 | 1.1 | 2026-09-08 | §2 ID format admits an optional subject prefix (`REQ-NOTIF11` alongside `REQ-001`); pattern moved to `id_pattern` in the rules manifest, out of validator code. §6 Usage rewritten against a real CLI — the validator shipped as a library with no entry point and an uninstalled `js-yaml`, so the P1 AORDL gate had never been mechanically enforceable on any project. Raised on frob-admin increment 56 (CHG-067), where the prefixed-ID mismatch had been carried as a standing per-increment waiver since intake. |
 | 1.2 | 2026-12-05 | ROME-PROP-063: §8 finding codes AORDL-001…021, exact rule definitions, canonical report, CLI contract; §9 tandem validation (AX-43). Whitelist and term lists moved from validator code to the manifest. §7 makes the conformance corpus the unit of change. AORDL-020 widened to non-mapping roots and multi-document files; AORDL-021 (field type) added; anti-pattern scan defined over the strings of a field rather than its JSON text. §8.1 YAML typing, tags, key comparison and aliases made exact after the first tandem probes found four divergences (binary-looking integers, `!!timestamp`, `!!null ''`, text-equal keys) and a Node crash on recursive aliases; residual corner cases listed as unspecified. |
+| 1.3 | 2026-12-10 | ROME-PROP-065: §7 no longer refers to ROME-GUIDE-001 (`REQUIREMENTS-AUTHORING-GUIDE.md`), withdrawn 2026-07-19. |

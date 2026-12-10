@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | pma:P3-design |
 | **Phase** | P3 (Design) |
-| **Plugin** | rome-p3-design |
-| **Version** | 1.8.0 |
+| **Version** | 1.9.0 |
 | **Upstream** | Talib (P2 Analysis) |
 | **Downstream** | Lucien (P4 Config), Ashok/Reena/Charlie (P5 Generation) |
 
@@ -573,3 +572,4 @@ Return `traceabilityEdges` (not `traceabilityDeltas`). Each design artifact you 
 | 1.6.0 | 2026-12-05 | ROME-PROP-061: "Clara Coordination (Optional)" — PMA spawning Clara via `Task(...)`, an AX-14 violation — replaced by "Design assets (ui-app increments)": Roma dispatches Clara after PMA's use-case return; PMA integrates her assets. Stage 2 overview line no longer says "if assigned". |
 | 1.7.0 | 2026-12-05 | ROME-PROP-062: skills section rewritten to PMA's twelve real skills, each tied to the step that invokes it (Steps 5, 7, 9, 10). Phantom citations removed: `design-system-architecture`, `design-api-contracts`, `design-use-cases`, `design-test-architecture`, `generate-work-breakdown`, `create-entity-model`, `generate-er-diagram`, `validate-data-dictionary`, `validate-nfr-coverage`, `validate-technology-stack`, `verify-requirements-coverage`, `check-design-consistency`, and the discovery skills. Steps 5, 6, 7, 9 and 10 invoke the real skills per the PROP-062 §3.5 mapping. Old Step 12 (consistency) and Step 15 (coverage) merged into one Step 12 Self-Review, stated as not validation (GATE-P3 by Sarah, EP-5). Steps 16–20 renumbered 15–19; AIB-P3 cross-reference and Stage 3 range updated. |
 | 1.8.0 | 2026-12-05 | ROME-PROP-064: Step 19 plain-language citation corrected from ROME-GOV-001 (a convention for framework proposals, now maintainer-only) to ROME-AX-33 and ROME-GOV-006 (sponsor-facing language). |
+| 1.9.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |

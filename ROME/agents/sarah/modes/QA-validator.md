@@ -4,8 +4,7 @@
 |-------|-------|
 | **Mode UID** | sarah:QA-validator |
 | **Phase** | Quality Gates (All phase transitions) |
-| **Plugin** | rome-qa |
-| **Version** | 1.6.0 |
+| **Version** | 1.7.0 |
 | **Authority** | APPROVE or BLOCK phase transitions |
 
 ---
@@ -62,8 +61,8 @@ Sarah must know these critical file paths for gate validation:
 **Phase completion (PROP-059):**
 - `state.json` `dispatch[]` - the active increment's dispatch record for a phase
   carries `status: COMPLETE` when its producer returned; this is what a gate
-  reads, not a log file. The `activity-log-file` MCP remains as the audit copy
-  Roma mirrors returns to; Sarah does not gate against it.
+  reads, not a log file. The audit record is `state.json#audit`; Sarah does
+  not gate against it.
 
 **Phase 1 Outputs (AORDL):**
 - `ARTIFACTS/_requirements/REQ-*.yaml` - Individual AORDL requirements
@@ -473,3 +472,4 @@ Before issuing BLOCK decision:
 | 1.4.0 | 2026-09-24 | Code-review findings on ROME-PROP-060: the 1.3.0 pass fixed GATE-P5's entry criteria but left GATE-P1–P4's own `PHASE-N status = COMPLETED` entry-criteria lines untouched, three sections above the Validation Checks that already used the dispatch-record form — fixed to match. GATE-P5's "All P5 features status = COMPLETED" line named a `state.json` field that does not exist — reworded to a read-based check with the gap stated (no `features[]` array, ROME-PROP-060 §3.7). Each gate's detailed "Skills:" bash block still invoked skills trimmed from the summary list one section up — corrected to the gate-consolidated skills or a direct-read note, matching the summary. |
 | 1.5.0 | 2026-12-05 | ROME-PROP-062: skills rewritten to the eight under `sarah/skills/` — new `quality-gate-p1`, `quality-gate-p4`, `quality-gate-p5` (A required facts / B judgement / C verdict); GATE-P1 reads the recorded `aordl` fact instead of the deleted `validate-aordl-structure`; GATE-P4 "direct read" removed; CR-protocol Change Management section (deleted `approve-change-request`, `verify-change-implementation`) replaced by Change-Scoped Runs (PROP-054, AX-32); CR file location removed. |
 | 1.6.0 | 2026-12-05 | ROME-PROP-063: GATE-P1's `aordl` fact named as the tandem run (Node + Go, ROME-AX-43); `quality-gate-p1` blocks on DIVERGENCE/UNAVAILABLE as a framework problem. |
+| 1.7.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row (`rome-qa`) removed — no loader reads it; phase-completion note no longer calls the retired `activity-log-file` MCP the audit copy (`state.json#audit` is). |
