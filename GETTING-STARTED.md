@@ -74,7 +74,7 @@ node ROME/rome-core/orchestrator/rome-start.cjs my-app --intent greenfield --ts 
   - `--prototype` (adds a UI mock-up + sponsor approval step; if you stage
     wireframes or images, Surveyor recommends this automatically — v3.1)
   - `--no-intake` (skip the input check — only if your inputs are clean and complete)
-  - `--budget 400000` (token ceiling)
+  - `--budget 400000` (token ceiling — recorded, but not yet enforced: nothing measures spend)
 - Example with options (note: no `[ ]` — those mean "optional" in docs, don't type them):
   ```bash
   node ROME/rome-core/orchestrator/rome-start.cjs my-app --intent greenfield --ts "$(date -u +%FT%TZ)" --prototype --budget 400000

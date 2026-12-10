@@ -4,7 +4,7 @@
 |-------|-------|
 | **Mode UID** | roma:orchestrator |
 | **Phase** | ALL (P0–P5) — Phase-Agnostic |
-| **Version** | 5.6 |
+| **Version** | 5.7 |
 | **Authority** | Drives the lifecycle; the deterministic guard enforces transitions |
 | **Implements** | ROME-PROP-035..040 |
 
@@ -64,7 +64,9 @@ requirements over it. UNAVAILABLE usually means Go is missing: run `rome-doctor`
    state.tdrs / state.infraConstraints, clears awaitingIntake — PROP-047)
 2. While not isComplete(state):  (use driver.nextAction(state) for the next step)
    phase = state.currentPhase
-   a. budget.policy(state) → if ESCALATE, surface to sponsor; if DEGRADE, reduce parallelism/self-heal
+   a. guard-cli budget <state> → ESCALATE (exit 1): surface to sponsor; DEGRADE (exit 3): reduce parallelism/self-heal;
+      INACTIVE: a limit is set but spend is not measured — carry on, and tell the sponsor once, at project start,
+      that the limit is not enforced (PROP-066)
    b. DISPATCH the phase owner role(s):
         spec = loadRoleSpec(role, phase)  (+ experts.selectPacks for P5 generation instances)
         recordDispatch(state, {..., model: spec.model}); <invoke sub-agent with spec.systemPrompt, model: spec.model>; processReturn(state, <return>)
@@ -257,3 +259,4 @@ RE-ENTRY, not greenfield. The sponsor wants something changed. Rules:
 | 5.5 | 2026-12-05 | ROME-PROP-063: the P1 `aordl` fact is the tandem run (Node + Go) recorded by `guard-cli verify --phase P1`; DIVERGENCE is a framework-maintenance blocker, not a Talib rework; UNAVAILABLE → `rome-doctor`. |
 | 5.2 | 2026-07-27 | PROP-054/055 (v3.3.0): Re-entry mode — live triage via change queue, trace-verified CT classification (AX-31), mechanism routing (change-scoped increments vs rome-increment), blast-radius honesty, compatibility read mode + migration-log duty (AX-34), sponsor register + one-voice questions (AX-33). |
 | 5.6 | 2026-12-10 | ROME-PROP-065: step f no longer mirrors audit to the activity log; `state.json#audit` named as the only audit record; `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |
+| 5.7 | 2026-12-10 | ROME-PROP-066 §3.2: step 2a calls `guard-cli budget`; INACTIVE (limit set, spend not measured) means carry on and tell the sponsor once that the limit is not enforced. |

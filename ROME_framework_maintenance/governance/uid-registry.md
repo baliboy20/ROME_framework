@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-GOV-002 |
-| **Version** | 4.42 |
+| **Version** | 4.43 |
 | **Date** | 2026-12-10T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Governance |
@@ -221,7 +221,7 @@ Relocated in v2.0 (PROP-035): `robot-templates/<robot>/CLAUDE.md` → `agents/<a
 | ROME-PROP-063 | Tandem AORDL validation — independent Node and Go validators must agree (AX-43 proposed) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-063-tandem-aordl-validator.md` | Implemented (v3.6.0) |
 | ROME-PROP-064 | Maintainer material leaves the shipped tree — governance docs and fidelity tooling to `ROME_framework_maintenance/`, ROME-PRIN-001 to `docs/foundation/`, past migration steps read from release tags (AX-35 restated) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-064-maintainer-material-out-of-shipped-tree.md` | Implemented (v3.6.1) |
 | ROME-PROP-065 | Retired infrastructure leaves the role documents (activity-log server, iTerm2, never-built plugins); portable Seez path; withdrawn guide unlinked; editor files untracked; CI workflow; fidelity 8e | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-065-retired-infrastructure-and-repo-hygiene.md` | Implemented (v3.6.2) |
-| ROME-PROP-066 | Budget counts measured spend (hook or runner), or reports INACTIVE; AX-44 proposed | `/ROME_framework_maintenance/proposals/ROME-PROP-066-measured-budget.md` | Draft |
+| ROME-PROP-066 | Budget counts measured spend (hook or runner), or reports INACTIVE; AX-44 proposed | `/ROME_framework_maintenance/proposals/ROME-PROP-066-measured-budget.md` | Draft — §3.2 implemented (v3.6.3) |
 | ROME-PROP-067 | Harness-written dispatch, return and verdict records (hooks; runner as alternative); roles as generated native agent files with tool and model limits; AX-03 restated, AX-14 promoted, AX-45/46 proposed | `/ROME_framework_maintenance/proposals/ROME-PROP-067-harness-enforced-dispatch-and-native-agents.md` | Draft |
 | ROME-PROP-057 | Formal Workflows (FLOW artifacts above AORDL) | `/ROME_framework_maintenance/implemented-proposals/ROME-PROP-057-formal-workflows.md` | Implemented (v3.4.0) |
 | ROME-MIG-3.0.0-3.1.0 | Migration step 3.0.0→3.1.0 (PROP-055 retro; registered late by PROP-064) | `/ROME_framework_maintenance/migration/steps/3.0.0-3.1.0/step.md` | Active |
@@ -238,7 +238,8 @@ Relocated in v2.0 (PROP-035): `robot-templates/<robot>/CLAUDE.md` → `agents/<a
 | ROME-MIG-3.5.3-3.5.4 | Migration step 3.5.3→3.5.4 (PROP-062) | `/ROME_framework_maintenance/migration/steps/3.5.3-3.5.4/step.md` | Active |
 | ROME-MIG-3.5.4-3.6.0 | Migration step 3.5.4→3.6.0 (PROP-063) | `/ROME_framework_maintenance/migration/steps/3.5.4-3.6.0/step.md` | Active |
 | ROME-MIG-3.6.0-3.6.1 | Migration step 3.6.0→3.6.1 (PROP-064) | `/ROME_framework_maintenance/migration/steps/3.6.0-3.6.1/step.md` | Active |
-| ROME-MIG-3.6.1-3.6.2 | Migration step 3.6.1→3.6.2 (PROP-065) | `/ROME/rome-core/migrations/3.6.1-3.6.2/step.md` | Active |
+| ROME-MIG-3.6.1-3.6.2 | Migration step 3.6.1→3.6.2 (PROP-065) | `/ROME_framework_maintenance/migration/steps/3.6.1-3.6.2/step.md` | Active |
+| ROME-MIG-3.6.2-3.6.3 | Migration step 3.6.2→3.6.3 (PROP-066 §3.2) | `/ROME/rome-core/migrations/3.6.2-3.6.3/step.md` | Active |
 | ROME-STD-FLOW | Flow Standard (formal workflow artifacts) | `/ROME/rome-core/docs/standards/flow-standard.md` | Active |
 | ROME-DISC-001 | Discussion — OWL Ontological Definitions for ROME | published artifact (claude.ai/code/artifact/62d7cc6e-1e99-4137-85e8-48fe9ccfded5) | Discussion |
 | ROME-DISC-002 | Discussion — Rule Bloat Review | `/ROME_framework_maintenance/discussions/ROME-DISC-002-rule-bloat-review.md` | Discussion |
@@ -348,6 +349,7 @@ This registry MUST be updated when:
 | 3.7 | 2026-02-28T00:00:00Z | Registered ROME-PROP-029 (P5 Completion Enforcement — composite PHASE-5 event, GATE-P5 mandate, zero-timestamp rejection). |
 | 3.8 | 2026-03-03T20:00:00Z | Registered ROME-PROP-030 (Roma Robot Documentation Restructure — monolith split, proposal ref removal, capability-based rollback). |
 | 3.9 | 2026-03-04T00:00:00Z | Framework v1.2.1: PROP-030 implemented (Roma doc restructure), proposal reference removal sweep across 20+ operational docs. PATCH bump — no breaking changes. |
+| 4.43 | 2026-12-10T00:00:00Z | PROP-066 §3.2 implemented (v3.6.3 — PATCH): budget reports INACTIVE when spend is not measured; proposal stays Draft for §3.1/§3.3. Registered ROME-MIG-3.6.2-3.6.3; ROME-MIG-3.6.1-3.6.2 repointed to the maintenance archive. |
 | 4.42 | 2026-12-10T00:00:00Z | PROP-065 implemented (v3.6.2 — PATCH) and moved to implemented-proposals/. ROME-GOV-008 and ROME-GOV-009 Withdrawn (activity-log server retired). Registered ROME-MIG-3.6.1-3.6.2; ROME-MIG-3.6.0-3.6.1 repointed to the maintenance archive. |
 | 4.41 | 2026-12-10T00:00:00Z | Registered ROME-DISC-005 (external critique of v3.5.0, verified against v3.6.1) and draft proposals ROME-PROP-065 (retired infrastructure and repo hygiene; PATCH), ROME-PROP-066 (measured budget; MINOR; depends on PROP-067 §2.1), ROME-PROP-067 (harness-enforced records and native agent files; MAJOR). |
 | 4.40 | 2026-12-05T00:00:00Z | PROP-064 implemented (v3.6.1 — PATCH) and moved to implemented-proposals/. Registry moved to ROME_framework_maintenance/governance/; governance paths repointed; ROME-PRIN-001 to docs/foundation/; past MIG rows repointed to the maintenance archive; ROME-MIG-3.0.0-3.1.0 … 3.4.0-3.5.0 registered (late). Registered ROME-MIG-3.6.0-3.6.1. |

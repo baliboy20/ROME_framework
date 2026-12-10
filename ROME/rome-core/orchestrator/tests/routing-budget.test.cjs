@@ -46,6 +46,8 @@ console.log('routing + budget regression:');
   ok('no ceiling → PROCEED, remaining Infinity', budget.policy(s).action === 'PROCEED' && budget.remaining(s) === Infinity);
 
   active(s).budget.ceiling = 1000;
+  ok('ceiling with unmeasured spend → INACTIVE, never PROCEED (PROP-066)', budget.policy(s).action === 'INACTIVE');
+  active(s).budget.measured = true; // stands in for a harness measurement (PROP-066 §3.3)
   budget.record(s, 500);
   ok('half-spent → PROCEED', budget.policy(s).action === 'PROCEED');
   ok('remaining computed', budget.remaining(s) === 500);
@@ -58,6 +60,28 @@ console.log('routing + budget regression:');
   ok('remaining clamps to 0', budget.remaining(s) === 0);
 
   ok('negative spend rejected', threw(() => budget.record(s, -5)));
+})();
+
+// --- guard-cli budget (PROP-066 §3.2) ---
+(() => {
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const { spawnSync } = require('child_process');
+  const { save } = require('../state');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rome-budget-'));
+  const f = path.join(dir, 'state.json');
+  const s = createState({ project: 'b', timestamp: '2026-12-10T00:00:00Z' });
+  active(s).budget.ceiling = 1000;
+  save(f, s);
+  const run = () => spawnSync(process.execPath, [path.join(__dirname, '..', 'guard-cli.cjs'), 'budget', f], { encoding: 'utf8' });
+  let r = run();
+  ok('guard-cli budget: unmeasured limit → INACTIVE, exit 0', r.status === 0 && /^INACTIVE/.test(r.stdout));
+  active(s).budget.measured = true; active(s).budget.tokens = 1200; save(f, s);
+  r = run();
+  ok('guard-cli budget: measured over ceiling → ESCALATE, exit 1', r.status === 1 && /^ESCALATE/.test(r.stdout));
+  active(s).budget.tokens = 900; save(f, s);
+  r = run();
+  ok('guard-cli budget: measured in degrade band → DEGRADE, exit 3', r.status === 3 && /^DEGRADE/.test(r.stdout));
+  fs.rmSync(dir, { recursive: true, force: true });
 })();
 
 console.log(`\nResults: ${passed} passed, ${failed} failed`);

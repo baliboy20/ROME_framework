@@ -32,6 +32,7 @@ console.log('integration (full lifecycle composition):');
 const route = routeFromICR({ intent: 'greenfield', qualityVerdict: 'SUFFICIENT' });
 const s = createState({ project: 'integ', frameworkVersion: 'rearch-dev', routing: route.routing, timestamp: TS });
 active(s).budget.ceiling = 100000;
+active(s).budget.measured = true; // stands in for a harness measurement (PROP-066 §3.3)
 ok('routed greenfield P0..P5', active(s).routing.join() === 'P0,P1,P2,P3,P4,P5');
 
 // helper: a producer return for a phase

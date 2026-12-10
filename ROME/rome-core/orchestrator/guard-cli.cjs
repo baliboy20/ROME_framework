@@ -20,6 +20,7 @@
  *   guard-cli.cjs aib     <state.json> respond --phase P3 --revision r1 --type CONFIRM|REDIRECT|DELEGATE --ts <iso>
  *   guard-cli.cjs deviation <state.json> file    --tdr TDR-1 --phase P3 [--scope <component>] --reason "..." --alt "..." --ts <iso>
  *   guard-cli.cjs deviation <state.json> resolve --id DEV-1 --approved true|false --sponsor --ts <iso>
+ *   guard-cli.cjs budget  <state.json>   (PROP-066: spend policy; exit 0 PROCEED/INACTIVE, 1 ESCALATE, 3 DEGRADE)
  *
  * Exit codes: 0 = allowed/done, 1 = BLOCKED/invalid, 2 = usage error.
  */
@@ -83,7 +84,7 @@ function driftedFacts(state, file) {
 
 const cmd = process.argv[2];
 const file = process.argv[3];
-if (!cmd || !file) { console.error('usage: guard-cli.cjs <check|verdict|advance|trace|scan|scope|verify|axioms|intake|aib|deviation> <state.json> [opts]'); process.exit(2); }
+if (!cmd || !file) { console.error('usage: guard-cli.cjs <check|verdict|advance|trace|scan|scope|verify|axioms|intake|aib|deviation|budget> <state.json> [opts]'); process.exit(2); }
 
 try {
   const state = load(file);
@@ -92,6 +93,11 @@ try {
     // fresh computation. A record that disagrees is refused, whatever it says.
     const drift = driftedFacts(state, file);
     if (drift.length) { console.log(`BLOCK: recorded fact(s) disagree with recomputation — ${drift.join('; ')} (AX-40; run guard-cli verify)`); process.exit(1); }
+  }
+  if (cmd === 'budget') {
+    const p = require('./budget').policy(state);
+    console.log(`${p.action}: ${p.reason}`);
+    process.exit({ PROCEED: 0, INACTIVE: 0, ESCALATE: 1, DEGRADE: 3 }[p.action]);
   }
   if (cmd === 'check') {
     const d = guard.canAdvance(state);

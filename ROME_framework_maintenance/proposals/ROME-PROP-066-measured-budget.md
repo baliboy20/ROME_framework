@@ -173,3 +173,4 @@ existing budgets get `measured: false`; no gaps.
 |-----|------------------|---------|
 | v1.0 | 2026-12-10T00:00:00Z | Draft from ROME-DISC-005 finding 7. Budget never records spend; three options (hook, runner, declare inactive); inactive status ships first; AX-44 proposed; spike required before the hook option. |
 | v1.1 | 2026-12-10T00:00:00Z | Recheck: EP-4 is "no silent recovery" in the ontology; `budget.js` reads it as "no silent overrun" — both stated. Alignment row cites AX-40 and AX-42. |
+| v1.2 | 2026-12-10T00:00:00Z | §3.2 implemented (v3.6.3). `budget.policy` returns INACTIVE for a ceiling without measured spend (no ceiling still returns PROCEED); `guard-cli budget` (exit 0/1/3); `--budget` notes; Roma step 2a. Deviation: no-ceiling case kept as PROCEED (nothing to enforce). §3.1 spike and §3.3 measured path wait for the PROP-067 decision; AX-44 not yet added. |

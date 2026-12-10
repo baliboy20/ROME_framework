@@ -2,6 +2,30 @@
 
 All notable changes to the ROME Framework will be documented in this file.
 
+## [2026-12-10] - v3.6.3 — the budget stops claiming to enforce an unmeasured limit (PROP-066 §3.2)
+
+PATCH. Convention change: NO (MIG-3.6.2→3.6.3 is a declared no-op).
+
+### Why
+Nothing calls `budget.record`, so spend stays 0 and `budget.policy` returned
+PROCEED for every limit (ROME-DISC-005 finding 7). A sponsor who set a limit was
+protected by nothing, and the framework said otherwise.
+
+### Changed
+- `budget.js#policy`: a ceiling with no measured spend (`budget.measured !== true`)
+  returns INACTIVE, never PROCEED. No ceiling still returns PROCEED.
+- New `guard-cli budget <state.json>`: prints the policy; exit 0 PROCEED or
+  INACTIVE, 1 ESCALATE, 3 DEGRADE. Roma's loop (orchestrator.md 5.7, step 2a)
+  calls it instead of an uncallable JavaScript function.
+- `rome-start` / `rome-increment --budget` print that the limit is recorded but
+  not enforced; GETTING-STARTED says so.
+- Tests: INACTIVE case, three `guard-cli budget` exit-code cases; the routing-budget
+  and integration tests mark their spend as measured.
+
+### Not done (PROP-066 stays Draft)
+§3.1 (spike) and §3.3 (spend measured by a hook or runner, AX-44) wait for the
+PROP-067 §2.1 decision.
+
 ## [2026-12-10] - v3.6.2 — retired infrastructure leaves the role documents; CI (PROP-065)
 
 PATCH. Convention change: NO (MIG-3.6.1→3.6.2 is a declared no-op).
