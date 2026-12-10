@@ -145,6 +145,32 @@ If 2 fails (no final text), the return is captured by a `PostToolUse` hook
 on the Agent tool in the parent instead (its `tool_response`). If 1 or 2 both
 fail, fall back to option C and re-plan.
 
+#### 3.1.1 Spike result (2026-12-10, Claude Code 2.1.341, headless `claude -p`, model `haiku`)
+
+| # | Question | Result |
+|---|----------|--------|
+| 1 | Agent tool selects `rome-spike` by name | Yes: `subagent_type: "rome-spike"`. |
+| 2 | Start/Stop payloads carry `agent_id`, `agent_type`; Stop carries final text | Yes. `SubagentStop` carries `last_assistant_message` (the return) and `agent_transcript_path`. |
+| 3 | `PreToolUse` inside carries `agent_type`, outside none; `rome-*` matcher | Yes and yes. `rome-*` matched, but one agent cannot show whether the matcher is a glob or a regex (as a regex it matches any name containing `rome`). Use exact names or `^rome-`. |
+| 4 | `Write` from `rome-spike` fails | Stronger: the sub-agent was not offered a Write tool at all. |
+| 5 | `SubagentStop` `decision: "block"` keeps it working and shows the reason | Yes. The agent corrected its return; the second stop had `stop_hook_active: true`. |
+
+Further findings:
+- The Agent tool ran the sub-agent asynchronously. Its `PostToolUse`
+  `tool_response` is `{status: "async_launched", agentId, …}`, not the return
+  and not tokens. The fallback in step 2 above would not work; `SubagentStop`
+  is the capture point.
+- Per-agent spend for PROP-066 §3.3: the agent transcript (`agent_transcript_path`)
+  holds per-message `usage`. Summing it gave 2,570 output tokens against 1,681
+  in the session's `modelUsage`; entries repeat during streaming, so a reader
+  must count each message id once. The session total is in `claude -p
+  --output-format json` (`modelUsage`, `total_cost_usd`: $0.0067 here).
+- The sub-agent saw the user's own account instructions (a claude.ai docs
+  connector told it to create a doc). It ignored them, but sub-agents are not
+  isolated from user-level settings and connectors.
+
+Outcome: option A is feasible. §3.3 captures the return at `SubagentStop`.
+
 ### 3.2 Native agent files (generated)
 
 - `agents-build.cjs` generates one file per role/mode: 13 files
@@ -292,3 +318,4 @@ Untrusted-input handling of staged PRD/BRD files.
 |-----|------------------|---------|
 | v1.0 | 2026-12-10T00:00:00Z | Draft from ROME-DISC-005 findings 1–2. Records the guard trusts are written by the orchestrator; three options (hooks, SDK runner, agent files only); hooks recommended now, runner later; verdict taken from the gate role's return; AX-03 restated, AX-14 promoted, AX-45/46 proposed; spike required first. |
 | v1.1 | 2026-12-10T00:00:00Z | Recheck: return schema is `subagent.js#validateReturn`, not `contracts.js`; `isolation: worktree` dropped (worktree of the framework repo excludes the gitignored project); `ABANDONED` marked as a new status; spike item 3 adds matcher-by-name; runner billing marked unconfirmed. |
+| v1.2 | 2026-12-10T00:00:00Z | §3.1 spike run; results in §3.1.1. All five points hold. The `PostToolUse` fallback does not work (the sub-agent runs asynchronously); `SubagentStop` is the capture point. Per-agent spend is readable from the agent transcript (count each message once). Matcher syntax unresolved: use exact names. |
