@@ -12,6 +12,9 @@
  *   3. Over-supersession advisory: whole-TDR SUPERSEDED entries listed for
  *      sponsor review — a legacy unscoped deviation may have closed a
  *      multi-component TDR that should be APPROVED with a carve-out (AX-37).
+ *   4. AORDL tandem readiness (ROME-PROP-063, AX-43): Go toolchain present,
+ *      Go validator builds, and both validators pass the conformance corpus.
+ *      Without this the P1 `aordl` fact can only be INCONCLUSIVE.
  * Exit: 0 clean, 1 findings, 2 usage/load error.
  */
 const fs = require('fs');
@@ -66,7 +69,25 @@ for (const t of state.tdrs || []) {
   }
 }
 
-if (!findings.length) { console.log('rome-doctor: no findings — TDR register healthy.'); process.exit(0); }
+// 4. AORDL tandem readiness (PROP-063, AX-43)
+{
+  const lib = path.join(__dirname, '..', 'lib', 'aordl-parser');
+  const { goVersion, resolveGoBinary } = require(path.join(lib, 'go-binary.cjs'));
+  const v = goVersion();
+  if (!v) {
+    findings.push('AORDL TANDEM UNAVAILABLE (AX-43): the Go toolchain is not on PATH (`go version` failed). Install Go 1.22 or later; until then the P1 `aordl` fact records INCONCLUSIVE and P1 cannot complete.');
+  } else {
+    const b = resolveGoBinary({ build: true, rebuild: true });
+    if (!b.bin) findings.push(`AORDL TANDEM UNAVAILABLE (AX-43): ${v} found, but the Go validator did not build — ${b.reason}.`);
+    else {
+      const r = require('child_process').spawnSync(process.execPath, [path.join(lib, 'run-conformance.cjs'), '--impl', 'both', '--quiet'], { encoding: 'utf8' });
+      if (r.status !== 0) findings.push(`AORDL CONFORMANCE FAILED (AX-43): a validator disagrees with the conformance corpus — a framework defect; report it to framework maintenance. ${(r.stdout + r.stderr).trim().split('\n').slice(0, 3).join(' | ')}`);
+      else console.log(`rome-doctor: AORDL tandem ready (${v}; both validators pass the conformance corpus).`);
+    }
+  }
+}
+
+if (!findings.length) { console.log('rome-doctor: no findings — TDR register healthy; AORDL tandem ready.'); process.exit(0); }
 console.log(`rome-doctor: ${findings.length} finding(s)\n`);
 for (const f of findings) console.log(`- ${f}`);
 process.exit(1);

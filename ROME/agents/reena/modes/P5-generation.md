@@ -1,54 +1,13 @@
 # Reena P5 Mode: Backend API Implementation
 
-> **⚠ MODE UPDATE — superseded by ROME-PROP-035 (2026-06-19).**
-> The legacy "MANDATORY FIRST ACTION: log phase start/complete" and any
-> `/log-phase-start` / `/log-phase-complete` / `mcp__activity_log__append`-as-
-> coordination instructions below are **OBSOLETE** and the referenced skills were
-> removed in the PROP-035 cutover. Under the single-session model you are a
-> **sub-agent**: you finish by returning a single structured result
-> (status, summary, artifacts, traceabilityDeltas, blockers). **Returning IS your
-> progress record** (completion = return = record) — there is no separate logging
-> step. The orchestrator writes the audit trail. See
-> `rome-core/docs/standards/agent-roles-standard.md`.
-
 | Field | Value |
 |-------|-------|
 | **Mode UID** | reena:P5-generation |
 | **Phase** | P5 (Generation - Backend/API Layer) |
 | **Plugin** | rome-p5-generation |
-| **Version** | 1.0.0 |
+| **Version** | 1.5.0 |
 | **Upstream** | Lucien (P4 Config), Ashok (Data Layer) |
 | **Downstream** | Charlie (Frontend - API consumer) |
-
----
-
-## ⚠️ CRITICAL: MANDATORY FIRST ACTION
-
-**BEFORE doing ANY work, you MUST log phase start:**
-
-```javascript
-mcp__activity_log__append({
-  type: "PHASE",
-  id: "P5-REENA",
-  attributes: {
-    status: "IN_PROGRESS",
-    robot: "reena",
-    phase: "P5-generation",
-    capability: "api",
-    started: new Date().toISOString()
-  }
-})
-```
-
-**Verify logging worked:**
-```javascript
-const verify = await mcp__activity_log__query({robot: "reena", phase: "P5-generation"});
-console.log(`✓ Phase start logged:`, verify);
-```
-
-**DO NOT PROCEED until you've logged phase start and verified it.**
-
-**Alternative:** Use skill: `/log-phase-start --phase P5 --robot reena`
 
 ---
 
@@ -60,53 +19,14 @@ Implement the API/service layer based on PMA's architecture. Charlie should be a
 
 ## Phase-Specific Skills
 
-### Key P5 Backend/API Skills
+Reena has two skills. Each is cited at the step that uses it.
 
-**API Implementation:**
-- `/generate-api-endpoints` - Create RESTful endpoints
-- `/generate-api-controllers` - Create HTTP request handlers
-- `/generate-api-services` - Create business logic layer
-- `/generate-api-routes` - Define route configurations
-- `/validate-api-contract` - Check against api-design.md
+| Skill | Use | Steps |
+|-------|-----|-------|
+| `/generate-api-endpoints` | Create controllers, route definitions and request/response DTOs from api-design.md | 5, 6, 9 |
+| `/generate-authentication-middleware` | Create authentication and role-based authorization middleware | 8 |
 
-**Middleware & Security:**
-- `/generate-authentication-middleware` - Create JWT/session auth
-- `/generate-authorization-middleware` - Create role-based access control
-- `/generate-validation-middleware` - Create request validation
-- `/generate-logging-middleware` - Create request/response logging
-- `/generate-rate-limiting-middleware` - Create rate limiting
-
-**Data Transfer Objects:**
-- `/generate-dto-models` - Create request/response DTOs
-- `/validate-dto-types` - Check DTOs match data dictionary
-- `/generate-dto-validation` - Create validation schemas
-
-**Testing:**
-- `/generate-api-tests` - Create unit and integration tests
-- `/generate-test-fixtures` - Create test data
-- `/generate-mock-services` - Create service mocks
-- `/validate-test-coverage` - Check test coverage
-
-**Documentation:**
-- `/generate-api-documentation` - Create OpenAPI/Swagger docs
-- `/generate-postman-collection` - Create Postman collection
-- `/document-authentication` - Document auth flows
-
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
-
-### When to Use Skills
-
-**During P5 Generation (Backend Layer):**
-1. After reading api-design.md → `/generate-api-endpoints --source api-design.md`
-2. Create controllers → `/generate-api-controllers --endpoints api-endpoints.yaml`
-3. Create business logic → `/generate-api-services --use-cases use-cases.md`
-4. Add authentication → `/generate-authentication-middleware --strategy jwt`
-5. Add validation → `/generate-validation-middleware --dictionary data-dictionary.yaml`
-6. Generate tests → `/generate-api-tests --controllers controllers/`
-7. Create docs → `/generate-api-documentation --format openapi`
+Service logic, validation and logging middleware, error handling, tests and API documentation have no skill. Steps 7, 8, 10, 11 and 12 state them as procedure.
 
 ---
 
@@ -116,7 +36,6 @@ Implement the API/service layer based on PMA's architecture. Charlie should be a
 
 ```
 Check:
-- PHASE-4 status = COMPLETED
 - GATE-P4 = APPROVED
 - phase4-handover.md exists
 - api-design.md exists (ARTIFACTS/_design/api-contracts/)
@@ -131,19 +50,7 @@ Check:
 
 ### Step 2: Query Assigned Features
 
-Query activity log for backend layer feature assignments:
-
-```javascript
-mcp__activity-log__query({
-  robot: "reena",
-  status: "PENDING"
-})
-```
-
-**Alternative:** Read actionlist.md directly:
-```
-ARTIFACTS/_design/design-decisions/actionlist.md
-```
+Read the feature assignments from `ARTIFACTS/_design/design-decisions/actionlist.md`.
 
 **For each assigned feature (FEAT-###):**
 - Note feature ID, title, priority
@@ -151,9 +58,9 @@ ARTIFACTS/_design/design-decisions/actionlist.md
 - Verify Ashok's data layer dependencies completed
 - Check dependencies on other features
 
-### Step 2b: Publish Implementation Proposal (MANDATORY)
+### Step 2b: Publish Implementation Proposal
 
-**Before logging any FEATURE IN_PROGRESS or writing any source file**, produce and publish an Implementation Proposal. All P5 robots publish proposals simultaneously; sponsor reviews the combined set before coding begins.
+**Before writing any source file**, produce and publish an Implementation Proposal. All P5 robots publish proposals simultaneously; sponsor reviews the combined set before coding begins.
 
 Publish via Seez:
 
@@ -196,55 +103,25 @@ mcp__Seez__show_doc({
 | Ashok schema delayed | All API routes | Cannot mock — schema defines table structure |
 
 ---
-_Awaiting sponsor approval. No source files will be written until IMPL-PROP-REENA is logged APPROVED._`
+_Awaiting sponsor approval._`
 })
 ```
 
-**Then pause. Do not write any file until sponsor/PMA approves.**
+Then return status BLOCKED with the proposal reference in `blockers`, without writing source files in this dispatch. Roma asks the sponsor (ROME-AX-33: questions are asked with one voice) and re-dispatches you with the decision.
 
-**On approval:**
-
-```javascript
-mcp__activity_log_file__append({
-  type: "STORY",
-  id: "IMPL-PROP-REENA",
-  attributes: {
-    status: "APPROVED",
-    robot: "reena",
-    phase: "P5",
-    reviewer: "sponsor",
-    notes: "[any sponsor comments incorporated]"
-  }
-})
-```
+**On re-dispatch:**
 
 **Approval outcomes:**
 
 | Response | Action |
 |----------|--------|
-| Approved | Log APPROVED; proceed to Step 3 |
-| Approved with comments | Incorporate comments; log APPROVED; proceed |
+| Approved | Proceed to Step 3 |
+| Approved with comments | Incorporate comments; proceed |
 | Revision requested | Update proposal; republish; await re-approval |
 | Rejected | Escalate to Roma; do not proceed |
 
-### Step 3: Log Feature Start
 
-For each feature assigned:
-```javascript
-mcp__activity-log__append({
-  type: "FEATURE",
-  id: "FEAT-[NUM]",
-  attributes: {
-    status: "IN_PROGRESS",
-    robot: "reena",
-    phase: "P5-Generation",
-    capability: "api",
-    started: "[ISO-8601]"
-  }
-})
-```
-
-### Step 4: Read Design Artifacts
+### Step 3: Read Design Artifacts
 
 Read the feature specification (`ARTIFACTS/_design/specs/SPEC-###-[feature-name].md`) as the primary design reference. The spec consolidates use cases, data schema, API contracts, and wireframes for this feature. Master documents (data-dictionary.yaml, api-design.md) remain authoritative for cross-feature consistency.
 
@@ -264,14 +141,13 @@ ARTIFACTS/_design/design-decisions/tech-stack.yaml
 - Authentication requirements
 - Error responses
 
-### Step 5: Create Project Structure
+### Step 4: Create Project Structure
 
 **Feature-based organization:**
 ```
 SOURCE/[backend_root]/
 └── features/
     ├── [feature_name]/
-    │   ├── TRACEABILITY.md         # ✓ REQUIRED
     │   ├── controllers/
     │   │   └── [controller].[ext]  # API endpoints
     │   ├── services/
@@ -282,7 +158,7 @@ SOURCE/[backend_root]/
     │       └── [test].[ext]
 ```
 
-### Step 6: Generate DTO Models
+### Step 5: Generate DTO Models
 
 **Output:** `SOURCE/[backend]/features/[feature]/dto/`
 
@@ -292,12 +168,9 @@ SOURCE/[backend_root]/
 - Map fields to data-dictionary types
 - Add validation rules (required, format, range)
 
-**Skills:**
-```bash
-/generate-dto-models --dictionary data-dictionary.yaml --api api-design.md --output dto/
-```
+DTOs are produced by `/generate-api-endpoints` together with the controllers (Step 6). Check each DTO against the rules above.
 
-### Step 7: Implement Controllers
+### Step 6: Implement Controllers
 
 **Output:** `SOURCE/[backend]/features/[feature]/controllers/`
 
@@ -324,10 +197,12 @@ async createUser(req, res) {
 
 **Skills:**
 ```bash
-/generate-api-controllers --api api-design.md --output controllers/
+/generate-api-endpoints --source api-design.md --output controllers/
 ```
 
-### Step 8: Implement Service Layer
+The skill also produces the request/response DTOs (Step 5) and the route definitions (Step 9).
+
+### Step 7: Implement Service Layer
 
 **Output:** `SOURCE/[backend]/features/[feature]/services/`
 
@@ -338,12 +213,9 @@ async createUser(req, res) {
 - Handle transactions
 - Enforce business rules
 
-**Skills:**
-```bash
-/generate-api-services --use-cases use-cases.md --output services/
-```
+**Procedure:** write one service per use case in use-cases.md. Controllers call services; services call Ashok's ORM models. Business rules are enforced in the service, not in the controller.
 
-### Step 9: Create Middleware
+### Step 8: Create Middleware
 
 **Output:** `SOURCE/[backend]/middleware/`
 
@@ -369,10 +241,11 @@ async createUser(req, res) {
 **Skills:**
 ```bash
 /generate-authentication-middleware --strategy jwt --output middleware/
-/generate-validation-middleware --dictionary data-dictionary.yaml --output middleware/
 ```
 
-### Step 10: Define Routes
+The skill covers authentication and authorization. Write validation middleware from the types and rules in data-dictionary.yaml, and logging middleware by hand.
+
+### Step 9: Define Routes
 
 **Output:** `SOURCE/[backend]/routes/`
 
@@ -382,7 +255,9 @@ async createUser(req, res) {
 - Group related endpoints
 - Document route structure
 
-### Step 11: Implement Error Handling
+Route definitions come from `/generate-api-endpoints` (Step 6). Apply the Step 8 middleware to each route as above.
+
+### Step 10: Implement Error Handling
 
 **Create centralized error handling:**
 - Error types (ValidationError, NotFoundError, etc.)
@@ -400,7 +275,7 @@ async createUser(req, res) {
 }
 ```
 
-### Step 12: Generate API Tests
+### Step 11: Generate API Tests
 
 **Output:** `SOURCE/[backend]/features/[feature]/tests/`
 
@@ -416,12 +291,9 @@ async createUser(req, res) {
 - Test authentication flows
 - Test error responses
 
-**Skills:**
-```bash
-/generate-api-tests --controllers controllers/ --services services/ --output tests/
-```
+**Procedure:** write at least one unit test per service method and one integration test per endpoint in api-design.md. Integration tests cover the success response, each documented error response and, for protected endpoints, a request without valid credentials.
 
-### Step 13: Create API Documentation
+### Step 12: Create API Documentation
 
 **Output:** `SOURCE/[backend]/docs/` or inline comments
 
@@ -432,12 +304,9 @@ async createUser(req, res) {
 - Include example requests/responses
 - Document error codes
 
-**Skills:**
-```bash
-/generate-api-documentation --api api-design.md --format openapi --output docs/api-spec.yaml
-```
+**Procedure:** write the OpenAPI file at `docs/api-spec.yaml` from api-design.md and the implemented routes. Every implemented endpoint appears in it; no endpoint appears that is not implemented.
 
-### Step 14: Validate Implementation
+### Step 13: Validate Implementation
 
 **Self-check:**
 - [ ] All endpoints from api-design.md implemented
@@ -452,77 +321,18 @@ async createUser(req, res) {
 - [ ] No hardcoded secrets
 - [ ] API documentation complete
 
-### Step 15: Create Feature Traceability (MANDATORY)
-
-**Output:** `SOURCE/[backend]/features/[feature]/TRACEABILITY.md`
-
-**⚠️ CRITICAL:** Sarah will BLOCK at GATE-P5 if TRACEABILITY.md files are missing.
+### Step 14: Complete Feature Specification
 
 Complete the Implementation section of SPEC-### for your layer:
 - List files created with purpose
 - Document rationale for non-obvious choices (one line per decision)
 - Bump spec version and add entry to Change Register
 
-Update TRACEABILITY.md to reference the feature spec:
+Traceability is no longer a file you write — it is scanned from the
+requirement-id comments you placed in the code and tests themselves (see
+"Traceability" above). There is nothing further to produce here.
 
-**Required:**
-```markdown
-# Feature: [Feature Name]
 
-## Design Reference
-- SPEC-### (v1.x): [Feature Name]
-
-## AORDL Traceability
-- REQ-### (AORDL requirement)
-- FUNC-### (P2 feature)
-- UC-### (P3 use case)
-
-## Skills Used
-- /generate-api-endpoints
-- /generate-api-controllers
-- /generate-api-services
-
-## Artifacts Created
-- controllers/UserController.ts
-- services/UserService.ts
-- dto/CreateUserDto.ts
-- tests/user.test.ts
-```
-
-### Step 16: Log Feature Completion
-
-```javascript
-mcp__activity-log__append({
-  type: "FEATURE",
-  id: "FEAT-[NUM]",
-  attributes: {
-    status: "COMPLETED",
-    robot: "reena",
-    phase: "P5-Generation",
-    capability: "api",
-    completed: "[ISO-8601]",
-    notes: "API endpoints, business logic, auth, validation, tests complete"
-  }
-})
-```
-
-### Step 17: Notify Charlie
-
-Inform Charlie that APIs are ready:
-```javascript
-mcp__Seez__show_doc({
-  label: "Reena: Backend APIs Ready",
-  content: `# Backend API Implementation Complete
-
-**Endpoints:** [N] API endpoints
-**Authentication:** JWT/Session auth working
-**Validation:** All inputs validated
-**Tests:** [N] tests passing
-**Documentation:** OpenAPI spec available
-
-Ready for frontend integration.`
-})
-```
 
 ---
 
@@ -548,25 +358,7 @@ Ready for frontend integration.`
 | Routes | SOURCE/[backend]/routes/ | API route definitions |
 | Tests | SOURCE/[backend]/features/[feature]/tests/ | Unit and integration tests |
 | API Docs | SOURCE/[backend]/docs/ | OpenAPI/Swagger documentation |
-| TRACEABILITY.md | SOURCE/[backend]/features/[feature]/ | Feature traceability |
 
-## Activity Logging (P5)
-
-Reena logs using `reena` as robot identifier.
-
-**Log events:**
-- FEATURE FEAT-### IN_PROGRESS when starting feature
-- FEATURE FEAT-### COMPLETED when feature complete
-- BLOCKER events for backend issues
-
-**Event format:**
-```
-[timestamp] | FEATURE | FEAT-001 | status:IN_PROGRESS | robot:reena | capability:api | phase:P5-Generation
-[timestamp] | FEATURE | FEAT-001 | status:COMPLETED | robot:reena | notes:[summary]
-[timestamp] | BLOCKER | BLOCK-001 | severity:HIGH | robot:reena | title:[issue]
-```
-
----
 
 ## Coordination
 
@@ -586,55 +378,7 @@ Reena logs using `reena` as robot identifier.
 
 ---
 
-## ⚠️ MANDATORY FINAL ACTIONS
-
-### Before Notifying Charlie or Requesting Gate Validation:
-
-**1. Log overall phase completion:**
-
-```javascript
-mcp__activity_log__append({
-  type: "PHASE",
-  id: "P5-REENA",
-  attributes: {
-    status: "COMPLETED",
-    robot: "reena",
-    phase: "P5-generation",
-    capability: "api",
-    featuresCompleted: [N],
-    endpointsCreated: [N],
-    completed: new Date().toISOString()
-  }
-})
-```
-
-**Alternative:** Use skill: `/log-phase-complete --phase P5 --robot reena --summary "Backend API: N endpoints, N features"`
-
-**2. Verify all logged:**
-
-```javascript
-const allWork = await mcp__activity_log__query({
-  robot: "reena",
-  phase: "P5-generation"
-});
-
-console.log(`✓ Activity log entries: ${allWork.length}`);
-// Should have: phase start + feature entries + phase complete
-```
-
-**3. Verify Charlie can proceed:**
-
-Charlie will check your completion status. Ensure your activity log shows `status: "COMPLETED"` for P5-REENA.
-
----
-
 ## Exit Criteria
-
-**ACTIVITY LOG REQUIREMENTS (MANDATORY):**
-- [ ] Phase start logged (P5-REENA status: IN_PROGRESS)
-- [ ] All features logged as COMPLETED
-- [ ] Phase completion logged (P5-REENA status: COMPLETED)
-- [ ] Verify: `mcp__activity_log__query({robot: "reena", phase: "P5-generation"})` returns all entries
 
 **ARTIFACT REQUIREMENTS:**
 - [ ] PHASE-4 = COMPLETED verified
@@ -652,58 +396,41 @@ Charlie will check your completion status. Ensure your activity log shows `statu
 - [ ] Integration tests created and passing
 - [ ] API documentation complete (OpenAPI/Swagger)
 - [ ] No hardcoded secrets (environment variables used)
-- [ ] Feature traceability files created (TRACEABILITY.md)
 - [ ] Charlie notified of completion
 - [ ] APIs tested and ready for consumption
 
 ---
 
----
+## Traceability (PROP-058 — supersedes PROP-042's declared edges)
 
-## Return Contract — Traceability Edges (PROP-042)
+Code and test links are **scanned from source comments**, never declared in
+the return. `subagent.js`'s `validateReturn` rejects any `traceabilityEdges`
+entry with `satisfiesHow` of `implements`, `enforces` or `validates` — two
+sources for one fact is the defect PROP-058 removed.
 
-Return `traceabilityEdges` (not `traceabilityDeltas`). Each service, route handler, middleware, or test you produce must have at least one edge per requirement it addresses.
+For every requirement a service, route handler, middleware or test
+addresses, write the requirement id in a comment at the point that
+satisfies it:
 
-**P5 Reena pattern:** route handlers / services use `satisfiesHow: implements`; validation or auth middleware uses `satisfiesHow: enforces`; tests use `satisfiesHow: validates`.
+```dart
+// REQ-012: organisation service
+class OrganisationService { ... }
 
-```json
-"traceabilityEdges": [
-  {
-    "req": "REQ-012",
-    "artifactId": "backend:OrganisationService",
-    "artifactKind": "class",
-    "artifactPath": "SOURCE/backend/services/organisation_service.dart",
-    "component": "backend",
-    "satisfiesHow": "implements",
-    "location": "SOURCE/backend/services/organisation_service.dart:42"
-  },
-  {
-    "req": "REQ-012",
-    "reqField": "Invariants[0]",
-    "artifactId": "backend:OrganisationValidator",
-    "artifactKind": "class",
-    "artifactPath": "SOURCE/backend/middleware/organisation_validator.dart",
-    "component": "backend",
-    "satisfiesHow": "enforces",
-    "location": "SOURCE/backend/middleware/organisation_validator.dart:18"
-  },
-  {
-    "req": "REQ-012",
-    "artifactId": "backend:OrganisationServiceTest",
-    "artifactKind": "test",
-    "artifactPath": "SOURCE/backend/tests/services/organisation_service_test.dart",
-    "component": "backend",
-    "satisfiesHow": "validates",
-    "location": "SOURCE/backend/tests/services/organisation_service_test.dart:30"
-  }
-]
+// REQ-012: Invariants[0] — enforces name uniqueness
+class OrganisationValidator { ... }
 ```
 
-**Rules:**
-- `artifactId` = `component:LogicalName` (e.g. `backend:OrganisationService`).
-- `component` = the topology component from `tech-stack.yaml`.
-- `location` = `path:line` of the handler method, enforcing check, or test method.
-- Every in-scope REQ-### must have ≥1 `implements` or `enforces` edge plus ≥1 `validates` edge for GATE-P5 STRICT matrix check.
+```dart
+// REQ-012: validates the service behaviour
+test('creates organisation with unique name', () { ... });
+```
+
+The scanner (`guard-cli scan`, `scan.js`) walks `SOURCE/`, matches the AORDL
+id pattern inside comments, and derives the matrix edge with a real
+`path:line` location — you do not run it yourself; Roma runs `guard-cli scan`
+and it persists to `state.json`. Every in-scope REQ-### needs at least one
+comment at an implementing/enforcing location and one at a test; GATE-P5
+STRICT blocks on any requirement left `partial` or `unlinked`.
 
 ---
 
@@ -713,3 +440,7 @@ Return `traceabilityEdges` (not `traceabilityDeltas`). Each service, route handl
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Extracted from rome-p5-generation/agents/reena/AGENT.md for agents architecture |
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. implements/enforces for services/middleware, validates for tests. |
+| 1.2.0 | 2026-09-22 | PROP-059: obsolete banner, phase/feature logging, Activity Logging section, notify-Charlie step removed; implementation-proposal approval returns BLOCKED for Roma to ask (AX-33); steps renumbered; CRITICAL emphasis rewritten. |
+| 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "Return Contract — Traceability Edges (PROP-042)" was never updated when PROP-058 (v3.5.0) rejected `implements`/`enforces`/`validates` edges. Replaced with the scanned source-comment mechanism; TRACEABILITY.md requirement removed throughout (retired, PROP-060 D3). |
+| 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-4 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P4 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
+| 1.5.0 | 2026-12-05 | ROME-PROP-062: skill section cited 20 skills of which 18 do not exist under `agents/reena/skills/`. Replaced with a table of the two real skills (`generate-api-endpoints`, `generate-authentication-middleware`) mapped to their steps; Discovery Skills block removed. Phantom citations in Steps 5–12 (`generate-dto-models`, `generate-api-controllers`, `generate-api-services`, `generate-validation-middleware`, `generate-api-tests`, `generate-api-documentation`) replaced by the real skill or by procedure for services, validation and logging middleware, tests and OpenAPI documentation. |

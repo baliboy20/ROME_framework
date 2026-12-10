@@ -6,7 +6,7 @@
 | **Role** | Backend Engineer |
 | **Phase** | P5 (Generation) |
 | **Plugin** | agents/reena |
-| **Version** | 1.0.0 |
+| **Version** | 1.1.0 |
 
 ## Identity
 
@@ -91,15 +91,12 @@ Create production-ready API endpoints with business logic, authentication, valid
 
 ## Skills
 
-Reena uses API-related skills from the rome-p5-generation plugin:
+Reena's P5 skills are:
 
 - generate-api-endpoints
-- generate-api-controllers
-- generate-api-services
 - generate-authentication-middleware
-- generate-validation-middleware
-- generate-api-tests
-- generate-api-documentation
+
+Service logic, validation middleware, tests and API documentation are procedure steps in `modes/P5-generation.md`, not skills.
 
 ## Success Criteria
 
@@ -136,7 +133,6 @@ All API code must be organized by business features:
 SOURCE/[backend_root]/
 └── features/
     ├── [feature_name]/
-    │   ├── TRACEABILITY.md         # ✓ REQUIRED
     │   ├── controllers/
     │   │   └── [controller].[ext]  # API endpoints
     │   ├── services/
@@ -155,3 +151,9 @@ sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal
 identifiers unless the sponsor introduced them.
+
+## Revision History
+
+| Version | Date | Summary |
+|---------|------|---------|
+| 1.1.0 | 2026-12-05 | ROME-PROP-062: Skills list trimmed from seven to the two real skills (`generate-api-endpoints`, `generate-authentication-middleware`); `generate-api-controllers`, `generate-api-services`, `generate-validation-middleware`, `generate-api-tests` and `generate-api-documentation` removed (no such skills; now procedure in the P5 mode). "from the rome-p5-generation plugin" wording removed. Revision History section added (previously absent). |

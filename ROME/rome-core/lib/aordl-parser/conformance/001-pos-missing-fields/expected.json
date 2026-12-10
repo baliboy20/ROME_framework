@@ -1,0 +1,16 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-001",
+      "path": "/CopilotMode",
+      "severity": "ERROR"
+    },
+    {
+      "code": "AORDL-001",
+      "path": "/NonFunctional",
+      "severity": "ERROR"
+    }
+  ]
+}

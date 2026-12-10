@@ -2,6 +2,335 @@
 
 All notable changes to the ROME Framework will be documented in this file.
 
+## [2026-12-05] - v3.6.1 — maintainer material leaves the shipped tree (PROP-064)
+
+PATCH. Convention change: NO (MIG-3.6.0→3.6.1 is a declared no-op).
+
+### Why
+Every project's `.rome/` copied maintainer-only material: ten governance
+documents, the fidelity script and every migration step since 3.0.0. None of it
+is used to build an app. The folder name `framework-maintenance/` also
+overlapped `ROME_framework_maintenance/`.
+
+### Moved
+- Nine governance documents (ROME-GOV-001/002/003/004/005/007/010,
+  ROME-GOV-BASELINE-C, ROME-IMPL-001) → `ROME_framework_maintenance/governance/`.
+  UIDs unchanged.
+- `core-principles.md` (ROME-PRIN-001), which runtime documents cite, →
+  `ROME/rome-core/docs/foundation/`.
+- `check-framework-fidelity.sh`, `compare-proof-runs.cjs` and
+  `check-skill-citations.cjs` → `ROME_framework_maintenance/scripts/`. Archie's
+  SessionStart hook and the taskflow test plan point there.
+- Migration steps: the shipped tree keeps only `3.6.0-3.6.1`. Every step has a
+  reading copy in `ROME_framework_maintenance/migration/steps/`.
+
+### Changed
+- `rome-upgrade.cjs`: past steps are read from release tags — for each
+  boundary, the newest `rome-v*` tag whose tree contains it. The brief and the
+  migration log name each step's source. A missing boundary is refused with
+  the reason: no git clone, no tags, or no tag contains it.
+- AX-35 restated (ontology 1.13); lexicon 1.14 Migration Step.
+- Fidelity 7b: (i) one shipped step, ending at this version; (ii) the ladder
+  3.0.0 → current composes through `rome-upgrade.cjs`; (iii) the archive holds
+  every step. Checks 1–3 scan `docs/` and `governance/`.
+- PMA P3 1.8.0, Step 19: plain-language citation ROME-GOV-001 → ROME-AX-33,
+  ROME-GOV-006.
+- ROME-GOV-005 1.1: tier table, folder tree and references rewritten.
+- Registry: paths repointed; eight early migration steps (3.0.0→3.5.0)
+  registered for the first time.
+- Tags created locally: `rome-v3.5.0`…`rome-v3.5.2` (repair) and
+  `rome-v3.5.3`, `rome-v3.5.4`, `rome-v3.6.0`, `rome-v3.6.1`. Not pushed.
+- `rome-migrator` command: fetches tags; describes the step sources.
+
+### Deviation from the proposal
+- §3.3 said a step is read from the tag of its target version. Four early steps
+  (3.0.0→3.2.1) were written later, at v3.3.0, so they are absent from their
+  own tags. The ladder reads each step from the newest tag that contains it.
+- `check-skill-citations.cjs` (added by PROP-062 after the draft) moved with
+  the fidelity script.
+- ROME-GOV-007 names no script path, so it needed no edit.
+
+### Until tags are pushed
+Users of the published repository have no `rome-v3.5.1`+ tags. A project
+behind by more than one boundary cannot upgrade from such a clone until the
+tags are pushed.
+
+## [2026-12-05] - v3.6.0 "Antoninus" — tandem AORDL validation (PROP-063)
+
+MINOR. Convention change: YES. The P1 `aordl` fact now means "two
+independently written validators agree" (ROME-AX-43). MIG-3.5.4→3.6.0 has one
+gap, G1 `aordl-rerun`: re-record the fact with `guard-cli verify --phase P1`.
+New prerequisite: Go 1.22 or later.
+
+### Why
+`validate-aordl.js` was the only source of the `aordl` fact. A defect in it
+could not be detected from inside the framework, and where the standard was
+vague, the code silently decided what AORDL meant.
+
+### Added
+- ROME-STD-AORDL §8: finding codes AORDL-001…021 with exact rule definitions,
+  the canonical report and the command line. Both validators implement it.
+  §9: tandem validation.
+- Conformance corpus `lib/aordl-parser/conformance/` (81 cases: a positive case
+  for every code, negative cases, mode cases, YAML-reading cases), written by
+  hand from §8, and `run-conformance.cjs`.
+- Go validator `lib/aordl-parser-go/`. Written in a clean-room session whose
+  only inputs were the standard, the rule manifest, the corpus and the test
+  harness; it never read the Node validator (input list in its README and in
+  PROP-063 v1.1). Standard library plus vendored `gopkg.in/yaml.v3`. Built
+  locally; binaries are not committed.
+- `validate-aordl-tandem.cjs`: PASS, FAIL, DIVERGENCE, UNAVAILABLE.
+- `guard-cli verify --phase P1` runs the tandem and records `aordl`; it is the
+  only writer. DIVERGENCE files a P1 blocker (kind `aordl-divergence`, owner
+  framework maintenance) and audits `AORDL_VALIDATOR_DIVERGENCE`; UNAVAILABLE
+  audits `AORDL_VALIDATOR_UNAVAILABLE`. Both record INCONCLUSIVE. An agreeing
+  re-run resolves the divergence blocker.
+- `verification.js#recordVerification` refuses an `aordl` record whose source
+  is not `tandem`. `guard.js#canAdvance` refuses a stored `aordl` record
+  without a tandem source (pre-v3.6.0 records).
+- AX-43 (ENFORCED, tagged tests), ontology 1.12; lexicon 1.13 Tandem
+  Validation, Validator Divergence. AX-41's known-missing list drops `aordl`.
+- Fidelity check 9 (both validators vs corpus; every code covered).
+  `rome-doctor` reports Go and corpus readiness. `bootstrap.sh` builds the Go
+  validator and stops if Go is missing; GETTING-STARTED lists Go.
+
+### Changed
+- `validate-aordl.js` 2.0.0: rewritten to §8. `--json` prints the canonical
+  report; the old report is `--json-full`. The `execute()` API is kept and
+  adds `findings`. The whitelist and term lists moved into the rule manifest.
+- Talib P1 1.4.0, Sarah QA-validator 1.6.0 and `quality-gate-p1`, Roma
+  orchestrator 5.5: the `aordl` fact is the tandem result, and a DIVERGENCE is a
+  framework defect, not a reason to rewrite requirements.
+
+### Found by the tandem before release
+Probes with YAML edge cases found four divergences and one Node crash. Each was
+pinned by a corpus case and §8.1 was made exact:
+- Node read `0b1` as an integer. YAML 1.2 core has no binary integers, so it is
+  a string; Node fixed.
+- Go accepted `!!timestamp` and `!!null ''`. Only core tags are allowed, and
+  `!!null` needs real null content; Go fixed.
+- Keys `1` and `'1'` (and `1.0` and `1`) were duplicates to Node and distinct
+  to Go. Keys are now compared as text; Go fixed.
+- A recursive alias in a scanned field crashed Node with a stack overflow; it
+  is now unparseable (AORDL-020).
+- Node also used YAML 1.1 extras (timestamps, `<<` merge); it now reads the
+  YAML 1.2 core schema.
+- Left unspecified in §8.1, where a divergence blocks safely: sequence or
+  mapping keys, non-integral float keys, integer keys beyond ±2^53, and the
+  `!` tag. The Go YAML library cannot see `!`.
+
+### Results on existing requirements
+302 requirement files from earlier ROME projects give the same pass/fail and
+the same rules as v3.5.4. Node and Go agree on all of them.
+
+### Open questions (not decided here)
+- STRICT and GUIDED give the same result, because warnings never fail a file.
+  §5 says "STRICT: any violation = FAIL". Should STRICT also fail on warnings?
+  It would fail many existing projects (unapproved verbs are warnings).
+- A null or empty `ID`, `Actor`, `Intent` or `CopilotMode` raises no finding,
+  only the presence check. `Invariants`, `Outcomes` and `Errors` that are not
+  lists are not checked.
+- AORDL-009 (UI word anywhere inside the Intent, e.g. "tab" in
+  "establishment") is a substring rule. It is kept as it was.
+
+### Deviation from the proposal
+- §3.4 gave the runner a `--ts` flag. The runner records nothing, so it has no
+  timestamp; `guard-cli verify` records the fact with its own `--ts`.
+- §3.3: the Go code was changed after the clean-room session by framework
+  maintenance, which had both implementations in view (three fixes above). The
+  clean-room claim covers the session that wrote the code, not these fixes.
+- Not in §3: `guard.js#canAdvance` also refuses pre-v3.6.0 `aordl` records,
+  because the migration gap alone would let an upgraded project mid-P1 advance
+  on an old record.
+
+## [2026-12-05] - v3.5.4 — skill catalogue reconciliation (PROP-062)
+
+PATCH. Convention change: NO (MIG-3.5.3→3.5.4 has no transforms and no gaps).
+
+### Why
+`subagent.js#loadRoleSpec` gives an instance only the skills under its role's
+`skills/` folder. Role documents cited about 170 skills that did not exist
+(written for plugins never built), and 23 real skills were never cited. Some
+skills were the wrong kind of thing: Parse Server stack knowledge, the retired
+CR-### protocol, and two copies of the AORDL validator.
+
+### Removed
+- Reena's seven `parse-server-*` skills, `Experts/expert_parse_server/` (empty)
+  and `expert_flutter/03_INTEGRATIONS/parse_flutter_integration_patterns.md`.
+  The Flutter pack is now backend-neutral. Parse Server is retired.
+- CR-protocol skills: Roma's `create-change-request`, `analyze-change-impact`,
+  `rollback-change`; Sarah's `approve-change-request`,
+  `verify-change-implementation`. Roma has no skills folder.
+- AORDL validator copies: Talib's `validate-aordl`, Sarah's
+  `validate-aordl-structure`. Talib runs `lib/aordl-parser/validate-aordl.js`;
+  Sarah reads the recorded `aordl` fact.
+- Lucien's `generate-technical-specs`; its workspace content moved into
+  `create-scaffolding-manifest`. `technical-specs.md` retired (lexicon 1.12).
+
+### Added
+- Sarah's `quality-gate-p1`, `quality-gate-p4`, `quality-gate-p5` (A required
+  facts, B judgement checklist, C verdict). Sarah has eight skills.
+- Fidelity check 8d (`scripts/check-skill-citations.cjs`): every skill a role
+  document cites exists under that role's `skills/`.
+
+### Changed
+- Every role's ROBOT.md and mode documents rewritten to cite only real skills:
+  PMA, Lucien, Clara, Charlie, Ashok, Reena, Talib (P1, P2), Sarah, Roma,
+  Surveyor. Every real skill is cited at least once.
+- `impact-experts.test.cjs`: the two Parse assertions replaced by an
+  express-stack assertion; the carried failure is closed.
+- PROP-061 residue fixed: Clara's ROBOT.md and PMA's ROBOT.md no longer have
+  PMA request or start Clara.
+- Flutter expert pack: Parse-specific guidance removed; general rules restated
+  backend-neutrally (validate backend JSON, network calls only in remote data
+  sources, timeouts for any backend client). The Firebase ban, which was
+  justified by "we use Parse", now reads "unless the P3 design and TDRs select
+  it". Anti-pattern count 31 → 30.
+
+### Deviation from the proposal
+- §5 said no lexicon change. Retiring `technical-specs.md` made the lexicon's
+  "Technical Specs Artifact" stale, so it is marked retired (lexicon 1.12).
+- §3.8 put check 8d inside the fidelity shell script; the logic is in
+  `scripts/check-skill-citations.cjs`, called by check 8d, so it can run alone.
+
+## [2026-12-05] - v3.5.3 — Clara role kind and dispatch (PROP-061)
+
+PATCH. Convention change: NO (MIG-3.5.2→3.5.3 has no transforms and no gaps).
+
+### Why
+`lifecycle.js`, `verification.js#checkDesignAssets`, `clara/ROBOT.md` and
+Roma's dispatch table treated Clara as a P3 producer. Two standards and three
+mode documents still called her an optional validator, and PMA's mode told PMA
+to start her with `Task(...)`, which breaks AX-14 (only Roma spawns).
+
+### Fixed
+- `agent-roles-standard.md` 1.4: Clara's kind is `producer` (UX design assets);
+  the `validator` kind is noted as currently unfilled.
+- `gate-decision-standard.md` 1.6: GATE-P3 row names Sarah only.
+- `clara/modes/P3-design.md` 1.3.0: header, Dispatch section and exit criteria
+  agree with `clara/ROBOT.md`; no logging or "notify PMA" steps.
+- `pma/modes/P3-design.md` 1.6.0: the `Task(...)` spawn of Clara is removed;
+  PMA integrates Clara's assets once Roma has dispatched her.
+- `roma/modes/orchestrator.md` 5.4: Clara is no longer named as verification;
+  dispatch order stated (after PMA's use-case return).
+- `tests/integration.test.cjs`: Clara's fixture return shows design assets,
+  not a validation report.
+
+### Deviation from the proposal
+AC6 asked for a `documents` edge in Clara's fixture return. PROP-058 §2.6
+(`subagent.js#validateReturn`) rejects a design link that cites the
+producer's own artifact, so the fixture carries no edge.
+
+## [2026-09-24] - v3.5.2 — role-doc cutover fix (PROP-060)
+
+PATCH. Fixes ROME-DEFECT-003: `sarah/modes/QA-validator.md`, `sarah/ROBOT.md`,
+`talib/modes/P1-aordl.md` and `talib/modes/P2-analysis.md` still carried
+instructions PROP-058/059 made obsolete. Convention change: NO (no state
+schema or artifact format change; MIG-3.5.1→3.5.2 has no transforms and no
+gaps).
+
+### Why
+A cross-session report, re-verified line by line, found: Sarah's GATE-P5
+entry criteria named a "composite entry" and per-robot phase identifiers that
+do not exist in `state.json`'s dispatch-record model, so a correct P5 could
+be blocked; her P5 matrix remedy told producers to return `traceabilityEdges`
+locations that PROP-058's `validateReturn` rejects; GATE-P5 still required a
+`TRACEABILITY.md` per feature alongside the scanned matrix, two sources for
+one fact; both mode files still had producer-side activity-log sections
+PROP-059 removed the equivalent of elsewhere in the same files; both invoked
+skills that do not exist under their `skills/` directories.
+
+### Fixed
+- Sarah's GATE-P5 entry criteria rewritten to the dispatch-record form used
+  by GATE-P1–P4.
+- Sarah's P5 matrix remedy rewritten to the scanned source-comment mechanism;
+  the rejected `traceabilityEdges` form stated explicitly.
+- `TRACEABILITY.md` retired as a GATE-P5 requirement (decision: the scanned
+  matrix is the single source).
+- Producer-side "Activity Logging" sections and file/MCP references removed
+  from all four files; `sarah/ROBOT.md`'s direct blocker-append instruction
+  replaced with a pointer to the structured-return form its own mode file
+  already used.
+- Skill lists in all four files trimmed to what exists under each role's
+  `skills/`; gates and steps with no skill are marked as reading the
+  artifacts directly.
+
+### Follow-up, same session
+The pattern above also remained in `bootstrap/modes/P0-bootup.md`,
+`bootstrap/ROBOT.md`, `clara/modes/P3-design.md`, `clara/ROBOT.md`,
+`pma/modes/P3-design.md`, `pma/ROBOT.md`, `lucien/modes/P4-config.md`,
+`lucien/skills/scaffold-workspace/SKILL.md`, five `roma/procedures/*.md`
+files, `talib/ROBOT.md`, and `sarah/skills/verify-change-implementation/SKILL.md`.
+All were fixed the same session (ROME-PROP-060 §3.5). Two of the
+`roma/procedures/` files surfaced a real gap rather than residue: neither
+`state.json` nor any other mechanism currently tracks per-feature/
+per-capability/per-story progress or amendment requests the way the activity
+log once did; those files now say so explicitly instead of being rewritten
+around an invented mechanism (ROME-PROP-060 §3.7).
+
+### Known, still not fixed
+Fidelity check 8a is not widened to catch the broader forms (section
+headings, the `activity-log.txt` path) — a semantic gap, not because work
+remains deferred (ROME-PROP-060 §3.6). Three items in `sarah/skills/
+{quality-gate-p2,quality-gate-p3,approve-change-request}` were left
+unresolved at lower confidence rather than guessed at. `sarah/ROBOT.md`'s
+skill list carries separate, non-cutover staleness against `sarah/skills/`,
+also not fixed here (ROME-PROP-060 §3.2) — a new, unregistered finding.
+
+## [2026-09-22] - v3.5.1 — current-model alignment (PROP-059)
+
+PATCH. Adjusts the agent layer to the Claude 5 generation (Opus 5, Fable 5 /
+5.1) per Anthropic's published prompting guidance. Convention change: NO
+(no state schema or artifact format change; MIG-3.5.0→3.5.1 has no transforms
+and no gaps).
+
+### Why
+The recommended-model table named superseded versions and nothing in the code
+read it. Five producer mode files still carried pre-PROP-035 "log phase
+start/complete" and robot-to-robot hand-off steps under a banner declaring
+them obsolete; current models follow instructions closely enough that a file
+saying both "do X first" and "X is obsolete" is a real risk. Role prompts used
+CRITICAL/MANDATORY as emphasis, which current models over-apply. No rule told
+a sub-agent to finish its dispatch rather than end on a question, or told Roma
+when it may start agents or stop for the sponsor.
+
+### Added
+- **`orchestrator/model-tiers.json`**: model tier per role, by Claude Code
+  alias. `loadRoleSpec` returns `model`; Roma passes it at dispatch;
+  `recordDispatch` stores it.
+- **`orchestrator/prompts/operating-rules.md`**: shared block appended to
+  every sub-agent prompt between the active mode and the return contract.
+- **Roma §"Delegation, pausing and reporting"** in `orchestrator.md`.
+- **Fidelity check 8** (quick and full): 8a no pre-cutover logging phrases
+  under `agents/`; 8b standard §3 names tiers by alias only; 8c every role
+  resolves to a tier and every tier key is a role.
+- Lexicon 1.11: Model Tier, Operating Rules. Ontology 1.11: REL-27.
+
+### Changed
+- `agent-roles-standard.md` 1.3: "Model tier" column by alias; §5 and the
+  intro no longer claim role content is unchanged.
+- Talib P1/P2, Ashok/Reena/Charlie P5: obsolete banner, MANDATORY FIRST/FINAL
+  ACTION sections, activity-log exit criteria, feature start/complete logging,
+  terminal-notifier and robot-to-robot "notify" steps removed; steps
+  renumbered. Implementation-proposal approval now returns BLOCKED for Roma to
+  ask the sponsor (AX-33) instead of pausing inside the dispatch.
+- Sarah QA-validator: "Activity Log Validation" at each gate replaced by a
+  dispatch-record check against `state.json` (sponsor decision §5.3);
+  blockers reported via the structured return.
+- Emphasis rewrite: CRITICAL/MANDATORY used as stress replaced with the plain
+  instruction and its consequence (Talib, Sarah, Lucien, PMA skill, Roma
+  procedures, P5 modes). Severity enum values unchanged.
+
+### Not done (follow-ups, out of PROP-059 scope)
+- Talib P1/P2 still call `mcp__Seez__ask_questions` directly for ambiguity
+  resolution; ROME-STD-AGENT-ROLES §2.1 routes questions through Roma.
+- Bootstrap, Clara, PMA, Lucien and Roma procedures still show
+  `mcp__activity-log__append` (hyphen form) as a coordination call; the
+  lexicon's "Logging Trigger" entry still defines mandatory producer logging.
+- Whether P5 producers should still write `TRACEABILITY.md` now that the
+  matrix is scanned from source (PROP-058).
+- AC8 proof run on `testapps/pinnote` not yet executed (needs a Roma session).
+
 ## [2026-09-11] - v3.5.0 "Aurelius" — derived traceability (PROP-058)
 
 Codename **Aurelius**. Restores PROP-041 §A2 as designed: the code and test

@@ -43,7 +43,6 @@ This guide provides a **production-grade approach** to handling **CRUD over larg
 **Related patterns:**
 - [Frontend DDD Architecture](frontend_ddd_architecture_expert.md) - Overall architecture context
 - [Error Handling Patterns](error_handling_patterns_expert.md) - Error handling for sync failures
-- [Parse Server Integration](../03_INTEGRATIONS/parse_flutter_integration_patterns.md) - Backend integration patterns
 
 ---
 
@@ -938,7 +937,6 @@ Once you design for that reality:
 - **[BLoC Event Naming Convention](bloc_event_naming_convention_guide.md)** - State management
 
 ### Integration Patterns
-- **[Parse Server Integration](../03_INTEGRATIONS/parse_flutter_integration_patterns.md)** - Backend integration
 - **[Timeout Strategy Guide](../02_PATTERNS/timeout_strategy_guide.md)** - Network timeouts
 
 ### Platform-Specific

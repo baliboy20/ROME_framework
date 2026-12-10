@@ -1,0 +1,6 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [],
+  "note": "No timestamp type in the core schema: a plain date is a string (first character a digit, so no 004)."
+}

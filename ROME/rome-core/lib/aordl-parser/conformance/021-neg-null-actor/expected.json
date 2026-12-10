@@ -1,0 +1,6 @@
+{
+  "mode": "STRICT",
+  "pass": true,
+  "findings": [],
+  "note": "Null is present and not a type error."
+}

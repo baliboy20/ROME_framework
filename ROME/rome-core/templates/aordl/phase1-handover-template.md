@@ -408,7 +408,7 @@ Total Size: [size]
 
 | Skill | Invocations | Purpose |
 |-------|-------------|---------|
-| /validate-aordl | [count] | AORDL validation |
+| `validate-aordl.js` (framework validator) | [count] | AORDL validation |
 | /transform-aordl-to-bdd | [count] | BDD scenario generation |
 | /create-aordl-requirement | [count] | Requirement creation helper |
 | /list-skills | [count] | Skill discovery |

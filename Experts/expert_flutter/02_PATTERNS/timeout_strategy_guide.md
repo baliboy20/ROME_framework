@@ -45,67 +45,35 @@ class TimeoutConstants {
 | **Normal API calls** (auth, orders) | 30s | Read | 2x |
 | **Slow operations** (uploads) | 60s | Write | 1x |
 | **Payment processing** | 30s | Write | 1x |
-| **LiveQuery subscription** | 30s | Read | 3x |
+| **Real-time subscription** | 30s | Read | 3x |
 | **Image load** | 10s | Read | 1x |
 
 ---
 
-## 2. Parse Server Timeout Configuration
+## 2. Backend Client Timeout Configuration
 
 ### HTTP Client Setup
 
-```dart
-// 📁 lib/core/services/parse_client_config.dart
-
-class ParseClientConfig {
-  static Future<void> initialize() async {
-    // Configure Parse HTTP client with timeouts
-    final parseHTTPClient = ParseHTTPClient(
-      sendSessionToken: true,
-      onLog: (message) {
-        logger.debug(message);
-      },
-    );
-
-    // Apply timeout configuration
-    parseHTTPClient
-      ..connectionTimeout = TimeoutConstants.connectionTimeout
-      ..receiveTimeout = TimeoutConstants.readTimeout;
-
-    await Parse.initialize(
-      'https://your-parse-server.com',
-      'your-app-id',
-      masterKey: 'your-master-key',
-      clientKey: 'your-client-key',
-      debug: false,
-      fileDirectory: 'parse_files',
-      httpClient: parseHTTPClient,
-    );
-  }
-}
-```
+The backend client follows the project's P3 design and TDRs. Whatever client it is, configure its connection and read timeouts from `TimeoutConstants` (Section 1).
 
 ### Query Timeout
 
 ```dart
-// Apply timeout to Parse queries
+// Apply timeout to backend API queries
 Future<List<ProductModel>> getProducts() async {
   try {
-    final queryBuilder = QueryBuilder<ParseObject>(ParseObject('Product'))
-      ..setLimit(100);
-
-    final response = await queryBuilder.query().timeout(
+    final response = await client.get(Uri.parse('$baseUrl/products?limit=100')).timeout(
       TimeoutConstants.fastOperation,  // 5s for list query
       onTimeout: () {
         throw TimeoutException('Product query timed out');
       },
     );
 
-    if (!response.success) {
+    if (response.statusCode != 200) {
       throw NetworkException(message: 'Failed to fetch products');
     }
 
-    return (response.result as List)
+    return (jsonDecode(response.body) as List)
         .map((p) => ProductModel.fromJson(p as Map<String, dynamic>))
         .toList();
   } on TimeoutException {
@@ -214,12 +182,15 @@ class AuthRemoteDataSource {
   /// Login timeout: 30s (normal)
   Future<UserModel> login(String email, String password) async {
     try {
-      final user = await ParseUser(email, password).login().timeout(
+      final userJson = await _apiClient.post(
+        '/auth/login',
+        {'email': email, 'password': password},
+      ).timeout(
         TimeoutConstants.normalOperation,  // 30s
         onTimeout: () => throw TimeoutException('Login request timed out'),
       );
 
-      return UserModel.fromJson(user.toJson());
+      return UserModel.fromJson(userJson);
     } on TimeoutException {
       throw NetworkException(
         message: 'Login request timed out. Please check your connection.',
@@ -230,13 +201,13 @@ class AuthRemoteDataSource {
   /// Check session: 5s (fast)
   Future<UserModel?> checkSession() async {
     try {
-      final currentUser = await ParseUser.currentUser().timeout(
+      final userJson = await _apiClient.get('/auth/session').timeout(
         TimeoutConstants.fastOperation,  // 5s
         onTimeout: () => throw TimeoutException('Session check timed out'),
       );
 
-      return currentUser != null
-          ? UserModel.fromJson(currentUser.toJson())
+      return userJson != null
+          ? UserModel.fromJson(userJson)
           : null;
     } on TimeoutException {
       // Don't throw - just return null (offline mode ok)
@@ -255,7 +226,7 @@ class PaymentRemoteDataSource {
   /// Payment processing: 30s (critical operation)
   Future<PaymentResult> processPayment(PaymentRequest request) async {
     try {
-      // First, create order in Parse (5s)
+      // First, create order via the backend API (5s)
       final order = await _createOrder(request).timeout(
         TimeoutConstants.fastOperation,
         onTimeout: () => throw TimeoutException('Order creation timed out'),

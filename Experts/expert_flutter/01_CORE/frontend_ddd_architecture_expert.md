@@ -314,11 +314,6 @@ class ProductModel extends Product {
     );
   }
 
-  // Handle Parse Server format specifically
-  factory ProductModel.fromParse(Map<String, dynamic> parseJson) {
-    return ProductModel.fromJson(parseJson);
-  }
-
   // JSON serialization (for cache/sending to API)
   Map<String, dynamic> toJson() {
     return {
@@ -358,16 +353,16 @@ abstract class ProductRemoteDataSource {
 }
 
 class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
-  final ParseApiClient parseClient;
+  final ApiClient apiClient;  // Backend client per the project's P3 design
 
-  ProductRemoteDataSourceImpl({required this.parseClient});
+  ProductRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<List<ProductModel>> getAllProducts() async {
     try {
-      final response = await parseClient.query('Product');
+      final response = await apiClient.get('/products');
       return (response as List)
-          .map((p) => ProductModel.fromParse(p))
+          .map((p) => ProductModel.fromJson(p))
           .toList();
     } catch (e) {
       throw ServerException(message: 'Failed to fetch products: $e');
@@ -811,7 +806,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                        │ External Data
                        ▼
             ┌──────────────────────┐
-            │  Remote (Parse API)  │
+            │  Remote (API)        │
             │  Local (Preferences) │
             └──────────────────────┘
 ```
@@ -828,8 +823,8 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
 5. **BLoC**: Calls `getAllProducts(NoParams())` use case
 6. **UseCase**: Calls `repository.getAllProducts()`
 7. **Repository**: Tries `remoteDataSource.getAllProducts()`
-8. **RemoteDS**: Calls `parseClient.query('Product')`
-9. **Parse API**: Returns product data as JSON
+8. **RemoteDS**: Calls `apiClient.get('/products')`
+9. **Backend API**: Returns product data as JSON
 10. **RemoteDS**: Converts JSON → `ProductModel` list
 11. **Repository**: Returns `Right(products)` on success
 12. **UseCase**: Passes right value through

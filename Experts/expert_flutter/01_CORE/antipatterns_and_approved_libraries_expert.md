@@ -11,7 +11,6 @@
 **Related Documentation**:
   - 📘 [Master Index](../00_MASTER_INDEX.md) - Documentation navigation
   - 📘 [Frontend DDD Architecture](frontend_ddd_architecture_expert.md) - Correct patterns
-  - 📘 [Parse Server Integration](../03_INTEGRATIONS/parse_flutter_integration_patterns.md) - Backend integration rules
   - 📘 [Error Handling Patterns](error_handling_patterns_expert.md) - Error handling rules
 
 **Quick Links**:
@@ -433,61 +432,7 @@ void submitOrder(String email, String password) {
 
 ---
 
-### 1.8 Anti-Pattern: Custom ParseApiClient Wrapper for Parse Server
-
-**❌ BAD**: Creating a custom `ParseApiClient` HTTP wrapper for Parse Server
-
-```dart
-// ❌ ANTI-PATTERN: Reinventing the wheel
-class ParseApiClient {
-  final String baseUrl;
-  final String applicationId;
-  final String masterKey;
-  final http.Client client;
-
-  ParseApiClient({
-    required this.baseUrl,
-    required this.applicationId,
-    required this.masterKey,
-    http.Client? client,
-  }) : client = client ?? http.Client();
-
-  // Manually handling queries, creates, updates, deletes
-  Future<dynamic> get(String className, /* ... */) async {
-    // Custom HTTP logic - DON'T DO THIS!
-  }
-}
-```
-
-**✅ GOOD**: Use native `parse_server_sdk_flutter` package
-
-Use `QueryBuilder<ParseObject>` for queries, `ParseObject` for CRUD operations, and `ParseUser` for authentication.
-
-**For complete implementation examples and patterns**, see:
-👉 `parse_flutter_integration_patterns.md` (Section 1-3)
-
-**Why it's an anti-pattern**:
-- ❌ Reinvents the wheel - Parse SDK already exists
-- ❌ Manual error handling is error-prone
-- ❌ No type safety (working with dynamic maps)
-- ❌ Missing features (Live Query, automatic session management)
-- ❌ More code to maintain and test
-- ✅ Native SDK is official, maintained, and reliable
-- ✅ Automatic session token management
-- ✅ Type-safe QueryBuilder API
-- ✅ Live query support (WebSocket)
-- ✅ Better error handling
-- ✅ Performance optimized
-
-**When to migrate**:
-- Replace all `ParseApiClient` usage with native SDK classes
-- Use `QueryBuilder<ParseObject>` instead of manual queries
-- Use `ParseObject` and `ParseUser` directly
-- Remove custom HTTP wrapper entirely
-
----
-
-### 1.9 Anti-Pattern: Using External Dependencies for Error Handling (dartz)
+### 1.8 Anti-Pattern: Using External Dependencies for Error Handling (dartz)
 
 **❌ BAD**: Using dartz library for Either type
 
@@ -560,7 +505,7 @@ final state = switch (result) {
 
 ---
 
-## 1.10 Complete List of Code & Syntax Anti-Patterns
+## 1.9 Complete List of Code & Syntax Anti-Patterns
 
 Quick reference checklist of all anti-patterns to avoid:
 
@@ -571,30 +516,29 @@ Quick reference checklist of all anti-patterns to avoid:
 5. **Not Using Immutable Objects** - All domain/data objects must be immutable with const constructors
 6. **Direct API Calls in Widgets** - All network calls must go through data sources
 7. **Not Validating Input** - Validate all user input before processing
-8. **Custom ParseApiClient Wrapper** - Use native `parse_server_sdk_flutter` package instead
-9. **Using External Dependencies for Error Handling** - Use native Dart sealed classes, not dartz
-10. **Mutable State in BLoCs** - States must be immutable
-11. **Not Using Dependency Injection** - Always use GetIt for dependency management
-12. **Mixed Navigation Patterns** - Only use GoRouter, no Navigator or GetX
-13. **Unhandled Stream Errors** - Always add error handling to stream subscriptions
-14. **Forgetting to Close Resources** - Close BLoCs, streams, controllers properly
-15. **Testing without Mocking** - All external dependencies must be mocked in tests
-16. **Not Using Equatable** - Implement Equatable for value-based equality
-17. **Async Operations in Constructors** - Never call async methods in constructors
-18. **Ignoring Lint Warnings** - Address all analyzer warnings
-19. **Catching Generic Exception** - Catch specific exception types
-20. **Not Using Named Routes** - Use GoRouter named routes for type safety
-21. **Creating Bloc Instances Manually** - Always use dependency injection
-22. **Storing Context in Variables** - Never store context outside of immediate use
-23. **Not Cleaning Up Listeners** - Remove all listeners/subscriptions in dispose()
-24. **Using BuildContext Across async gaps** - Always check mounted before using context
-25. **Hardcoding Configuration Values** - Use environment files or constants
-26. **Mixed Code Styles** - Follow consistent formatting and naming conventions
-27. **Not Using Sealed Classes for Type Unions** - Use sealed classes for exhaustive pattern matching
-28. **Direct Database Calls in Widgets** - All data access must go through repositories
-29. **Not Implementing toString()** - Implement for debugging (or use @override)
-30. **Modifying List During Iteration** - Create new list instead of modifying during iteration
-31. **Late Keyword Abuse** - Use late sparingly, prefer proper initialization
+8. **Using External Dependencies for Error Handling** - Use native Dart sealed classes, not dartz
+9. **Mutable State in BLoCs** - States must be immutable
+10. **Not Using Dependency Injection** - Always use GetIt for dependency management
+11. **Mixed Navigation Patterns** - Only use GoRouter, no Navigator or GetX
+12. **Unhandled Stream Errors** - Always add error handling to stream subscriptions
+13. **Forgetting to Close Resources** - Close BLoCs, streams, controllers properly
+14. **Testing without Mocking** - All external dependencies must be mocked in tests
+15. **Not Using Equatable** - Implement Equatable for value-based equality
+16. **Async Operations in Constructors** - Never call async methods in constructors
+17. **Ignoring Lint Warnings** - Address all analyzer warnings
+18. **Catching Generic Exception** - Catch specific exception types
+19. **Not Using Named Routes** - Use GoRouter named routes for type safety
+20. **Creating Bloc Instances Manually** - Always use dependency injection
+21. **Storing Context in Variables** - Never store context outside of immediate use
+22. **Not Cleaning Up Listeners** - Remove all listeners/subscriptions in dispose()
+23. **Using BuildContext Across async gaps** - Always check mounted before using context
+24. **Hardcoding Configuration Values** - Use environment files or constants
+25. **Mixed Code Styles** - Follow consistent formatting and naming conventions
+26. **Not Using Sealed Classes for Type Unions** - Use sealed classes for exhaustive pattern matching
+27. **Direct Database Calls in Widgets** - All data access must go through repositories
+28. **Not Implementing toString()** - Implement for debugging (or use @override)
+29. **Modifying List During Iteration** - Create new list instead of modifying during iteration
+30. **Late Keyword Abuse** - Use late sparingly, prefer proper initialization
 
 ---
 
@@ -717,43 +661,12 @@ final state = switch (result) {
 
 | Library | Version | Purpose | Status |
 |---------|---------|---------|--------|
-| http | ^0.13.5 | HTTP requests | ✅ Approved (via Parse SDK only) |
-| web_socket_channel | ^2.4.0 | WebSocket communication | ✅ Approved (for LiveQuery) |
-| parse_server_sdk_flutter | ^5.1.0 | Parse Server integration | ✅ **PRIMARY** |
+| http | ^0.13.5 | HTTP requests | ✅ Approved |
+| web_socket_channel | ^2.4.0 | WebSocket communication | ✅ Approved |
 
-**Usage**: Always use native `parse_server_sdk_flutter` directly in data sources
+**Backend client**: This list names no backend-specific client library. The backend client and its configuration follow the project's P3 design and TDRs.
 
-```dart
-// ✅ APPROVED: Use native Parse SDK
-import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
-
-class ProductRemoteDataSource {
-  // Use QueryBuilder and ParseObject directly
-  Future<List<ProductModel>> getAllProducts() async {
-    final queryBuilder = QueryBuilder<ParseObject>(ParseObject('Product'))
-      ..orderByDescending('updatedAt');
-
-    final response = await queryBuilder.query();
-
-    if (response.success && response.results != null) {
-      return (response.results as List)
-          .map((p) => ProductModel.fromJson(p as ParseObject))
-          .toList();
-    }
-    throw ServerException(message: 'Failed to fetch products');
-  }
-}
-
-// ❌ NOT APPROVED: Custom ParseApiClient wrapper
-class ParseApiClient {
-  // Don't create this - use native SDK instead!
-}
-
-// ❌ NOT APPROVED: Direct http.get() calls
-Future<void> fetchData() async {
-  final response = await http.get(uri);  // Don't do this directly!
-}
-```
+**Usage**: Make network calls only in remote data sources, never in widgets (Section 1.6).
 
 ### 2.6 Caching & Local Storage
 
@@ -837,40 +750,45 @@ class ImageUploadDataSource {
 
 | Library | Purpose | Status |
 |---------|---------|--------|
-| json_validation | Validate Parse Server responses against JSON schemas | ✅ **PRIMARY** |
+| json_validation | Validate backend API responses against JSON schemas | ✅ **PRIMARY** |
 
-**CRITICAL**: Always validate JSON responses from Parse Server before deserialization.
+**CRITICAL**: Always validate JSON responses from the backend API before deserialization.
 
 ```dart
-// ✅ REQUIRED: Validate all Parse responses
+// ✅ REQUIRED: Validate all backend API responses
 import 'package:json_validation/json_validation.dart';
 
-class ProductRemoteDataSource {
+class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
+  final http.Client client;  // Backend client per the project's P3 design
+  final String baseUrl;
   final JsonValidator jsonValidator;
 
-  ProductRemoteDataSourceImpl({required this.jsonValidator});
+  ProductRemoteDataSourceImpl({
+    required this.client,
+    required this.baseUrl,
+    required this.jsonValidator,
+  });
 
   Future<List<ProductModel>> getAllProducts() async {
-    final queryBuilder = QueryBuilder<ParseObject>(ParseObject('Product'));
-    final response = await queryBuilder.query();
+    final response = await client.get(Uri.parse('$baseUrl/products'));
 
-    if (response.success && response.results != null) {
-      final products = response.results as List;
+    if (response.statusCode == 200) {
+      final products = jsonDecode(response.body) as List;
 
       // ✅ MANDATORY: Validate response structure
       for (final product in products) {
         final isValid = await jsonValidator.validate(
-          (product as ParseObject).toJson(),
+          product as Map<String, dynamic>,
           'product',  // Schema name
         );
 
         if (!isValid) {
-          throw ServerException(message: 'Invalid product structure from Parse');
+          throw ServerException(message: 'Invalid product structure from backend API');
         }
       }
 
       return products
-          .map((p) => ProductModel.fromJson(p))
+          .map((p) => ProductModel.fromJson(p as Map<String, dynamic>))
           .toList();
     }
     throw ServerException(message: 'Failed to fetch products');
@@ -879,9 +797,11 @@ class ProductRemoteDataSource {
 
 // ❌ NEVER: Skip validation
 Future<List<ProductModel>> getAllProducts() async {
-  final response = await parseQuery.query();
+  final response = await client.get(Uri.parse('$baseUrl/products'));
   // Don't deserialize without validation!
-  return response.results.map((p) => ProductModel.fromJson(p)).toList();
+  return (jsonDecode(response.body) as List)
+      .map((p) => ProductModel.fromJson(p))
+      .toList();
 }
 ```
 
@@ -1042,55 +962,33 @@ Libraries listed here should NOT be used due to maintenance issues, unnecessary 
 
 ### 3.3 HTTP & Networking: Libraries to Avoid
 
-#### Custom ParseApiClient Wrapper (Anti-Pattern)
-- **Status**: ❌ DO NOT USE
-- **Why to Avoid**:
-  - Reinvents the wheel - native `parse_server_sdk_flutter` exists
-  - Manual HTTP handling is error-prone
-  - No type safety (working with dynamic maps)
-  - Missing features (Live Query, automatic session management)
-  - More code to maintain and test
-  - Duplicates official Parse SDK functionality
-- **Maintenance**: Your code, harder to maintain than official SDK
-- **Alternative**: Use native `parse_server_sdk_flutter` package directly
-
-**Migration Path**:
-- Replace `ParseApiClient.query()` → `QueryBuilder<ParseObject>().query()`
-- Replace `ParseApiClient.post()` → `ParseObject().save()`
-- Replace `ParseApiClient.put()` → `ParseObject().save()`
-- Replace `ParseApiClient.delete()` → `ParseObject().delete()`
-- Remove custom `ParseApiClient` class entirely
-
 #### Dio
 - **Status**: ❌ DO NOT USE
 - **Why to Avoid**:
-  - Redundant with Parse SDK (http package already included)
+  - Duplicates the approved `http` package
   - Adds unnecessary dependency
   - Creates multiple HTTP client confusion
-  - Parse SDK already handles interceptors, timeouts, etc.
-  - Agent may bypass native Parse SDK for direct Dio calls
 - **Maintenance**: Well-maintained but unnecessary
-- **Alternative**: Use native `parse_server_sdk_flutter` package directly
+- **Alternative**: The approved `http` package, or the backend client the project's P3 design and TDRs specify
 
 #### Chopper
 - **Status**: ❌ DO NOT USE
 - **Why to Avoid**:
   - Unnecessary code generation for HTTP
-  - Parse SDK already provides this abstraction
   - Adds boilerplate without benefit
   - Not compatible with our architecture
 - **Maintenance**: Maintained but over-engineered for us
-- **Alternative**: Use `ParseApiClient`
+- **Alternative**: The approved `http` package, or the backend client the project's P3 design and TDRs specify
 
-#### HTTP Package Direct
-- **Status**: ⚠️ AVOID (Use ParseApiClient instead)
+#### HTTP Package Direct (outside data sources)
+- **Status**: ⚠️ AVOID outside remote data sources
 - **Why to Avoid**:
   - Direct http calls bypass our abstraction layer
   - No error handling consistency
   - Makes testing harder
   - Violates data source pattern
 - **Maintenance**: Stable but should be wrapped
-- **Alternative**: Use `ParseApiClient` wrapper
+- **Alternative**: Make HTTP calls only inside remote data sources (Section 1.6)
 
 ---
 
@@ -1169,24 +1067,22 @@ Libraries listed here should NOT be used due to maintenance issues, unnecessary 
 ### 3.7 Firebase & Backend: Libraries to Avoid (In This Project)
 
 #### firebase_core / firebase packages
-- **Status**: ❌ DO NOT USE
+- **Status**: ❌ DO NOT USE unless the project's P3 design and TDRs select Firebase as the backend
 - **Why to Avoid**:
-  - We use Parse Server, not Firebase
-  - Adding Firebase creates backend confusion
+  - A backend SDK the P3 design does not select creates backend confusion
   - Authentication/data flows conflict
   - Unnecessary for this project architecture
-  - Agent may confuse Firebase with Parse
+  - Agent may confuse Firebase with the project's backend
 - **Maintenance**: Well-maintained but wrong backend
-- **Alternative**: Use Parse Server SDK
+- **Alternative**: The backend client the project's P3 design and TDRs specify
 
 #### cloud_firestore
-- **Status**: ❌ DO NOT USE
+- **Status**: ❌ DO NOT USE unless the project's P3 design and TDRs select Firestore as the database
 - **Why to Avoid**:
-  - We use MongoDB via Parse Server
   - Creates architecture confusion
   - Incompatible with our data layer
 - **Maintenance**: Well-maintained but wrong database
-- **Alternative**: Use Parse Server queries
+- **Alternative**: The backend API the project's P3 design and TDRs specify
 
 ---
 
@@ -1286,7 +1182,7 @@ Example:
 
 ## 7. Code Review & Violation Checklist
 
-When reviewing code, ensure none of the 31 anti-patterns from Section 1.10 are present:
+When reviewing code, ensure none of the 30 anti-patterns from Section 1.9 are present:
 
 ### Architecture Anti-Patterns
 - [ ] No exceptions thrown from repositories (use `Result<T>`)
@@ -1301,10 +1197,10 @@ When reviewing code, ensure none of the 31 anti-patterns from Section 1.10 are p
 - [ ] No direct database calls in widgets
 - [ ] APIs accessed only via data sources
 - [ ] All external dependencies mocked in tests
-- [ ] ✅ Using native `parse_server_sdk_flutter` (NOT custom ParseApiClient)
-- [ ] ✅ All Parse JSON responses validated with `json_validation` library
+- [ ] ✅ Backend client matches the project's P3 design and TDRs
+- [ ] ✅ All backend API JSON responses validated with `json_validation` library
 - [ ] ✅ Validation occurs in data sources BEFORE deserialization
-- [ ] ✅ JSON schemas defined for all Parse object types (Product, Order, User, etc.)
+- [ ] ✅ JSON schemas defined for all backend entity types (Product, Order, User, etc.)
 - [ ] ✅ Invalid responses throw ServerException with descriptive messages
 
 ### DI & Architecture Anti-Patterns
@@ -1335,10 +1231,9 @@ When reviewing code, ensure none of the 31 anti-patterns from Section 1.10 are p
 
 ### Anti-Pattern Warnings
 - [ ] ⚠️ No Provider, Riverpod, GetX, MobX, Redux
-- [ ] ⚠️ No Firebase packages (we use Parse Server)
+- [ ] ⚠️ No Firebase packages unless the P3 design and TDRs select Firebase
 - [ ] ⚠️ No dartz (use native Result<T>)
-- [ ] ⚠️ No Dio (use native parse_server_sdk_flutter)
-- [ ] ⚠️ No custom ParseApiClient wrapper (use native parse_server_sdk_flutter)
+- [ ] ⚠️ No Dio (use `http` or the backend client the P3 design specifies)
 - [ ] ⚠️ No unnecessary code generation
 
 ### Library Compliance

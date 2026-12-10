@@ -21,7 +21,6 @@
       "Flutter library selection and integration",
       "Domain-Driven Design architecture",
       "Error handling patterns (Result types, sealed classes)",
-      "Parse Server integration",
       "Stripe payment integration",
       "Platform-adaptive UI (iOS, Android, web, desktop)",
       "Performance optimization for large datasets",
@@ -61,11 +60,5 @@
     "modes/P5-generation.md": "P5 frontend/application implementation mode",
     "skills/generate-ui-screens/SKILL.md": "Generate UI screens skill",
     "skills/generate-ui-components/SKILL.md": "Generate UI components skill"
-  },
-  "hooks": {
-    "SessionStart": {
-      "enabled": true,
-      "script": "hooks/SessionStart.sh"
-    }
   }
 }

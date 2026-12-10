@@ -22,7 +22,7 @@ orchestrator (LLM) drives; the guard (code) enforces. Documents implemented beha
 | P0.5 → P1 | GATE-P0.5 | Sarah |
 | P1 → P2 | GATE-P1 | Sarah (after AORDL STRICT passes — `validate-aordl`) |
 | P2 → P3 | GATE-P2 | Sarah |
-| P3 → next | GATE-P3 | Sarah (Clara validates first; advises, no authority) |
+| P3 → next | GATE-P3 | Sarah |
 | P3.5 → P4 | GATE-P3.5 | Sarah (+ sponsor visual approval) |
 | P4 → P5 | GATE-P4 | Sarah |
 | P5 → delivery | GATE-P5 | Sarah (requires verified executability + zero contract drift) |
@@ -144,6 +144,7 @@ EP-4). Exhaustion escalates to the sponsor (failure policy, PROP-039 B).
 |---------|------|---------|
 | 1.0 | 2026-06-18 | Initial standard — gate ownership, verdict record, the seven enforced rules; documents guard.js behavior (PROP-034 Track A / PROP-035 §3.5). |
 | 1.5 | 2026-07-17 | v3.2.1 consistency pass: §3 rule 6 rephrased — "skipped" wording replaced per the AX-06 note (omission at routing time is permitted; jumping/reordering is not); sponsorArch/sponsorInfra/tdrConformance fact explanations added. |
+| 1.6 | 2026-12-05 | PROP-061: GATE-P3 row names Sarah only; the "Clara validates first" parenthetical removed (Clara is a P3 producer; no procedure implemented the sequencing). |
 | 1.5 | 2026-07-29 | v3.4.0 (PROP-057): P1 gains `flowValidation` — FLOW artifacts validator-clean + sponsor-confirmed, or recorded sponsor flows-omission (ROME-AX-38/39, ROME-STD-FLOW). Found and corrected in the post-implementation coherence review (table had drifted from lifecycle.js on release day). |
 | 1.4 | 2026-07-17 | v3.2.0 (PROP-051/052): P3 gains `sponsorArch`, P4 `sponsorInfra` (ROME-AX-27 sponsor AIB checkpoints); P3/P4/P5 gain `tdrConformance` (ROME-AX-29 TDR binding, ROME-STD-TECHSPEC). |
 | 1.3 | 2026-07-17 | v3.1.0 (D5 fix + PROP-037 completion): P3 gains `designAssets` (ROME-AX-26 — Clara's design system required for ui-app projects); P3.5 owner clarified reena|charlie; P3 owner pma|clara. |

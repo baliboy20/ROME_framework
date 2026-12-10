@@ -13,7 +13,7 @@ function produce(s, role, phase) {
   recordDispatch(s, { agent: `${role}-${phase}`, role, phase, timestamp: TS });
   processReturn(s, { agent: `${role}-${phase}`, role, phase, status: 'COMPLETE', summary: 'x', artifacts: [], traceabilityDeltas: [] }, TS);
 }
-function satisfy(s, phase) { for (const k of PHASE_BY_ID[phase].requires || []) recordVerification(s, phase, k, true, null, TS); return s; }
+function satisfy(s, phase) { for (const k of PHASE_BY_ID[phase].requires || []) recordVerification(s, phase, k, true, null, TS, k === "aordl" ? { source: "tandem" } : undefined); return s; }
 
 console.log('driver regression:');
 

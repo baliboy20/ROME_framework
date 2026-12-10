@@ -18,7 +18,7 @@ let passed = 0, failed = 0;
 function ok(name, cond) { if (cond) { console.log(`  ✓ ${name}`); passed++; } else { console.log(`  ✗ ${name}`); failed++; } }
 function threw(fn) { try { fn(); return false; } catch { return true; } }
 function fresh() { return createState({ project: 'multi', frameworkVersion: 'test', timestamp: TS }); }
-function satisfy(s, phase) { for (const k of PHASE_BY_ID[phase].requires || []) recordVerification(s, phase, k, true, null, TS); return s; }
+function satisfy(s, phase) { for (const k of PHASE_BY_ID[phase].requires || []) recordVerification(s, phase, k, true, null, TS, k === "aordl" ? { source: "tandem" } : undefined); return s; }
 /** Drive the active increment P0→complete. */
 function completeIncrement(s) {
   while (active(s).currentPhase) {

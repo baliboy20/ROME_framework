@@ -1,0 +1,12 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-011",
+      "path": "/Preconditions",
+      "severity": "ERROR"
+    }
+  ],
+  "note": "Several keywords in one field: one finding."
+}

@@ -5,7 +5,7 @@
 | **Mode UID** | pma:P3-design |
 | **Phase** | P3 (Design) |
 | **Plugin** | rome-p3-design |
-| **Version** | 1.0.0 |
+| **Version** | 1.8.0 |
 | **Upstream** | Talib (P2 Analysis) |
 | **Downstream** | Lucien (P4 Config), Ashok/Reena/Charlie (P5 Generation) |
 
@@ -17,40 +17,32 @@ Execute Phase 3 (Design) by transforming analysis outputs into complete system a
 
 ## Phase-Specific Skills
 
-### Key P3 Design Skills
+PMA's skills are the twelve directories under `agents/pma/skills/`. Each is
+invoked at the step named below; its SKILL.md gives the parameters and the
+default output path. Every file a skill writes is listed in the return
+`artifacts[]`.
 
-**Architecture & Design:**
-- `/design-system-architecture` - Create system architecture
-- `/design-data-dictionary` - Define data dictionary (single source of truth)
-- `/design-api-contracts` - Design API endpoints
-- `/design-use-cases` - Elaborate use cases from user stories
-- `/design-test-architecture` - Define test architecture (Page Objects, Flow Objects)
-- `/validate-technology-stack` - Validate technology selections
-- `/generate-work-breakdown` - Create actionlist.md
+| Skill | Step | Produces |
+|-------|------|----------|
+| `design-data-dictionary` | 5 | data-dictionary.yaml (single source of truth) |
+| `design-dto-models` | 7 | API request/response payload shapes |
+| `design-validation-layer` | 7 | Request and form validation rules |
+| `design-authentication` | 7 | Authentication strategy, roles, permissions |
+| `design-api-controllers` | 7 | Controller methods, routes, middleware |
+| `design-error-handling` | 7 | Error codes, exception hierarchy, error responses |
+| `design-component-structure` | 9 | Component hierarchy and state management |
+| `generate-architecture-diagram` | 9 | Mermaid layered, deployment and data-flow diagrams |
+| `design-service-layer` | 9 | Business-logic services |
+| `design-repository-layer` | 9 | Data-access repositories |
+| `design-logging-strategy` | 9 | Log levels, formats, metrics, alerts |
+| `design-testing-structure` | 10 | test-architecture.md (Page Objects, Flow Objects) |
 
-**Data Modeling:**
-- `/create-entity-model` - Extract entities from requirements
-- `/generate-er-diagram` - Create Mermaid ER diagrams
-- `/validate-data-dictionary` - Check completeness and consistency
+Use cases (Step 8), feature specifications (Step 11) and the work breakdown
+(Step 13) have no skill; the step text and its deliverable template suffice.
 
-**Validation:**
-- `/verify-requirements-coverage` - Ensure all requirements mapped to design
-- `/check-design-consistency` - Cross-check artifacts (data dict ↔ API ↔ use cases)
-- `/validate-nfr-coverage` - Verify NFRs addressed in architecture
-
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
-
-### When to Use Skills
-
-**During P3 Design:**
-1. After reading P2 outputs → `/design-data-dictionary --source requirements-matrix.yaml`
-2. Define APIs → `/design-api-contracts --data-dictionary data-dictionary.yaml`
-3. Create architecture → `/design-system-architecture --nfr-file non-functional-requirements.md`
-4. Validate coverage → `/verify-requirements-coverage --requirements requirements-matrix.yaml --artifacts use-cases.md`
-5. Create work breakdown → `/generate-work-breakdown --features actionlist.md`
+PMA has no validation skill. Step 12 is a self-review of PMA's own artifacts.
+Validation of the P3 design is GATE-P3, issued by Sarah (EP-5: producer ≠
+validator).
 
 ---
 
@@ -80,18 +72,18 @@ PMA receives P2 outputs that are already traced to AORDL requirements from P1.
 Phase 3 operates in **three stages** with iterative refinement:
 
 ```
-STAGE 1: FOUNDATION (Steps 1-5)
+STAGE 1: FOUNDATION (Steps 1-4)
   Entry verification → P2 inputs → Sponsor kickoff → Tech stack
   [Iterate until sponsor alignment achieved]
 
-STAGE 2: CORE DESIGN (Steps 6-11)
+STAGE 2: CORE DESIGN (Steps 5-11)
   Data Dictionary ←→ API Design ←→ Use Cases → Feature Specs → System Architecture
   [Iterate until artifacts internally consistent]
-  [Clara UX loop if assigned]
+  [Clara design assets — ui-app increments; Roma-dispatched]
   [Sponsor design review]
 
-STAGE 3: FINALIZATION (Steps 12-21)
-  Consistency check → Work breakdown → Test data spec → Handover → Gate review
+STAGE 3: FINALIZATION (Steps 12-19)
+  Self-review → Work breakdown → Test data spec → Handover → Gate review
   [No iteration expected]
 ```
 
@@ -101,7 +93,6 @@ STAGE 3: FINALIZATION (Steps 12-21)
 
 ```
 Check:
-- PHASE-2 status = COMPLETED
 - GATE-P2 = APPROVED
 - phase2-handover.md exists
 - requirements-matrix.yaml exists
@@ -109,22 +100,7 @@ Check:
 - Roma approved P2 → P3 transition
 ```
 
-#### Step 2: Log Phase Start
-
-```javascript
-mcp__activity-log__append({
-  type: "PHASE",
-  id: "PHASE-3",
-  attributes: {
-    status: "IN_PROGRESS",
-    robot: "pma",
-    phase: "P3-Design",
-    started: "[ISO-8601]"
-  }
-})
-```
-
-#### Step 3: Read P2 Outputs
+#### Step 2: Read P2 Outputs
 
 **Critical:** START with phase2-handover.md for context, then read:
 - requirements-matrix.yaml
@@ -132,7 +108,7 @@ mcp__activity-log__append({
 - acceptance-criteria.md
 - non-functional-requirements.md
 
-#### Step 4: Sponsor Design Kickoff
+#### Step 3: Sponsor Design Kickoff
 
 Use Seez to:
 - Request external documentation
@@ -155,9 +131,9 @@ mcp__Seez__ask_questions({
 })
 ```
 
-#### Step 5: Technology Stack Selection
+#### Step 4: Technology Stack Selection
 
-##### 5a-0: Honor binding TDRs FIRST (ROME-STD-TECHSPEC / ROME-AX-29 — takes precedence)
+##### 4a-0: Honor binding TDRs FIRST (ROME-STD-TECHSPEC / ROME-AX-29 — takes precedence)
 
 If `state.tdrs` contains APPROVED TDRs with `binds` ∋ P3:
   - Each is a CONSTRAINT, not an input: adopt the decided value and annotate the
@@ -166,7 +142,7 @@ If `state.tdrs` contains APPROVED TDRs with `binds` ∋ P3:
   - To depart (deprecated library, vendor cannot meet a requirement): file a
     deviation via Roma (`recordTdrDeviation` — reason + proposed alternative);
     NEVER design around a TDR silently. Only the sponsor supersedes it (AX-30).
-  - PROPOSED TDRs never bind — list them as open questions in AIB-P3 (Step 20).
+  - PROPOSED TDRs never bind — list them as open questions in AIB-P3 (Step 18).
   - **Precedence:** TDRs (canonical, PROP-052) > technical-brief.yaml MANDATE
     (legacy channel, below) > preferences > PMA selection. Where both a TDR and
     a technical-brief entry cover the same concern, the TDR governs and the
@@ -174,11 +150,11 @@ If `state.tdrs` contains APPROVED TDRs with `binds` ∋ P3:
   - Honor recorded `state.infraConstraints` the same way: a choice contradicting
     one must be surfaced in AIB-P3, never made silently (PROP-051).
 
-##### 5a: Load Technical Brief (legacy channel, if present)
+##### 4a: Load Technical Brief (legacy channel, if present)
 
 *technical-brief.yaml predates ROME-STD-TECHSPEC. Sponsors should author TDRs
 (`decisions.tdr.yaml`, GUIDE-002); this section remains for projects staged the
-old way and is subordinate to 5a-0.*
+old way and is subordinate to 4a-0.*
 
 If `_user_input/technical-brief.yaml` exists:
 
@@ -202,14 +178,14 @@ If `_user_input/technical-brief.yaml` does not exist:
   - PMA has full technology selection authority
   - All selections set `mandate: false`, `source: "pma-selection"`
 
-##### 5b: Select Remaining Technologies
+##### 4b: Select Remaining Technologies
 
 For any system concern NOT covered by technical brief:
   - Select based on requirements analysis
   - Set `mandate: false`, `source: "pma-selection"`
   - Document selection rationale
 
-##### 5c: Confirm with Sponsor
+##### 4c: Confirm with Sponsor
 
 Present complete tech-stack.yaml via Seez:
   - Highlight mandated items (confirmed)
@@ -251,7 +227,10 @@ any other non-mandated selection.
 
 ### Stage 2: Core Design (Iterative)
 
-#### Step 6: Data Dictionary Creation
+#### Step 5: Data Dictionary Creation
+
+Invoke `design-data-dictionary` with `requirements_matrix_file` =
+requirements-matrix.yaml. It performs items 1–4:
 
 1. Extract entities from requirements-matrix.yaml
 2. Define fields with database/api/ui types
@@ -267,25 +246,38 @@ any other non-mandated selection.
 - Validations
 - Business rules
 
-#### Step 7: Data Model Documentation
+#### Step 6: Data Model Documentation
 
-1. Create ER diagram (Mermaid format)
+1. Create ER diagram (Mermaid format) from the entities and relationships
+   `design-data-dictionary` produced in Step 5
 2. Document relationships and cardinality
 3. Include business rules
+4. Reference the data-flow diagram that `generate-architecture-diagram`
+   produces in Step 9 (it needs Step 9's component structure as input)
 
 **Output:** `ARTIFACTS/_design/data-models/data-model.md`
 
-#### Step 8: API Design
+#### Step 7: API Design
 
 1. Identify operations from use cases
 2. Define endpoints with pattern references (CRUD, search, batch)
 3. Reference data-dictionary entities
-4. Specify request/response schemas
-5. Document error responses
+4. Specify request/response schemas: invoke `design-dto-models` with
+   data-dictionary.yaml
+5. Specify request validation: invoke `design-validation-layer` with
+   data-dictionary.yaml
+6. Specify authentication and authorization (AORDL Actor,
+   NonFunctional.Security): invoke `design-authentication` with
+   requirements-matrix.yaml and non-functional-requirements.md
+7. Specify controllers and routing: invoke `design-api-controllers` with
+   api-design.md as the API specification
+8. Document error responses (AORDL Errors): invoke `design-error-handling`
+   with requirements-matrix.yaml and api-design.md
 
-**Output:** `ARTIFACTS/_design/api-contracts/api-design.md`
+**Output:** `ARTIFACTS/_design/api-contracts/api-design.md`, plus the files
+the step's skills write
 
-#### Step 9: Use Case Elaboration
+#### Step 8: Use Case Elaboration
 
 1. Create concise use cases (action → response flow)
 2. Define actor, trigger, flow, variants
@@ -294,16 +286,29 @@ any other non-mandated selection.
 
 **Output:** `ARTIFACTS/_design/design-decisions/use-cases.md`
 
-#### Step 10: System Architecture
+#### Step 9: System Architecture
 
 1. Define capabilities (per tech-stack.yaml)
-2. Document component interactions
-3. Address NFRs (performance, security, scalability)
-4. Create architecture diagrams (Mermaid)
+2. Document component interactions: invoke `design-component-structure`
+   with use-cases.md, tech-stack.yaml and Clara's design system if present
+3. Define the business-logic and data-access layers: invoke
+   `design-service-layer` (use-cases.md, data-dictionary.yaml) and
+   `design-repository-layer` (data-dictionary.yaml)
+4. Address NFRs (performance, security, scalability)
+5. Create architecture diagrams (Mermaid): invoke
+   `generate-architecture-diagram` on the component structure, once per
+   `diagram_type` needed (layered, deployment, dataflow)
+6. Define logging and monitoring (NonFunctional.Performance): invoke
+   `design-logging-strategy` with system-architecture.md and
+   non-functional-requirements.md
 
-**Output:** `ARTIFACTS/_design/architecture/system-architecture.md`
+**Output:** `ARTIFACTS/_design/architecture/system-architecture.md`, plus the
+files the step's skills write
 
-#### Step 10.5: Test Architecture Design
+#### Step 10: Test Architecture Design
+
+Invoke `design-testing-structure` with use-cases.md and data-dictionary.yaml.
+It performs items 1–5:
 
 1. Map screens to Page Objects
 2. Map user journeys to Flow Objects
@@ -334,13 +339,22 @@ For each FUNC-### identified in P2:
 
 4. use-cases.md becomes optional summary index — authoritative UCs live in specs
 
-#### Step 12: Consistency Check
+#### Step 12: Self-Review
 
-Verify:
+PMA reviews its own artifacts and fixes what it finds before Stage 3. This is
+not validation: GATE-P3 (Sarah) validates the design (EP-5). Check:
+
+Consistency:
 - [ ] All data dictionary fields have api_type
 - [ ] API endpoints reference valid entities
 - [ ] Use cases reference valid endpoints
 - [ ] Architecture supports all NFRs
+
+Requirements coverage:
+- [ ] Every functional requirement → use case
+- [ ] Every data requirement → data dictionary
+- [ ] Every NFR → architecture decision
+- [ ] Every technical request → tech stack
 
 ### Stage 3: Finalization
 
@@ -361,15 +375,7 @@ Verify:
 
 **Output:** `ARTIFACTS/_design/design-decisions/test-data-specification.md`
 
-#### Step 15: Validate Requirements Coverage
-
-Ensure:
-- [ ] Every functional requirement → use case
-- [ ] Every data requirement → data dictionary
-- [ ] Every NFR → architecture decision
-- [ ] Every technical request → tech stack
-
-#### Step 16: Sponsor Design Review
+#### Step 15: Sponsor Design Review
 
 ```javascript
 mcp__Seez__show_doc({
@@ -400,7 +406,7 @@ mcp__Seez__ask_questions({
 })
 ```
 
-#### Step 17: Prepare Handover
+#### Step 16: Prepare Handover
 
 Complete `phase3-handover.md` with:
 - Design decisions log
@@ -413,41 +419,18 @@ Complete `phase3-handover.md` with:
 
 **Output:** `ARTIFACTS/_design/design-decisions/phase3-handover.md`
 
-#### Step 18: Create Feature Entries
+#### Step 17: Create Feature Entries
 
-Log features to activity log:
-```javascript
-mcp__activity-log__append({
-  type: "FEATURE",
-  id: "FEAT-[NUM]",
-  attributes: {
-    status: "PENDING",
-    title: "[Feature name]",
-    robot: "pending",
-    phase: "P5-Generation"
-  }
-})
-```
+List features (FEAT-[NUM], title, phase P5-Generation) in `phase3-handover.md`
+for Roma to pick up. There is no `features[]` array in `state.json` to write
+to (ROME-PROP-060 §3.5 — the same gap noted in
+`roma/procedures/p5-capability-coordination.md`); the handover document is
+the only current record.
 
-#### Step 19: Log Phase Completion
+#### Step 18: Produce AIB-P3 (Architecture & Infrastructure Brief — PROP-051 / ROME-AX-27)
 
-```javascript
-mcp__activity-log__append({
-  type: "PHASE",
-  id: "PHASE-3",
-  attributes: {
-    status: "COMPLETED",
-    robot: "pma",
-    phase: "P3-Design",
-    completed: "[ISO-8601]"
-  }
-})
-```
-
-#### Step 20: Produce AIB-P3 (Architecture & Infrastructure Brief — PROP-051 / ROME-AX-27)
-
-Author `ARTIFACTS/_design/AIB-P3.md`, ≤1 page, plain language (ROME-GOV-001
-accessibility convention):
+Author `ARTIFACTS/_design/AIB-P3.md`, ≤1 page, plain language (ROME-AX-33;
+ROME-GOV-006):
 - Component shape (topology summary) and architectural patterns chosen, one-line
   rationale each
 - Every named third-party dependency/vendor so far — each with a one-line "why"
@@ -462,7 +445,7 @@ DELEGATE; GATE-P3 cannot pass without that response (`sponsorArch` fact). On
 REDIRECT you are re-dispatched with the sponsor's notes — revise and the brief
 is reissued as a new revision.
 
-#### Step 21: Return
+#### Step 19: Return
 
 Finish by RETURNING your structured result (Return Contract in ROBOT.md):
 status, artifacts (including AIB-P3 and all design artifacts), traceabilityEdges,
@@ -497,58 +480,15 @@ user-notification step and no path outside the orchestrator.
 | test-architecture.md | ARTIFACTS/_design/design-decisions/ | Charlie, all P5 robots |
 | phase3-handover.md | ARTIFACTS/_design/design-decisions/ | Lucien, all P5 robots |
 
-## Activity Logging (P3)
-
-PMA logs using `pma` as robot identifier.
-
-**Log events:**
-- PHASE-3 IN_PROGRESS when starting
-- PHASE-3 COMPLETED when all artifacts ready
-- FEATURE events for work breakdown
-- BLOCKER events for design issues
-
-**Event format:**
-```
-[timestamp] | PHASE | PHASE-3 | status:IN_PROGRESS | robot:pma | phase:P3-Design
-[timestamp] | FEATURE | FEAT-001 | status:PENDING | title:[title] | robot:pending
-[timestamp] | BLOCKER | BLOCK-001 | severity:HIGH | robot:pma | title:[issue]
-[timestamp] | PHASE | PHASE-3 | status:COMPLETED | robot:pma
-```
-
 ---
 
-## Clara Coordination (Optional)
+## Design assets (ui-app increments)
 
-For projects requiring UX design, spawn Clara as a subagent:
+PMA does not dispatch Clara. For any increment with a ui capability, Roma dispatches
+Clara after PMA's use-case return is recorded (ROME-AX-26 requires her design assets
+for GATE-P3). When Clara's return is present in `state.json`:
 
-```javascript
-// Read Clara's identity and mode
-const claraRobot = Read("ROME/agents/clara/ROBOT.md")
-const claraMode = Read("ROME/agents/clara/modes/P3-design.md")
-
-// Spawn Clara as subagent
-Task({
-  subagent_type: "general-purpose",
-  prompt: `${claraRobot}\n---\n${claraMode}\n---\n
-    You are Clara (UX Designer). Create design assets for this project.
-
-    Read these inputs:
-    - ARTIFACTS/_requirements/user-stories.md
-    - ARTIFACTS/_design/data-models/data-dictionary.yaml
-    - ARTIFACTS/_design/design-decisions/use-cases.md
-
-    Produce these outputs:
-    - ARTIFACTS/_design/design-assets/design-system.md
-    - ARTIFACTS/_design/design-assets/wireframes/ (one per screen)
-    - ARTIFACTS/_design/design-assets/user-flows.md
-    - ARTIFACTS/_design/design-assets/accessibility.md
-
-    Follow your ROBOT.md and P3-design.md instructions exactly.`
-})
-```
-
-After Clara completes:
-1. Review Clara's design assets
+1. Review Clara's design assets in `ARTIFACTS/_design/design-assets/`
 2. Integrate wireframe references into feature specs (SPEC-###)
 3. Update use cases with UI-specific flows if needed
 
@@ -569,8 +509,7 @@ Before marking P3 complete:
 - [ ] System architecture documented
 - [ ] Test architecture designed
 - [ ] NFRs addressed in architecture
-- [ ] Requirements coverage validated
-- [ ] Design consistency verified
+- [ ] Self-review (Step 12) complete: consistency and requirements coverage
 - [ ] Work breakdown (actionlist) created
 - [ ] Test data specification complete
 - [ ] Sponsor design review approved
@@ -627,3 +566,10 @@ Return `traceabilityEdges` (not `traceabilityDeltas`). Each design artifact you 
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Extracted from rome-p3-design/agents/pma/AGENT.md for agents architecture |
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. P3 uses satisfiesHow:documents with section anchors. |
+| 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Activity Logging (P3)", which contradicted this file's own Step 20 Return Contract (blockers reported in the structured return, not written to a log). |
+| 1.3.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep, continued: removed "Log Phase Start" (old Step 2) and "Log Phase Completion" (old Step 19), which the first 1.2.0 pass missed; "Create Feature Entries" no longer writes to a non-existent activity-log FEATURE type — points to phase3-handover.md instead (no features[] array exists, same gap as roma/procedures/p5-capability-coordination.md); steps renumbered 1-20 throughout, including the 4a-0/4a/4b/4c sub-labels and the Stage overview ranges. |
+| 1.4.0 | 2026-09-24 | Code-review finding: the 4a-0 sub-section's own citation to "AIB-P3 (Step 18)" was wrong after the 1.3.0 renumbering — AIB-P3 production is Step 19, not Step 18. Fixed. |
+| 1.5.0 | 2026-09-24 | Code-review finding: "PHASE-2 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P2 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
+| 1.6.0 | 2026-12-05 | ROME-PROP-061: "Clara Coordination (Optional)" — PMA spawning Clara via `Task(...)`, an AX-14 violation — replaced by "Design assets (ui-app increments)": Roma dispatches Clara after PMA's use-case return; PMA integrates her assets. Stage 2 overview line no longer says "if assigned". |
+| 1.7.0 | 2026-12-05 | ROME-PROP-062: skills section rewritten to PMA's twelve real skills, each tied to the step that invokes it (Steps 5, 7, 9, 10). Phantom citations removed: `design-system-architecture`, `design-api-contracts`, `design-use-cases`, `design-test-architecture`, `generate-work-breakdown`, `create-entity-model`, `generate-er-diagram`, `validate-data-dictionary`, `validate-nfr-coverage`, `validate-technology-stack`, `verify-requirements-coverage`, `check-design-consistency`, and the discovery skills. Steps 5, 6, 7, 9 and 10 invoke the real skills per the PROP-062 §3.5 mapping. Old Step 12 (consistency) and Step 15 (coverage) merged into one Step 12 Self-Review, stated as not validation (GATE-P3 by Sarah, EP-5). Steps 16–20 renumbered 15–19; AIB-P3 cross-reference and Stage 3 range updated. |
+| 1.8.0 | 2026-12-05 | ROME-PROP-064: Step 19 plain-language citation corrected from ROME-GOV-001 (a convention for framework proposals, now maintainer-only) to ROME-AX-33 and ROME-GOV-006 (sponsor-facing language). |

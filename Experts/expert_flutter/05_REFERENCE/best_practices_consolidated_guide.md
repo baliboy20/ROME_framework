@@ -39,10 +39,10 @@ Use this checklist for EVERY new feature:
 ### Phase 3: Data Layer
 - [ ] Implement repository with `Result<T>` return types
 - [ ] Create data sources (remote + local if needed)
-- [ ] Use native `parse_server_sdk_flutter` (NOT custom wrapper)
-- [ ] Add JSON validation for all Parse responses
+- [ ] Use the backend client the project's P3 design and TDRs specify
+- [ ] Add JSON validation for all backend API responses
 - [ ] Convert exceptions to Result in repositories
-- [ ] See: [Error Handling](../01_CORE/error_handling_patterns_expert.md), [Parse Integration](../03_INTEGRATIONS/parse_flutter_integration_patterns.md)
+- [ ] See: [Error Handling](../01_CORE/error_handling_patterns_expert.md), [Anti-Patterns - JSON Validation](../01_CORE/antipatterns_and_approved_libraries_expert.md#210-json-validation)
 
 ### Phase 4: Presentation Layer
 - [ ] Create BLoC with sealed state classes
@@ -83,18 +83,17 @@ Use this checklist for EVERY new feature:
 - ✅ Use sealed classes for states with variants
 - ✅ Use enums for simple status/constant values
 - ✅ Keep entities immutable (const constructors)
-- ✅ Validate all Parse Server JSON responses
-- ✅ Use native packages (parse_server_sdk_flutter, go_router)
+- ✅ Validate all backend API JSON responses
+- ✅ Use native packages (go_router)
 
 **Full Details**: [Frontend DDD Architecture](../01_CORE/frontend_ddd_architecture_expert.md)
 
 ### ❌ DON'Ts
-- ❌ DON'T create custom ParseApiClient wrapper
 - ❌ DON'T use dartz for error handling (use sealed classes)
 - ❌ DON'T put business logic in widgets
 - ❌ DON'T throw exceptions from repositories
 - ❌ DON'T mix navigation libraries (use GoRouter only)
-- ❌ DON'T skip JSON validation for Parse responses
+- ❌ DON'T skip JSON validation for backend API responses
 - ❌ DON'T use GetX or Provider (use BLoC)
 
 **Full List**: [Anti-Patterns Guide](../01_CORE/antipatterns_and_approved_libraries_expert.md)
@@ -177,25 +176,20 @@ final state = switch (result) {
 
 ## 🔌 Backend Integration Quick Reference
 
-### Parse Server Rules
-- ✅ Use `parse_server_sdk_flutter` package directly
+### Backend Client Rules
+- ✅ Use the backend client the project's P3 design and TDRs specify
 - ✅ Validate JSON responses with `json_validation`
 - ✅ Set timeouts: 5s (fast), 30s (normal), 60s (slow)
-- ❌ DON'T create custom HTTP wrapper
 
 ### Query Pattern
 ```dart
-final queryBuilder = QueryBuilder<ParseObject>(ParseObject('Product'))
-  ..whereEqualTo('category', 'cakes')
-  ..orderByDescending('createdAt');
-
-final response = await queryBuilder.query().timeout(
-  TimeoutConstants.fastOperation,
-);
+final response = await client
+    .get(Uri.parse('$baseUrl/products?category=cakes'))
+    .timeout(TimeoutConstants.fastOperation);
 ```
 
 **Full Guides**:
-- [Parse Integration](../03_INTEGRATIONS/parse_flutter_integration_patterns.md)
+- [Anti-Patterns - JSON Validation](../01_CORE/antipatterns_and_approved_libraries_expert.md#210-json-validation)
 - [Timeout Strategy](../02_PATTERNS/timeout_strategy_guide.md)
 
 ---
@@ -291,12 +285,10 @@ context.pushNamed('productDetail', pathParameters: {'id': '123'});
 **Example**: [Frontend DDD Architecture - Product Catalog Example](frontend_ddd_architecture_expert.md#example-product-catalog-feature)
 
 ### Implementing Authentication
-1. **Parse Integration**: Use native Parse auth methods
+1. **Backend auth**: Use the authentication flow the project's P3 design and TDRs specify
 2. **State**: AuthBloc with Authenticated/Unauthenticated states
 3. **Routing**: Add auth guards to protected routes
-4. **Storage**: Store session with Parse SDK
-
-**Example**: [Parse Integration - Auth Section](parse_flutter_integration_patterns.md#2-authentication-patterns)
+4. **Storage**: Store the session as the project's P3 design specifies
 
 ### Implementing Payment Flow
 1. **Integration**: Stripe payment intent
@@ -342,8 +334,7 @@ context.pushNamed('productDetail', pathParameters: {'id': '123'});
 ### Day 2-3: Deep Dives
 1. [Error Handling Patterns](../01_CORE/error_handling_patterns_expert.md)
 2. [BLoC Event Naming](../01_CORE/bloc_event_naming_convention_guide.md)
-3. [Parse Integration](../03_INTEGRATIONS/parse_flutter_integration_patterns.md)
-4. [Routing Patterns](../02_PATTERNS/routing_patterns_expert.md)
+3. [Routing Patterns](../02_PATTERNS/routing_patterns_expert.md)
 
 ### Week 1: Reference as Needed
 - [Sealed vs Enums](../02_PATTERNS/sealed_classes_vs_enums_guide.md)
@@ -363,7 +354,6 @@ For specific topics:
 - State: [BLoC Events](../01_CORE/bloc_event_naming_convention_guide.md)
 - Errors: [Error Handling](../01_CORE/error_handling_patterns_expert.md)
 - Routing: [GoRouter Patterns](../02_PATTERNS/routing_patterns_expert.md)
-- Backend: [Parse Integration](../03_INTEGRATIONS/parse_flutter_integration_patterns.md)
 - Types: [Sealed vs Enums](../02_PATTERNS/sealed_classes_vs_enums_guide.md)
 - Validation: [Input Validators](input_validators_consolidation_guide.md)
 - Timeouts: [Timeout Strategy](../02_PATTERNS/timeout_strategy_guide.md)

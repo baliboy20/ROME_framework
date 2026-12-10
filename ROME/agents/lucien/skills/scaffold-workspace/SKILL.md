@@ -75,7 +75,6 @@ Returns:
      - Lint config (.eslintrc, .prettierrc)
      - Test config (jest.config.js, pytest.ini)
      - Environment files (.env.example, .env.development)
-   - Log workspace creation to activity log
 4. Return scaffolding summary
 
 ## Created Structure
@@ -93,11 +92,10 @@ SOURCE/[workspace]/
 
 ## Notes
 
-- Integrates with Lucien's workspace scaffolding workflow (Step 5)
+- Integrates with Lucien's workspace scaffolding workflow (Step 4)
 - Does NOT create internal directory structure - P5 robots own their layouts
 - Installs dependencies specified in tech-stack.yaml
 - Creates only root-level configuration files
-- Logs each workspace creation to activity log
 
 ## Related Skills
 

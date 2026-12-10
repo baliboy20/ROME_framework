@@ -1,548 +1,285 @@
 /**
- * /validate-aordl skill
+ * AORDL validator (Node) — one of the two implementations run in tandem to
+ * record the `aordl` fact (ROME-AX-08, ROME-AX-43). Not a role skill: PROP-062
+ * deleted the skill copies. The Go implementation is lib/aordl-parser-go/.
  *
- * Validates AORDL requirement files according to STRICT, GUIDED, or PERMISSIVE modes.
+ * Contract: docs/standards/aordl-standard.md §8 (finding codes AORDL-001…021,
+ * canonical report, CLI). Rule values: lib/registry/validate-aordl.yaml.
+ * Conformance: lib/aordl-parser/conformance/ (both implementations must pass).
  *
- * Validation includes:
- * - All 13 required fields present
- * - ID format (REQ-###)
- * - Actor is specific role (not generic "user")
- * - Intent uses approved verb + business object
- * - No UI language (click, button, screen)
- * - No technical jargon (POST, SQL, endpoint)
- * - No compound intents
- * - Invariants are domain truths
- * - Errors have condition and message
- * - Outcomes are observable
- *
- * Version: 1.0.0
+ * Version: 2.0.0 (ROME-PROP-063)
  */
 
 const fs = require('fs');
 const path = require('path');
 const yaml = require('js-yaml');
 
-// Load validation rules from manifest
-const manifestPath = path.join(__dirname, '../registry/validate-aordl.yaml');
-const manifest = yaml.load(fs.readFileSync(manifestPath, 'utf8'));
+const DEFAULT_RULES = path.join(__dirname, '../registry/validate-aordl.yaml');
 
-const REQUIRED_FIELDS = manifest.required_fields;
-const UI_KEYWORDS = manifest.anti_patterns.ui_keywords;
-const TECHNICAL_KEYWORDS = manifest.anti_patterns.technical_keywords;
-const GENERIC_ACTORS = manifest.anti_patterns.generic_actors;
-const AMBIGUOUS_VERBS = manifest.anti_patterns.ambiguous_verbs;
-const APPROVED_VERBS = manifest.approved_verbs;
-const ID_PATTERN = new RegExp(manifest.id_pattern);
+// YAML 1.2 core schema (aordl-standard §8.1). js-yaml's CORE_SCHEMA also reads
+// 0b… as a binary integer, which YAML 1.2 core does not define; such a scalar is
+// a string. Found by the first tandem divergence (corpus case 021-neg-binary-like).
+const CORE_INT = yaml.CORE_SCHEMA.compiledImplicit.find(t => t.tag === 'tag:yaml.org,2002:int');
+const INT_12 = new yaml.Type('tag:yaml.org,2002:int', {
+  kind: 'scalar',
+  resolve: d => d !== null && !/^[-+]?0b/.test(d) && CORE_INT.resolve(d),
+  construct: CORE_INT.construct, predicate: CORE_INT.predicate,
+});
+const YAML_SCHEMA = yaml.CORE_SCHEMA.extend({ implicit: [INT_12] });
 
-// Whitelisted business-appropriate terms that contain technical keywords
-const BUSINESS_WHITELISTED_TERMS = [
-  'api-token',
-  'api token',
-  'api authentication',
-  'api requests',
-  'api servers',
-  'api access',
-  'JSON format',
-  'JSON file',
-  'JSON data',
-  'JSON schema',
-  'JSON, CSV, PDF',  // Format enumeration
-  'CSV format',
-  'PDF format',
-  'delete task',
-  'delete team-member',
-  'delete webhook',
-  'delete api-token',
-  'soft delete',
-  'deleted',
-  'deletion',
-  'hard delete'
-];
+function loadRules(file = DEFAULT_RULES) {
+  const m = yaml.load(fs.readFileSync(file, 'utf8'));
+  return {
+    idPattern: new RegExp(m.id_pattern),
+    required: m.required_fields,
+    verbs: m.approved_verbs,
+    ui: m.anti_patterns.ui_keywords,
+    tech: m.anti_patterns.technical_keywords,
+    generic: m.anti_patterns.generic_actors,
+    ambiguous: m.anti_patterns.ambiguous_verbs,
+    copilotModes: m.copilot_modes,
+    apFields: m.anti_pattern_fields,
+    whitelist: m.business_whitelist,
+    invTerms: m.implementation_invariant_terms,
+    vagueTerms: m.vague_outcome_terms,
+  };
+}
+
+// §8.6 legacy rule names, kept on every finding for older readers.
+const RULE = {
+  'AORDL-001': 'REQUIRED_FIELDS', 'AORDL-002': 'ID_FORMAT', 'AORDL-003': 'GENERIC_ACTOR',
+  'AORDL-004': 'ACTOR_CAPITALIZATION', 'AORDL-005': 'INTENT_FORMAT', 'AORDL-006': 'AMBIGUOUS_VERB',
+  'AORDL-007': 'UNAPPROVED_VERB', 'AORDL-008': 'COMPOUND_INTENT', 'AORDL-009': 'UI_LANGUAGE_IN_INTENT',
+  'AORDL-010': 'UI_LANGUAGE', 'AORDL-011': 'TECHNICAL_JARGON', 'AORDL-012': 'EMPTY_INVARIANTS',
+  'AORDL-013': 'IMPLEMENTATION_INVARIANT', 'AORDL-014': 'NO_ERRORS', 'AORDL-015': 'ERROR_MISSING_CONDITION',
+  'AORDL-016': 'ERROR_MISSING_MESSAGE', 'AORDL-017': 'EMPTY_OUTCOMES', 'AORDL-018': 'VAGUE_OUTCOME',
+  'AORDL-019': 'INVALID_COPILOT_MODE', 'AORDL-020': 'UNPARSEABLE', 'AORDL-021': 'FIELD_TYPE',
+};
+const SEVERITY = { 'AORDL-004': 'WARN', 'AORDL-007': 'WARN', 'AORDL-012': 'WARN', 'AORDL-013': 'WARN', 'AORDL-014': 'WARN', 'AORDL-018': 'WARN' };
+
+const isMap = v => v !== null && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Date);
+const usable = v => typeof v === 'string' && v.length > 0;
+const truthy = v => v !== undefined && v !== null && v !== false && v !== 0 && v !== '';
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const lower = s => s.toLowerCase();
+const substr = (t, k) => lower(t).includes(lower(k));
+const WORD = /[A-Za-z0-9_]/;
+function wordMatch(t, k) {
+  const T = lower(t), K = lower(k);
+  for (let i = T.indexOf(K); i !== -1; i = T.indexOf(K, i + 1)) {
+    const before = i > 0 ? T[i - 1] : '';
+    const after = T[i + K.length] || '';
+    if (!WORD.test(before) && !WORD.test(after)) return true;
+  }
+  return false;
+}
+/** §8.1 "strings of a field": string scalars and string mapping keys at any depth. */
+function stringsOf(v, out = []) {
+  if (typeof v === 'string') out.push(v);
+  else if (Array.isArray(v)) v.forEach(x => stringsOf(x, out));
+  else if (isMap(v)) for (const k of Object.keys(v)) { out.push(k); stringsOf(v[k], out); }
+  return out;
+}
+
+/** §8.1: an alias that refers to its own ancestor makes the file unparseable. */
+function hasCycle(v, stack = new Set()) {
+  if (v === null || typeof v !== 'object') return false;
+  if (stack.has(v)) return true;
+  stack.add(v);
+  const kids = Array.isArray(v) ? v : Object.values(v);
+  for (const k of kids) if (hasCycle(k, stack)) return true;
+  stack.delete(v);
+  return false;
+}
+
+/** Parse a file per §8.1. Returns { doc } or { error }. */
+function parseFile(file) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return { error: `cannot read: ${e.message}` }; }
+  let doc;
+  try { doc = yaml.load(text, { schema: YAML_SCHEMA }); } catch (e) { return { error: `not valid YAML: ${e.message.split('\n')[0]}` }; }
+  if (!isMap(doc)) return { error: 'root is not a mapping' };
+  if (hasCycle(doc)) return { error: 'recursive alias (a node contains itself)' };
+  return { doc };
+}
+
+/** Apply every §8.2 rule to a parsed document. Returns raw findings (unsorted). */
+function validateDoc(doc, R) {
+  const f = [];
+  const add = (code, p, message) => f.push({ code, path: p, severity: SEVERITY[code] || 'ERROR', message });
+
+  for (const field of R.required) if (!has(doc, field)) add('AORDL-001', `/${field}`, `Missing required field: ${field}`);
+
+  const scalarOk = field => {
+    if (!has(doc, field) || doc[field] === null) return false;
+    if (typeof doc[field] !== 'string') { add('AORDL-021', `/${field}`, `${field} must be a string`); return false; }
+    return doc[field].length > 0;
+  };
+
+  if (scalarOk('ID') && !R.idPattern.test(doc.ID))
+    add('AORDL-002', '/ID', `ID must be REQ- plus an optional subject prefix and a number (e.g. REQ-001, REQ-NOTIF11). Got: ${doc.ID}`);
+
+  if (scalarOk('Actor')) {
+    const a = doc.Actor;
+    if (R.generic.includes(lower(a))) add('AORDL-003', '/Actor', `Actor cannot be generic "${a}"; name a specific role`);
+    const first = String.fromCodePoint(a.codePointAt(0));
+    if (first !== first.toUpperCase()) add('AORDL-004', '/Actor', 'Actor should be capitalized (e.g. ProjectManager)');
+  }
+
+  if (scalarOk('Intent')) {
+    const intent = lower(doc.Intent).trim();
+    const words = intent.split(/\s+/).filter(Boolean);
+    if (words.length < 2) {
+      add('AORDL-005', '/Intent', 'Intent must be "<verb> <business-object>"');
+    } else {
+      const verb = words[0];
+      if (!R.verbs.includes(verb)) {
+        if (R.ambiguous.includes(verb)) add('AORDL-006', '/Intent', `Ambiguous verb "${verb}"`);
+        else add('AORDL-007', '/Intent', `Verb "${verb}" not in approved list`);
+      }
+      if (words.filter(w => R.verbs.includes(w)).length > 1) add('AORDL-008', '/Intent', 'Compound intent: more than one approved verb');
+      for (const k of R.ui) if (intent.includes(lower(k))) add('AORDL-009', '/Intent', `Intent contains UI language "${k}"`);
+    }
+  }
+
+  for (const field of R.apFields) {
+    if (!has(doc, field)) continue;
+    const strs = stringsOf(doc[field]);
+    for (const k of R.ui) if (strs.some(t => wordMatch(t, k))) add('AORDL-010', `/${field}`, `UI language "${k}"`);
+    const white = strs.some(t => R.whitelist.some(w => substr(t, w)));
+    if (!white) for (const k of R.tech) if (strs.some(t => wordMatch(t, k))) add('AORDL-011', `/${field}`, `Technical jargon "${k}"`);
+  }
+
+  if (Array.isArray(doc.Invariants)) {
+    if (doc.Invariants.length === 0) add('AORDL-012', '/Invariants', 'Invariants list is empty');
+    doc.Invariants.forEach((x, i) => {
+      if (typeof x === 'string' && R.invTerms.some(t => substr(x, t))) add('AORDL-013', `/Invariants/${i}`, 'Invariant may be implementation-specific');
+    });
+  }
+
+  if (Array.isArray(doc.Errors)) {
+    if (doc.Errors.length === 0) add('AORDL-014', '/Errors', 'No error conditions defined');
+    doc.Errors.forEach((x, i) => {
+      const m = isMap(x);
+      if (!m || !(truthy(x.error) || truthy(x.condition))) add('AORDL-015', `/Errors/${i}`, `Error #${i + 1} has no "error" or "condition"`);
+      if (!m || !truthy(x.message)) add('AORDL-016', `/Errors/${i}`, `Error #${i + 1} has no "message"`);
+    });
+  }
+
+  if (Array.isArray(doc.Outcomes)) {
+    if (doc.Outcomes.length === 0) add('AORDL-017', '/Outcomes', 'Outcomes list is empty');
+    doc.Outcomes.forEach((x, i) => {
+      if (typeof x === 'string' && R.vagueTerms.some(t => substr(x, t))) add('AORDL-018', `/Outcomes/${i}`, 'Outcome may be vague');
+    });
+  }
+
+  if (scalarOk('CopilotMode') && !R.copilotModes.includes(doc.CopilotMode))
+    add('AORDL-019', '/CopilotMode', `CopilotMode must be one of ${R.copilotModes.join(', ')}`);
+
+  return f;
+}
+
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+/** §8.4: dedupe by (code, path, severity) and sort by path, code, severity (bytes). */
+function canonicalFindings(raw) {
+  const seen = new Map();
+  for (const x of raw) { const k = `${x.path}\u0000${x.code}\u0000${x.severity}`; if (!seen.has(k)) seen.set(k, x); }
+  return [...seen.values()].sort((a, b) =>
+    cmpBytes(a.path, b.path) || cmp(a.code, b.code) || cmp(a.severity, b.severity));
+}
+// Buffer comparison for byte order.
+function cmpBytes(a, b) { return Buffer.compare(Buffer.from(a), Buffer.from(b)); }
+
+/** Validate one file → canonical report (§8.4). */
+function validateFile(file, mode = 'STRICT', rules = loadRules()) {
+  const parsed = parseFile(file);
+  const raw = parsed.error
+    ? [{ code: 'AORDL-020', path: '', severity: 'ERROR', message: parsed.error }]
+    : validateDoc(parsed.doc, rules);
+  const findings = canonicalFindings(raw).map(x => ({ code: x.code, path: x.path, severity: x.severity, message: x.message }));
+  const pass = mode === 'PERMISSIVE' || !findings.some(x => x.severity === 'ERROR');
+  return { file, mode, pass, findings, _doc: parsed.doc };
+}
 
 class ValidateAORDL {
+  /**
+   * In-process API kept from v1 (aordl-standard §6). Returns the v1 shape plus
+   * `findings` (canonical). Unparseable files return status FAIL (no throw).
+   */
   static async execute(params, executionId) {
-    const { requirement_file, mode = 'STRICT', output_report = null } = params;
-
-    const violations = [];
-    const warnings = [];
-
-    try {
-      // Load requirement file
-      const requirementContent = fs.readFileSync(requirement_file, 'utf8');
-      const requirement = yaml.load(requirementContent);
-
-      // Validation checks
-      this.validateRequiredFields(requirement, violations);
-      this.validateID(requirement, violations);
-      this.validateActor(requirement, violations, warnings);
-      this.validateIntent(requirement, violations, warnings);
-      this.validateAntiPatterns(requirement, violations, warnings);
-      this.validateInvariants(requirement, violations, warnings);
-      this.validateErrors(requirement, violations, warnings);
-      this.validateOutcomes(requirement, violations, warnings);
-      this.validateCopilotMode(requirement, violations);
-
-      // Determine overall status based on mode
-      const status = this.determineStatus(violations, warnings, mode);
-
-      // Generate report
-      const report = {
-        requirement_id: requirement.ID || 'UNKNOWN',
-        requirement_file,
-        mode,
-        status,
-        violations,
-        warnings,
-        execution_id: executionId,
-        timestamp: new Date().toISOString()
-      };
-
-      // Write report if requested
-      let report_path = null;
-      if (output_report) {
-        report_path = output_report;
-        fs.writeFileSync(report_path, JSON.stringify(report, null, 2));
-      }
-
-      return {
-        status,
-        violations,
-        warnings,
-        report_path,
-        requirement_id: requirement.ID
-      };
-
-    } catch (error) {
-      throw new Error(`Validation failed: ${error.message}`);
-    }
-  }
-
-  /**
-   * Validate all 13 required fields are present
-   */
-  static validateRequiredFields(requirement, violations) {
-    for (const field of REQUIRED_FIELDS) {
-      if (requirement[field] === undefined) {
-        violations.push({
-          field,
-          violation: `Missing required field: ${field}`,
-          severity: 'ERROR',
-          rule: 'REQUIRED_FIELDS'
-        });
-      }
-    }
-  }
-
-  /**
-   * Validate ID format. Pattern comes from the manifest (never hardcode rule
-   * values here — aordl-standard.md §6). Accepts REQ-001 and REQ-NOTIF11 alike.
-   */
-  static validateID(requirement, violations) {
-    if (requirement.ID) {
-      if (!ID_PATTERN.test(requirement.ID)) {
-        violations.push({
-          field: 'ID',
-          violation: `ID must be REQ- plus an optional subject prefix and a number (e.g. REQ-001 or REQ-NOTIF11). Got: ${requirement.ID}`,
-          severity: 'ERROR',
-          rule: 'ID_FORMAT'
-        });
-      }
-    }
-  }
-
-  /**
-   * Validate Actor is specific role (not generic)
-   */
-  static validateActor(requirement, violations, warnings) {
-    if (requirement.Actor) {
-      const actor = requirement.Actor.toLowerCase();
-
-      // Check for generic actors
-      for (const genericActor of GENERIC_ACTORS) {
-        if (actor === genericActor) {
-          violations.push({
-            field: 'Actor',
-            violation: `Actor cannot be generic "${requirement.Actor}". Use specific role (e.g., ProjectManager, Administrator)`,
-            severity: 'ERROR',
-            rule: 'GENERIC_ACTOR'
-          });
-        }
-      }
-
-      // Warn if actor is not capitalized
-      if (requirement.Actor[0] !== requirement.Actor[0].toUpperCase()) {
-        warnings.push({
-          field: 'Actor',
-          violation: 'Actor should be capitalized (e.g., ProjectManager)',
-          severity: 'WARNING',
-          rule: 'ACTOR_CAPITALIZATION'
-        });
-      }
-    }
-  }
-
-  /**
-   * Validate Intent uses approved verb + business object
-   */
-  static validateIntent(requirement, violations, warnings) {
-    if (requirement.Intent) {
-      const intent = requirement.Intent.toLowerCase().trim();
-      const words = intent.split(/\s+/);
-
-      if (words.length < 2) {
-        violations.push({
-          field: 'Intent',
-          violation: 'Intent must be "<verb> <business-object>" format. Missing business object.',
-          severity: 'ERROR',
-          rule: 'INTENT_FORMAT'
-        });
-        return;
-      }
-
-      const verb = words[0];
-      const businessObject = words.slice(1).join(' ');
-
-      // Check if verb is approved
-      if (!APPROVED_VERBS.includes(verb)) {
-        // Check if it's an ambiguous verb
-        if (AMBIGUOUS_VERBS.includes(verb)) {
-          violations.push({
-            field: 'Intent',
-            violation: `Ambiguous verb "${verb}". Use specific verb (create, update, delete, etc.)`,
-            severity: 'ERROR',
-            rule: 'AMBIGUOUS_VERB'
-          });
-        } else {
-          warnings.push({
-            field: 'Intent',
-            violation: `Verb "${verb}" not in approved list. Approved: ${APPROVED_VERBS.join(', ')}`,
-            severity: 'WARNING',
-            rule: 'UNAPPROVED_VERB'
-          });
-        }
-      }
-
-      // Check for compound intents (multiple verbs)
-      const verbsFound = words.filter(word => APPROVED_VERBS.includes(word));
-      if (verbsFound.length > 1) {
-        violations.push({
-          field: 'Intent',
-          violation: `Compound intent detected (multiple verbs: ${verbsFound.join(', ')}). Use single atomic intent.`,
-          severity: 'ERROR',
-          rule: 'COMPOUND_INTENT'
-        });
-      }
-
-      // Check for UI language in intent
-      for (const uiKeyword of UI_KEYWORDS) {
-        if (intent.includes(uiKeyword)) {
-          violations.push({
-            field: 'Intent',
-            violation: `Intent contains UI language: "${uiKeyword}". Use business intent, not UI action.`,
-            severity: 'ERROR',
-            rule: 'UI_LANGUAGE_IN_INTENT'
-          });
-        }
-      }
-    }
-  }
-
-  /**
-   * Check if content is whitelisted (contains business-appropriate terms)
-   */
-  static isWhitelisted(content) {
-    const contentLower = content.toLowerCase();
-    return BUSINESS_WHITELISTED_TERMS.some(term => contentLower.includes(term.toLowerCase()));
-  }
-
-  /**
-   * Validate anti-patterns across all fields
-   */
-  static validateAntiPatterns(requirement, violations, warnings) {
-    const fieldsToCheck = [
-      'Intent',
-      'Preconditions',
-      'Conditions',
-      'Postconditions',
-      'Outcomes',
-      'Invariants'
-    ];
-
-    for (const field of fieldsToCheck) {
-      if (requirement[field]) {
-        const originalContent = JSON.stringify(requirement[field]);
-        const content = originalContent.toLowerCase();
-
-        // Skip technical jargon check if content contains whitelisted business terms
-        const isWhitelisted = this.isWhitelisted(originalContent);
-
-        // Check for UI language (whole word match)
-        for (const uiKeyword of UI_KEYWORDS) {
-          const regex = new RegExp(`\\b${uiKeyword}\\b`, 'i');
-          if (regex.test(content)) {
-            violations.push({
-              field,
-              violation: `Contains UI language: "${uiKeyword}". Describe business logic, not UI.`,
-              severity: 'ERROR',
-              rule: 'UI_LANGUAGE'
-            });
-          }
-        }
-
-        // Check for technical jargon (whole word match) - skip if whitelisted
-        if (!isWhitelisted) {
-          for (const techKeyword of TECHNICAL_KEYWORDS) {
-            const regex = new RegExp(`\\b${techKeyword}\\b`, 'i');
-            if (regex.test(content)) {
-              violations.push({
-                field,
-                violation: `Contains technical jargon: "${techKeyword}". Use business language.`,
-                severity: 'ERROR',
-                rule: 'TECHNICAL_JARGON'
-              });
-            }
-          }
-        }
-      }
-    }
-  }
-
-  /**
-   * Validate Invariants are domain truths
-   */
-  static validateInvariants(requirement, violations, warnings) {
-    if (requirement.Invariants && Array.isArray(requirement.Invariants)) {
-      if (requirement.Invariants.length === 0) {
-        warnings.push({
-          field: 'Invariants',
-          violation: 'Invariants list is empty. Consider adding business rules.',
-          severity: 'WARNING',
-          rule: 'EMPTY_INVARIANTS'
-        });
-      }
-
-      // Check each invariant
-      for (const invariant of requirement.Invariants) {
-        if (typeof invariant === 'string') {
-          const inv = invariant.toLowerCase();
-
-          // Warn if invariant looks like implementation detail
-          if (inv.includes('database') || inv.includes('table') || inv.includes('column')) {
-            warnings.push({
-              field: 'Invariants',
-              violation: `Invariant may be too implementation-specific: "${invariant}". Focus on business rules.`,
-              severity: 'WARNING',
-              rule: 'IMPLEMENTATION_INVARIANT'
-            });
-          }
-        }
-      }
-    }
-  }
-
-  /**
-   * Validate Errors have both condition and message
-   */
-  static validateErrors(requirement, violations, warnings) {
-    if (requirement.Errors && Array.isArray(requirement.Errors)) {
-      if (requirement.Errors.length === 0) {
-        warnings.push({
-          field: 'Errors',
-          violation: 'No error conditions defined. Consider adding error scenarios.',
-          severity: 'WARNING',
-          rule: 'NO_ERRORS'
-        });
-      }
-
-      for (let i = 0; i < requirement.Errors.length; i++) {
-        const error = requirement.Errors[i];
-
-        if (!error.error && !error.condition) {
-          violations.push({
-            field: 'Errors',
-            violation: `Error #${i + 1} missing "error" or "condition" field`,
-            severity: 'ERROR',
-            rule: 'ERROR_MISSING_CONDITION'
-          });
-        }
-
-        if (!error.message) {
-          violations.push({
-            field: 'Errors',
-            violation: `Error #${i + 1} missing "message" field`,
-            severity: 'ERROR',
-            rule: 'ERROR_MISSING_MESSAGE'
-          });
-        }
-      }
-    }
-  }
-
-  /**
-   * Validate Outcomes are observable
-   */
-  static validateOutcomes(requirement, violations, warnings) {
-    if (requirement.Outcomes && Array.isArray(requirement.Outcomes)) {
-      if (requirement.Outcomes.length === 0) {
-        violations.push({
-          field: 'Outcomes',
-          violation: 'Outcomes list is empty. Add observable results from Actor perspective.',
-          severity: 'ERROR',
-          rule: 'EMPTY_OUTCOMES'
-        });
-      }
-
-      // Check for vague outcomes
-      for (const outcome of requirement.Outcomes) {
-        if (typeof outcome === 'string') {
-          const out = outcome.toLowerCase();
-
-          if (out.includes('improved') || out.includes('better') || out.includes('enhanced')) {
-            warnings.push({
-              field: 'Outcomes',
-              violation: `Outcome may be too vague: "${outcome}". Be specific and measurable.`,
-              severity: 'WARNING',
-              rule: 'VAGUE_OUTCOME'
-            });
-          }
-        }
-      }
-    }
-  }
-
-  /**
-   * Validate CopilotMode is set
-   */
-  static validateCopilotMode(requirement, violations) {
-    if (requirement.CopilotMode) {
-      const validModes = ['STRICT', 'GUIDED', 'PERMISSIVE'];
-      if (!validModes.includes(requirement.CopilotMode)) {
-        violations.push({
-          field: 'CopilotMode',
-          violation: `CopilotMode must be one of: ${validModes.join(', ')}. Got: ${requirement.CopilotMode}`,
-          severity: 'ERROR',
-          rule: 'INVALID_COPILOT_MODE'
-        });
-      }
-    }
-  }
-
-  /**
-   * Determine overall status based on violations and mode
-   */
-  static determineStatus(violations, warnings, mode) {
-    if (mode === 'STRICT') {
-      // Any violation = FAIL
-      return violations.length === 0 ? 'PASS' : 'FAIL';
-    } else if (mode === 'GUIDED') {
-      // Only errors fail (not warnings)
-      const errors = violations.filter(v => v.severity === 'ERROR');
-      return errors.length === 0 ? 'PASS' : 'FAIL';
-    } else if (mode === 'PERMISSIVE') {
-      // Always pass, just report issues
-      return 'PASS';
-    }
-
-    return 'FAIL';
+    const { requirement_file, mode = 'STRICT', output_report = null, rules_file } = params;
+    const r = validateFile(requirement_file, mode, loadRules(rules_file));
+    const legacy = x => ({ field: x.path.split('/')[1] || 'FILE', path: x.path, code: x.code, violation: x.message,
+      severity: x.severity === 'WARN' ? 'WARNING' : 'ERROR', rule: RULE[x.code] });
+    const violations = r.findings.filter(x => x.severity === 'ERROR').map(legacy);
+    const warnings = r.findings.filter(x => x.severity === 'WARN').map(legacy);
+    const status = r.pass ? 'PASS' : 'FAIL';
+    const requirement_id = (r._doc && typeof r._doc.ID === 'string') ? r._doc.ID : 'UNKNOWN';
+    const report = { requirement_id, requirement_file, mode, status, violations, warnings, findings: r.findings,
+      execution_id: executionId, timestamp: new Date().toISOString() };
+    let report_path = null;
+    if (output_report) { report_path = output_report; fs.writeFileSync(report_path, JSON.stringify(report, null, 2)); }
+    return { status, violations, warnings, findings: r.findings, report_path, requirement_id, requirement_file, mode };
   }
 }
+ValidateAORDL.loadRules = loadRules;
+ValidateAORDL.validateFile = validateFile;
+ValidateAORDL.validateDoc = validateDoc;
+ValidateAORDL.canonicalFindings = canonicalFindings;
+ValidateAORDL.RULE = RULE;
 
 module.exports = ValidateAORDL;
 
 // ---------------------------------------------------------------------------
-// CLI. Added 2026-09-08 (CHG-067, increment 56). The AORDL gate at P1 is
-// declared mechanical, but this file shipped as a library with no way to run
-// it, so the gate was never actually enforceable. Usage:
-//
-//   node validate-aordl.js <file-or-directory> [...] [--mode STRICT|GUIDED|PERMISSIVE] [--json]
-//
-// Exit code 0 when every file passes, 1 when any fails, 2 on a usage or read
-// error — so a caller can record the fact without parsing prose.
+// CLI — aordl-standard §8.5. Added 2026-09-08 (CHG-067); canonical --json
+// added by PROP-063 (the older report is under --json-full).
 // ---------------------------------------------------------------------------
 if (require.main === module) {
-  (async () => {
-    const argv = process.argv.slice(2);
-    const asJson = argv.includes('--json');
-    const modeIdx = argv.indexOf('--mode');
-    const mode = modeIdx !== -1 ? argv[modeIdx + 1] : 'STRICT';
-    const targets = argv.filter((a, i) =>
-      !a.startsWith('--') && !(modeIdx !== -1 && i === modeIdx + 1));
+  const argv = process.argv.slice(2);
+  const usage = () => { console.error('usage: validate-aordl.js <file-or-directory> [...] [--mode STRICT|GUIDED|PERMISSIVE] [--json|--json-full] [--rules <manifest.yaml>]'); process.exit(2); };
+  let mode = 'STRICT', out = 'text', rulesFile;
+  const targets = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--mode') mode = argv[++i];
+    else if (a === '--rules') rulesFile = argv[++i];
+    else if (a === '--json') out = 'json';
+    else if (a === '--json-full') out = 'full';
+    else if (a.startsWith('--')) { console.error(`unknown flag ${a}`); usage(); }
+    else targets.push(a);
+  }
+  if (!targets.length) usage();
+  if (!['STRICT', 'GUIDED', 'PERMISSIVE'].includes(mode)) { console.error(`unknown mode "${mode}"`); process.exit(2); }
+  let rules;
+  try { rules = loadRules(rulesFile); } catch (e) { console.error(`cannot load rules: ${e.message}`); process.exit(2); }
 
-    if (targets.length === 0) {
-      console.error('usage: validate-aordl.js <file-or-directory> [...] [--mode STRICT|GUIDED|PERMISSIVE] [--json]');
-      process.exit(2);
-    }
-    if (!['STRICT', 'GUIDED', 'PERMISSIVE'].includes(mode)) {
-      console.error(`unknown mode "${mode}" — expected STRICT, GUIDED or PERMISSIVE`);
-      process.exit(2);
-    }
+  const files = [];
+  for (const t of targets) {
+    let st;
+    try { st = fs.statSync(t); } catch { console.error(`cannot read ${t}`); process.exit(2); }
+    if (st.isDirectory()) {
+      files.push(...fs.readdirSync(t).filter(f => /^REQ-.*\.ya?ml$/.test(f)).sort(cmpBytes).map(f => path.join(t, f)));
+    } else files.push(t);
+  }
+  if (!files.length) { console.error('no REQ-*.yaml files found in the given paths'); process.exit(2); }
 
-    // Expand directories to the REQ-*.yaml files directly inside them.
-    const files = [];
-    for (const t of targets) {
-      let st;
-      try { st = fs.statSync(t); }
-      catch { console.error(`cannot read ${t}`); process.exit(2); }
-      if (st.isDirectory()) {
-        files.push(...fs.readdirSync(t)
-          .filter(f => /^REQ-.*\.ya?ml$/.test(f))
-          .sort()
-          .map(f => path.join(t, f)));
-      } else {
-        files.push(t);
-      }
+  const reports = files.map(f => validateFile(f, mode, rules));
+  const failed = reports.filter(r => !r.pass).length;
+  if (out === 'json') {
+    console.log(JSON.stringify(reports.map(({ _doc, ...r }) => r), null, 2));
+  } else if (out === 'full') {
+    (async () => {
+      const full = [];
+      for (const f of files) full.push(await ValidateAORDL.execute({ requirement_file: f, mode, rules_file: rulesFile }, 'cli'));
+      console.log(JSON.stringify({ mode, total: full.length, passed: full.length - failed, failed, reports: full }, null, 2));
+    })();
+  } else {
+    for (const r of reports) {
+      if (r.pass && !r.findings.length) continue;
+      console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.file}  findings=${r.findings.length}`);
+      for (const x of r.findings) console.log(`   ${x.severity.padEnd(5)} ${x.code} ${RULE[x.code]} ${x.path || '(file)'} ${x.message || ''}`);
     }
-    if (files.length === 0) {
-      console.error('no REQ-*.yaml files found in the given paths');
-      process.exit(2);
-    }
-
-    // A file that cannot be read or parsed is a FAIL for that file, never a
-    // crash of the run — one malformed requirement must not hide the state of
-    // the other ninety-seven.
-    const reports = [];
-    for (const f of files) {
-      try {
-        reports.push(await ValidateAORDL.execute({ requirement_file: f, mode }, 'cli'));
-      } catch (err) {
-        reports.push({
-          requirement_id: path.basename(f, path.extname(f)),
-          requirement_file: f,
-          mode,
-          status: 'FAIL',
-          violations: [{
-            field: 'FILE',
-            violation: `File could not be read or parsed: ${err.message}`,
-            severity: 'ERROR',
-            rule: 'UNPARSEABLE'
-          }],
-          warnings: [],
-          execution_id: 'cli',
-          timestamp: new Date().toISOString()
-        });
-      }
-    }
-    const failed = reports.filter(r => r.status !== 'PASS');
-
-    if (asJson) {
-      console.log(JSON.stringify({
-        mode,
-        total: reports.length,
-        passed: reports.length - failed.length,
-        failed: failed.length,
-        reports
-      }, null, 2));
-    } else {
-      for (const r of reports) {
-        const v = (r.violations || []).length;
-        const w = (r.warnings || []).length;
-        if (r.status === 'PASS' && w === 0) continue;  // quiet on clean
-        console.log(`${r.status.padEnd(4)}  ${r.requirement_id}  violations=${v} warnings=${w}`);
-        for (const x of r.violations || []) console.log(`   VIOLATION ${x.rule} [${x.field}] ${x.violation}`);
-        for (const x of r.warnings || []) console.log(`   WARNING   ${x.rule} [${x.field}] ${x.warning || x.violation}`);
-      }
-      console.log(`\n${mode}: ${reports.length - failed.length}/${reports.length} passed, ${failed.length} failed`);
-    }
-    process.exit(failed.length === 0 ? 0 : 1);
-  })();
+    console.log(`\n${mode}: ${reports.length - failed}/${reports.length} passed, ${failed} failed`);
+  }
+  process.exitCode = failed === 0 ? 0 : 1;
 }

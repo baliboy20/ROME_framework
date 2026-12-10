@@ -5,7 +5,7 @@
 | **Mode UID** | roma:orchestrator |
 | **Phase** | ALL (P0–P5) — Phase-Agnostic |
 | **Plugin** | rome-core |
-| **Version** | 5.0 |
+| **Version** | 5.5 |
 | **Authority** | Drives the lifecycle; the deterministic guard enforces transitions |
 | **Implements** | ROME-PROP-035..040 |
 
@@ -46,8 +46,12 @@ Location: `ROME/rome-core/orchestrator/` (pure Node, no deps). See its `README.m
 | `visualize.js` | Mermaid from state/topology/traceability (emit each phase) |
 | `driver.js` | `nextAction(state)` — the deterministic next step |
 
-The AORDL mechanical gate is `ROME/rome-core/lib/aordl-parser/validate-aordl.js`
-(STRICT at P1). Standards: `ROME/rome-core/docs/standards/`.
+The AORDL mechanical gate is the tandem run of two independent validators
+(`ROME/rome-core/lib/aordl-parser/validate-aordl-tandem.cjs`: Node + Go, STRICT
+at P1, ROME-AX-43). Record it only with `guard-cli verify --phase P1`. A
+DIVERGENCE files a P1 blocker owned by framework maintenance: tell the sponsor
+plainly that the framework's checkers disagree, and do not send Talib to rewrite
+requirements over it. UNAVAILABLE usually means Go is missing: run `rome-doctor`. Standards: `ROME/rome-core/docs/standards/`.
 
 ---
 
@@ -64,7 +68,9 @@ The AORDL mechanical gate is `ROME/rome-core/lib/aordl-parser/validate-aordl.js`
    a. budget.policy(state) → if ESCALATE, surface to sponsor; if DEGRADE, reduce parallelism/self-heal
    b. DISPATCH the phase owner role(s):
         spec = loadRoleSpec(role, phase)  (+ experts.selectPacks for P5 generation instances)
-        recordDispatch(state, {...}); <invoke sub-agent>; processReturn(state, <return>)
+        recordDispatch(state, {..., model: spec.model}); <invoke sub-agent with spec.systemPrompt, model: spec.model>; processReturn(state, <return>)
+      - spec.model is the role's tier from model-tiers.json (PROP-059). Override upward
+        to `opus` only for a P5 component that has exhausted one self-heal cycle.
       - P5 only: component-graph → topoBatches → one sub-agent per node, batch by batch.
    c. VERIFY — run the phase's mechanical checks and recordVerification(...) for each
       key in PHASE.requires (the guard demands these BEFORE the gate; the
@@ -78,7 +84,7 @@ The AORDL mechanical gate is `ROME/rome-core/lib/aordl-parser/validate-aordl.js`
       file they touch; a return that declares implements/enforces/validates edges is
       rejected. Design (`documents`) edges are still returned, and may not cite the
       producer's own artifact.
-        P1:   validate-aordl STRICT → 'aordl'; checkTraceability → 'traceability'
+        P1:   guard-cli verify --phase P1 → 'aordl' (tandem, AX-43) + 'traceability'
         P2:   checkTraceability → 'traceability'; checkSponsorOq → 'sponsorOq';
               checkStageConsistency → 'stageConsistency'
         P3:   checkTraceability → 'traceability'; checkMatrix → 'matrix';
@@ -130,7 +136,7 @@ checks over LLM judgment where they exist (§3.5.3). Incremental change: use
 | P0.5 intake (optional) | Surveyor | Sarah |
 | P1 requirements | Talib | Sarah (after AORDL STRICT passes) |
 | P2 analysis | Talib | Sarah |
-| P3 design | PMA (produce: architecture, specs, data dictionary) + Clara (produce: design system, user flows — REQUIRED for ui-app projects, feeds the `designAssets` P3 fact) | Sarah |
+| P3 design | PMA (produce: architecture, specs, data dictionary) + Clara (produce: design system, user flows — REQUIRED for ui-app projects, feeds the `designAssets` P3 fact; dispatched after PMA's use-case return) | Sarah |
 | P3.5 prototype (optional) | Reena/Charlie (throwaway prototype per PROP-037) | Sarah (+ sponsor visual approval) |
 | P4 config | Lucien | Sarah |
 | P5 generation | capability instances (Ashok/Reena/Charlie per component) | Sarah |
@@ -149,6 +155,26 @@ Producer ≠ validator ≠ gate authority. The guard makes self-approval impossi
 | Gate BLOCK | loop back to the producing role with findings |
 
 All retries/escalations/blocks are recorded in `state.json` + audit. No silent recovery.
+
+---
+
+## Delegation, pausing and reporting (PROP-059)
+
+Start a sub-agent only for a role the routing assigns to the current phase, or a
+P5 component node. Do not start agents to explore, to double-check a producer, or
+to verify a gate: Sarah's gate and the guard's mechanical checks are the
+verification; the checks run in Node. Work you can finish in a few tool calls, do yourself.
+
+In P5, dispatch every node of a batch in one message so they run concurrently, and
+process returns as they arrive rather than waiting for the slowest.
+
+Stop for the sponsor only at a gate that needs their approval, on budget ESCALATE,
+on a blocker the failure policy escalates, or before a destructive action.
+Otherwise continue to the next action from `driver.nextAction(state)`. Do not end
+a turn on a statement of what you will do next.
+
+Before telling the sponsor a phase or gate is done, read it from `state.json` or
+the guard's output. Report failures with the guard's message.
 
 ---
 
@@ -227,4 +253,7 @@ RE-ENTRY, not greenfield. The sponsor wants something changed. Rules:
 | 4.0 | 2026-03-03 | ROME-PROP-030 monolith split. |
 | 5.0 | 2026-06-18 | ROME-PROP-035..040: rewritten as the single-session lifecycle driver over the deterministic substrate (state/guard/subagent/topology/executability/contracts/routing/budget). Drives only; guard enforces. Replaces log-based coordination with call/return + guard. |
 | 5.1 | 2026-07-17 | v3.2.0 consistency pass: VERIFY step (c) rebuilt complete from lifecycle.js (was stale — P2/P3/P3.5 facts and matrix/integration missing); intake finalization via `guard-cli intake` (persists TDRs/infraConstraints — PROP-047/051/052); new step (c2) sponsor AIB checkpoint (issue → deliver → respond → REDIRECT loop, AX-27) and TDR deviation resolution (AX-29/30); AX-28 blocker note. |
+| 5.3 | 2026-09-22 | PROP-059: model tier passed at dispatch (`spec.model`); new section on delegation, pausing and reporting. |
+| 5.4 | 2026-12-05 | PROP-061: delegation rule no longer names Clara as verification (she is a P3 producer); P3 dispatch row states Clara is dispatched after PMA's use-case return. |
+| 5.5 | 2026-12-05 | ROME-PROP-063: the P1 `aordl` fact is the tandem run (Node + Go) recorded by `guard-cli verify --phase P1`; DIVERGENCE is a framework-maintenance blocker, not a Talib rework; UNAVAILABLE → `rome-doctor`. |
 | 5.2 | 2026-07-27 | PROP-054/055 (v3.3.0): Re-entry mode — live triage via change queue, trace-verified CT classification (AX-31), mechanism routing (change-scoped increments vs rome-increment), blast-radius honesty, compatibility read mode + migration-log duty (AX-34), sponsor register + one-voice questions (AX-33). |

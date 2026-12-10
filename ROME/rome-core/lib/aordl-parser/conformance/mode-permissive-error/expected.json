@@ -1,0 +1,12 @@
+{
+  "mode": "PERMISSIVE",
+  "pass": true,
+  "findings": [
+    {
+      "code": "AORDL-003",
+      "path": "/Actor",
+      "severity": "ERROR"
+    }
+  ],
+  "note": "PERMISSIVE passes and still reports."
+}

@@ -75,7 +75,6 @@ REQ ids; they never restate requirement content. Workflow-shaped raw inputs
 - Read raw-requirements documents (P1) or AORDL requirements (P2)
 - Query sponsor via Seez/AskUserQuestion for clarifications
 - Create requirements artifacts (P1) or analysis artifacts (P2)
-- Log activity status via activity-log-file MCP
 - Create blockers when ambiguities detected
 - Request amendments for prior phase work
 - Report status to Roma orchestrator
@@ -106,7 +105,6 @@ This robot operates under ROME-GOV-BASELINE-A (Universal Operations) and ROME-GO
 - Strict adherence to ROME standards (AORDL structure, traceability format)
 - Anti-pattern detection and prevention
 - Sponsor clarification via Seez MCP when ambiguities detected
-- Activity logging via activity-log-file MCP for all phase events
 - Traceability maintenance (REQ → FUNC → UC)
 - Quality gate validation before phase exit
 - Comprehensive handover artifacts for downstream phases

@@ -519,7 +519,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
         │                     │              │
 ┌───────▼────────┐  ┌─────────▼──────┐  ┌──▼────────────┐
 │  Remote API    │  │  Local Storage │  │ In-Memory     │
-│  (Parse Server)│  │  (SQLite/Hive) │  │ Cache Layer   │
+│  (Backend API) │  │  (SQLite/Hive) │  │ Cache Layer   │
 └────────────────┘  └────────────────┘  └───────────────┘
 ```
 

@@ -22,7 +22,7 @@ let passed = 0, failed = 0;
 function ok(name, cond) { if (cond) { console.log(`  ✓ ${name}`); passed++; } else { console.log(`  ✗ ${name}`); failed++; } }
 function threw(fn) { try { fn(); return false; } catch { return true; } }
 function fresh() { return createState({ project: 'demo', frameworkVersion: 'test', timestamp: TS }); }
-function satisfy(s, phase) { for (const k of PHASE_BY_ID[phase].requires || []) recordVerification(s, phase, k, true, null, TS); return s; }
+function satisfy(s, phase) { for (const k of PHASE_BY_ID[phase].requires || []) recordVerification(s, phase, k, true, null, TS, k === "aordl" ? { source: "tandem" } : undefined); return s; }
 
 console.log('axiom regression:');
 
@@ -160,12 +160,50 @@ if (failed > 0) { console.log('AXIOM TESTS FAILED'); process.exit(1); }
     sponsorOq: V.checkSponsorOq, stageConsistency: V.checkStageConsistency, designAssets: V.checkDesignAssets,
     sponsorArch: V.checkSponsorAib, sponsorInfra: V.checkSponsorAib, tdrConformance: V.checkTdrConformance,
     flowValidation: V.checkFlowValidation,
+    aordl: require('../../lib/aordl-parser/validate-aordl-tandem.cjs').runTandem, // PROP-063
   };
   const keys = [...new Set(PHASES.flatMap(p => p.requires || []))].sort();
   const missing = keys.filter(k => typeof CHECKER[k] !== 'function').sort();
-  const KNOWN_MISSING = ['aordl', 'contracts', 'executability', 'integration', 'secrets'];
-  ok(`AX-41: required fact keys without a checker are exactly the known five (${missing.join(', ') || 'none'})`, JSON.stringify(missing) === JSON.stringify(KNOWN_MISSING));
+  const KNOWN_MISSING = ['contracts', 'executability', 'integration', 'secrets'];
+  ok(`AX-41: required fact keys without a checker are exactly the known four (${missing.join(', ') || 'none'})`, JSON.stringify(missing) === JSON.stringify(KNOWN_MISSING));
   ok('AX-40: checkDerivedValues is part of checkAll', require('../axioms').checkAll(require('../state').createState({ project: 'x', timestamp: '2026-01-01T00:00:00Z' })).results.some(r => r.axiom === 'AX-40' && r.pass));
+}
+
+// ── AX-43 (PROP-063): the aordl fact only from a tandem run; divergence and
+// unavailability are INCONCLUSIVE, block advance, and divergence files a blocker.
+{
+  const V = require('../verification');
+  const { diffReports } = require('../../lib/aordl-parser/validate-aordl-tandem.cjs');
+  const atP1 = () => { const s = fresh(); advance(s, TS); for (const k of PHASE_BY_ID.P1.requires) if (k !== 'aordl') recordVerification(s, 'P1', k, true, null, TS); recordGateVerdict(s, { phase: 'P1', verdict: VERDICT.APPROVE, role: 'sarah', timestamp: TS }); return s; };
+  let threw = false; try { recordVerification(fresh(), 'P1', 'aordl', true, null, TS, { source: 'node' }); } catch { threw = true; }
+  ok('AX-43: an aordl record from a single validator (source node) is refused', threw);
+  threw = false; try { recordVerification(fresh(), 'P1', 'aordl', true, null, TS); } catch { threw = true; }
+  ok('AX-43: an aordl record with no source is refused', threw);
+
+  const rep = (findings, pass = true) => [{ file: 'REQ-001.yaml', mode: 'STRICT', pass, findings }];
+  const W = { code: 'AORDL-007', path: '/Intent', severity: 'WARN' };
+  ok('AX-43: identical reports do not diverge', diffReports(rep([W]), rep([W])).length === 0);
+  const d = diffReports(rep([W]), rep([]));
+  ok('AX-43: a finding from one validator only is a divergence', d.length === 1 && d[0].onlyNode.length === 1);
+
+  const s = atP1();
+  V.recordAordl(s, 'P1', { source: 'tandem', result: 'DIVERGENCE', pass: false, state: 'INCONCLUSIVE', mode: 'STRICT', files: 1, divergence: d, detail: 'disagree' }, TS);
+  ok('AX-43: divergence records the fact INCONCLUSIVE', active(s).verification.P1.aordl.data.state === 'INCONCLUSIVE' && !active(s).verification.P1.aordl.pass);
+  ok('AX-43: divergence files an OPEN P1 blocker', active(s).blockers.some(b => b.kind === 'aordl-divergence' && b.status === 'OPEN'));
+  ok('AX-43: divergence audited', s.audit.some(e => e.event === 'AORDL_VALIDATOR_DIVERGENCE'));
+  ok('AX-43: guard refuses P1 advance on divergence', !canAdvance(s).ok);
+  V.recordAordl(s, 'P1', { source: 'tandem', result: 'PASS', pass: true, state: 'PASS', mode: 'STRICT', files: 1, detail: 'agree' }, TS);
+  ok('AX-43: an agreeing re-run resolves the divergence blocker', active(s).blockers.every(b => b.kind !== 'aordl-divergence' || b.status === 'RESOLVED'));
+  ok('AX-43: after an agreeing PASS the guard allows P1 advance', canAdvance(s).ok);
+
+  const legacy = atP1();
+  active(legacy).verification.P1.aordl = { pass: true, detail: null, timestamp: TS }; // as written before v3.6.0
+  ok('AX-43: guard refuses a pre-v3.6.0 aordl record (no tandem source)', !canAdvance(legacy).ok && /tandem/.test(canAdvance(legacy).reason));
+
+  const u = atP1();
+  V.recordAordl(u, 'P1', { source: 'tandem', result: 'UNAVAILABLE', pass: false, state: 'INCONCLUSIVE', mode: 'STRICT', reason: 'Go binary absent', detail: 'unavailable' }, TS);
+  ok('AX-43: unavailable validator → INCONCLUSIVE, audited, advance refused',
+    active(u).verification.P1.aordl.data.state === 'INCONCLUSIVE' && u.audit.some(e => e.event === 'AORDL_VALIDATOR_UNAVAILABLE') && !canAdvance(u).ok);
 }
 
 console.log('All axiom tests passed!');

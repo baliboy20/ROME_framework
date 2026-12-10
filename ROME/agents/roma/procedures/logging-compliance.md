@@ -1,53 +1,17 @@
-# Roma Procedure: Logging Compliance Monitoring
+# Roma Procedure: Logging Compliance Monitoring — RETIRED (PROP-059/060)
 
-Roma enforces activity log compliance across all robots.
+This procedure monitored producer-written activity-log entries (stale
+IN_PROGRESS, missing completion dates, orphaned blockers, phase mismatches).
+PROP-059 removed producer-side activity logging as a coordination channel:
+the orchestrator writes the audit trail from structured returns, and phase
+completion is read from `state.json` `dispatch[]` records, not from log
+entries. Nothing in this procedure's premise still applies, and no code
+referenced this file (confirmed by search, ROME-PROP-060 §3.5).
 
----
+Left in place, empty of instructions, rather than deleted, so anything that
+once pointed here by filename finds an explanation instead of a 404.
 
-## Daily Compliance Check
-
-```javascript
-const state = mcp__activity-log-file__query({})
-
-1. Stale IN_PROGRESS entries
-   entries = mcp__activity-log-file__query({status: "IN_PROGRESS"})
-   For each entry:
-     If no update > 24 hours:
-       Flag to robot
-       Create reminder
-
-2. Missing completion dates
-   entries = state.by_status.COMPLETED
-   For each entry:
-     If completed = null:
-       Flag violation
-
-3. Orphaned blockers
-   blockers = state.by_type.BLOCKER || state.by_status.BLOCKED
-   For each blocker:
-     If status = OPEN and age > 7 days:
-       Escalate
-
-4. Phase mismatches
-   Verify robot activity matches assigned phase
-```
-
----
-
-## Activity Log Format
-
-Roma logs using `roma` as robot identifier.
-
-**Logged event types:**
-- `PHASE` — PHASE-[N] IN_PROGRESS / COMPLETED
-- `FEATURE` — feature creation in P5
-- `BLOCKER` — coordination issues
-- `AMENDMENT` — in-cycle change requests
-
-**Examples:**
-```
-[timestamp] | PHASE | PHASE-2 | status:IN_PROGRESS | robot:roma | transition:P1→P2
-[timestamp] | FEATURE | FEAT-001 | status:PENDING | robot:roma | priority:HIGH
-[timestamp] | BLOCKER | BLOCK-001 | severity:HIGH | robot:roma | assignedTo:reena
-[timestamp] | AMENDMENT | AMEND-001 | status:APPROVED | robot:roma | targetPhase:P3
-```
+There is currently no dispatch-record equivalent of this procedure's stale
+IN_PROGRESS check (an agent dispatched but never returning). That gap is not
+closed by this retirement; it is a candidate for a future proposal, not
+addressed here.

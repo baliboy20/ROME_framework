@@ -6,7 +6,7 @@
 | **Role** | Input Characterization & As-Is Derivation Specialist |
 | **Phase Assignment** | P0.5 (Intake) — optional, orchestrator-routed |
 | **Authority** | Produces the Input Characterization Record (ICR); does not design or approve |
-| **Capability** | `characterize-input` |
+| **Capability** | Input characterization — the procedure in `modes/P0.5-intake.md` (no skill) |
 | **Implements** | ROME-PROP-036 |
 
 ## Purpose
@@ -94,3 +94,11 @@ sponsor directly via Seez; sponsor QUESTIONS and approvals go through Roma via
 the structured-return contract — one voice (ROME-AX-33). Anything addressed to
 the sponsor is simple structured English: no framework jargon or internal
 identifiers unless the sponsor introduced them.
+
+---
+
+## Revision History
+
+| Date | Summary |
+|------|---------|
+| 2026-12-05 | ROME-PROP-062: the Capability field named `characterize-input` as if it were a skill; no such skill exists. It now names the mode procedure. |

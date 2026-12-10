@@ -1,0 +1,12 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-020",
+      "path": "",
+      "severity": "ERROR"
+    }
+  ],
+  "note": "Explicit !!null does not accept a quoted empty string."
+}

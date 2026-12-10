@@ -13,7 +13,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/../ROME/rome-core/scripts/check-framework-fidelity.sh\" --quick 2>&1 || true",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/../ROME_framework_maintenance/scripts/check-framework-fidelity.sh\" --quick 2>&1 || true",
             "timeout": 10000
           }
         ]

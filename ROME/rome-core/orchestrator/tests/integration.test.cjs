@@ -47,7 +47,7 @@ function produce(role, phase, deltas) {
 function gateAndAdvance(phase) {
   const def = PHASE_BY_ID[phase];
   // record the phase's required mechanical facts (the guard now demands them)
-  for (const k of def.requires || []) recordVerification(s, phase, k, true, null, TS);
+  for (const k of def.requires || []) recordVerification(s, phase, k, true, null, TS, k === "aordl" ? { source: "tandem" } : undefined);
   if (def.gate) guard.recordGateVerdict(s, { phase, verdict: 'APPROVE', role: 'sarah', timestamp: TS });
   guard.advance(s, TS);
 }
@@ -66,10 +66,10 @@ gateAndAdvance('P1');
 produce('talib', 'P2', [{ requirement: 'REQ-001', produces: 'entities.md' }]);
 gateAndAdvance('P2');
 
-// --- P3 design (PMA produce → Clara validate, distinct roles) ---
+// --- P3 design (PMA produces architecture; Clara produces UX design assets; distinct roles) ---
 produce('pma', 'P3', [{ requirement: 'REQ-001', produces: 'architecture.md' }, { requirement: 'REQ-002', produces: 'architecture.md' }]);
 recordDispatch(s, { agent: 'clara-P3', role: 'clara', phase: 'P3', timestamp: TS });
-processReturn(s, { agent: 'clara-P3', role: 'clara', phase: 'P3', status: 'COMPLETE', summary: 'validated PASS', artifacts: [{ path: 'validation-report.md', kind: 'validation' }], traceabilityDeltas: [] }, TS);
+processReturn(s, { agent: 'clara-P3', role: 'clara', phase: 'P3', status: 'COMPLETE', summary: 'design assets produced', artifacts: [{ path: 'ARTIFACTS/_design/design-assets/design-system.md', kind: 'design' }, { path: 'ARTIFACTS/_design/design-assets/user-flows.md', kind: 'design' }], traceabilityDeltas: [] }, TS);
 gateAndAdvance('P3');
 
 // --- P4 config ---

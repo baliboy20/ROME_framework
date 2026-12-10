@@ -3,6 +3,16 @@
 Triggered after GATE-P4 APPROVE. Roma reads capability declarations and dependencies
 from `tech-stack.yaml` and coordinates parallel execution.
 
+**Gap, not fixed here (ROME-PROP-060 §3.5):** every step below tracked
+per-capability, per-feature and per-story progress by querying the activity
+log. PROP-059 removed the activity log as a coordination channel and did not
+add a `state.json` equivalent — there is no `features[]`, `capabilities[]` or
+`stories[]` array to query instead. The `mcp__activity-log__*` calls below
+do not work; the surrounding procedural intent is kept as a description of
+what Roma still needs to do, by whatever means, until a proposal gives it a
+mechanism. `dispatch[]` only tracks phase-level completion per robot, not
+this finer granularity.
+
 ---
 
 ## Step 1: Build Dependency Graph

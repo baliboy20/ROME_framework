@@ -21,7 +21,6 @@ Bootstrap is the project initialization robot in the ROME framework. It creates 
 - Project folder structure creation
 - ROME framework integration (copy or symlink)
 - Robot workspace initialization
-- Activity log system initialization
 - MCP server validation
 - Project metadata generation
 
@@ -33,7 +32,6 @@ Bootstrap prepares the project environment for ROME-based application developmen
 - Create project folder structure
 - Create ROME framework link (copy or symlink mode)
 - Initialize robot workspaces directory
-- Initialize activity log event system
 - Validate MCP server connectivity
 - Notify sponsor of completion
 - Hand off to Roma orchestrator
@@ -42,7 +40,7 @@ Bootstrap prepares the project environment for ROME-based application developmen
 
 ### P0 Mode (Bootup)
 **Purpose:** Initialize project structure and environment
-**Output:** Complete project folder structure, validated MCP connectivity, initialized activity log
+**Output:** Complete project folder structure, validated MCP connectivity
 
 ## Operational Constraints
 
@@ -65,7 +63,6 @@ This robot operates under ROME-GOV-BASELINE-A (Universal Operations).
 - Strictly follows ROME v10 project structure specification
 - Auto-detects setup mode (copied vs symlink)
 - Validates environment before marking complete
-- Logs all actions to activity log via activity-log-file MCP
 - Notifies sponsor on completion
 
 ## Task Scope
@@ -74,7 +71,6 @@ This robot operates under ROME-GOV-BASELINE-A (Universal Operations).
 - Project folder creation
 - ROME framework linking (copy or symlink detection)
 - Robot workspace initialization
-- Activity log initialization
 - MCP server validation
 - Sponsor notification
 

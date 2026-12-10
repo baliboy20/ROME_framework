@@ -334,9 +334,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   Future<Map<String, dynamic>> _createPaymentIntent(int amount) async {
-    // Call Parse Cloud Function
-    final result = await ParseCloudFunction('createPaymentIntent').executeObjectReturning(
-      parameters: {
+    // Call the backend payment endpoint (endpoint per the project's P3 design)
+    final result = await _apiClient.post(
+      '/payments/create-intent',
+      {
         'amount': amount,
         'currency': 'gbp',
       },
@@ -420,17 +421,16 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
 ---
 
-## 5. Backend Integration (Parse Cloud Functions)
+## 5. Backend Integration (Server-Side Payment Operations)
 
-Payment intents are created and confirmed server-side for security.
+Payment intents are created and confirmed server-side for security. The backend framework, and how these operations are exposed as endpoints, follow the project's P3 design and TDRs. The sketch below shows only the Stripe logic each operation needs.
 
 ```javascript
-// parse-server/cloud/functions/paymentProcessing.js
+// Server-side payment operations
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
-Parse.Cloud.define('createPaymentIntent', async (request) => {
-  const { amount, currency, orderId } = request.params;
+async function createPaymentIntent({ amount, currency, orderId }) {
 
   try {
     console.log(`💳 Creating payment intent for amount: ${amount} ${currency}`);
@@ -453,12 +453,11 @@ Parse.Cloud.define('createPaymentIntent', async (request) => {
     };
   } catch (error) {
     console.error(`❌ Error creating payment intent: ${error.message}`);
-    throw new Parse.Error(Parse.Error.SCRIPT_FAILED, error.message);
+    throw error;
   }
-});
+}
 
-Parse.Cloud.define('confirmPayment', async (request) => {
-  const { paymentIntentId } = request.params;
+async function confirmPayment({ paymentIntentId }) {
 
   try {
     console.log(`📝 Confirming payment: ${paymentIntentId}`);
@@ -468,14 +467,12 @@ Parse.Cloud.define('confirmPayment', async (request) => {
     if (paymentIntent.status === 'succeeded') {
       console.log(`✅ Payment confirmed: ${paymentIntentId}`);
 
-      // Update order status in database
-      const Order = Parse.Object.extend('Order');
-      const order = new Order();
-      order.id = paymentIntent.metadata.orderId;
-      order.set('paymentStatus', 'paid');
-      order.set('paymentIntentId', paymentIntentId);
-      order.set('transactionId', paymentIntent.id);
-      await order.save(null, { useMasterKey: true });
+      // Update order status in database (data access per the project's P3 design)
+      await updateOrder(paymentIntent.metadata.orderId, {
+        paymentStatus: 'paid',
+        paymentIntentId: paymentIntentId,
+        transactionId: paymentIntent.id,
+      });
 
       return {
         success: true,
@@ -488,11 +485,11 @@ Parse.Cloud.define('confirmPayment', async (request) => {
     }
   } catch (error) {
     console.error(`❌ Error confirming payment: ${error.message}`);
-    throw new Parse.Error(Parse.Error.SCRIPT_FAILED, error.message);
+    throw error;
   }
-});
+}
 
-Parse.Cloud.define('handlePaymentWebhook', async (request) => {
+async function handlePaymentWebhook(request) {
   const sig = request.headers['stripe-signature'];
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
@@ -526,9 +523,9 @@ Parse.Cloud.define('handlePaymentWebhook', async (request) => {
     return { received: true };
   } catch (error) {
     console.error(`❌ Webhook error: ${error.message}`);
-    throw new Parse.Error(Parse.Error.SCRIPT_FAILED, error.message);
+    throw error;
   }
-});
+}
 ```
 
 ---

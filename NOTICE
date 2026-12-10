@@ -1,0 +1,9 @@
+ROME Framework
+Copyright 2026 William Paulton
+
+This product includes software developed by William Paulton.
+
+This product includes, vendored in ROME/rome-core/lib/aordl-parser-go/vendor/,
+gopkg.in/yaml.v3 (https://github.com/go-yaml/yaml), licensed under the MIT
+License and the Apache License 2.0. Its LICENSE and NOTICE files are kept
+with the vendored source.

@@ -1,8 +1,7 @@
 /**
  * Expert-pack injection (ROME-PROP-040 Part F).
  *
- * The Experts/ library holds domain knowledge (Flutter, Parse Server, analysis/
- * design). Each pack declares applicability; the orchestrator selects packs
+ * The Experts/ library holds domain knowledge (Flutter, analysis/design). Each pack declares applicability; the orchestrator selects packs
  * matching a component's capability / platform / stack and injects them into
  * that sub-agent's context. Anti-pattern rules in a pack become gate criteria.
  *

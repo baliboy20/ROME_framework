@@ -2,7 +2,7 @@
 ## The Art Deco Bakery - Flutter Application
 
 ### Overview
-Email delivery via **Nodemailer + SMTP**. All emails triggered through Parse Server Cloud Functions for security and reliability.
+Email delivery via **Nodemailer + SMTP**. All emails are triggered through server-side backend functions for security and reliability. The backend framework follows the project's P3 design and TDRs.
 
 ---
 
@@ -11,7 +11,7 @@ Email delivery via **Nodemailer + SMTP**. All emails triggered through Parse Ser
 **Technology Stack**: Nodemailer + SMTP (Gmail, AWS SES, Ethereal, etc.)
 
 ```
-Flutter App Event      Parse Cloud Function    Nodemailer SMTP      Customer Email
+Flutter App Event      Backend Function        Nodemailer SMTP      Customer Email
 (Order Created)  →     (Validate + Prepare)  →  (Send via SMTP)   →  Inbox
 ```
 
@@ -42,7 +42,7 @@ npm install nodemailer dotenv
 ### 3.1 Email Service (Backend)
 
 ```javascript
-// /parse-server/cloud/utils/emailService.js
+// Backend: utils/emailService.js
 
 const nodemailer = require('nodemailer');
 require('dotenv').config();
@@ -207,44 +207,43 @@ module.exports = { sendOrderConfirmationEmail };
 
 ---
 
-## 4. Cloud Function Integration
+## 4. Backend Function Integration
 
 ```javascript
-// /parse-server/cloud/functions/index.js
+// Backend: functions/sendOrderConfirmation.js
+// How this function is exposed as an endpoint follows the project's P3 design.
 
 const { sendOrderConfirmationEmail } = require('../utils/emailService');
 
-Parse.Cloud.define('sendOrderConfirmation', async (request) => {
-  const { orderId } = request.params;
-
+async function sendOrderConfirmation({ orderId }) {
   try {
-    // Fetch order with details
-    const Order = Parse.Object.extend('Order');
-    const query = new Parse.Query(Order);
-    const order = await query.get(orderId, { useMasterKey: true });
+    // Fetch order with details (data access per the project's P3 design)
+    const order = await getOrder(orderId);
 
     if (!order) throw new Error('Order not found');
 
     // Prepare email data
     const emailData = {
-      customerEmail: order.get('customerEmail'),
-      customerName: order.get('customerName'),
-      orderNumber: order.get('orderNumber'),
-      total: order.get('totalInPence') / 100,
-      items: order.get('items'),
+      customerEmail: order.customerEmail,
+      customerName: order.customerName,
+      orderNumber: order.orderNumber,
+      total: order.totalInPence / 100,
+      items: order.items,
       orderDate: order.createdAt,
-      estimatedDeliveryStart: order.get('estimatedDeliveryStart'),
-      estimatedDeliveryEnd: order.get('estimatedDeliveryEnd'),
+      estimatedDeliveryStart: order.estimatedDeliveryStart,
+      estimatedDeliveryEnd: order.estimatedDeliveryEnd,
     };
 
     // Send email
     const result = await sendOrderConfirmationEmail(emailData);
     return result;
   } catch (error) {
-    console.error('Cloud function error:', error);
+    console.error('Backend function error:', error);
     throw error;
   }
-});
+}
+
+module.exports = { sendOrderConfirmation };
 ```
 
 ---
@@ -260,18 +259,15 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
   @override
   Future<OrderModel> createOrder(OrderCreationParams params) async {
     try {
-      // Create order in Parse
-      final response = await ParseCloud.callFunction(
-        'createOrder',
-        params: params.toJson(),
-      );
+      // Create order via the backend API (endpoints per the project's P3 design)
+      final response = await _apiClient.post('/orders', params.toJson());
 
       final order = OrderModel.fromJson(response);
 
       // Trigger confirmation email
-      await ParseCloud.callFunction(
-        'sendOrderConfirmation',
-        params: { 'orderId': order.objectId },
+      await _apiClient.post(
+        '/orders/send-confirmation',
+        { 'orderId': order.id },
       );
 
       return order;
@@ -366,7 +362,7 @@ SMTP_PASS=<ses-password>
 - [ ] Nodemailer installed
 - [ ] .env variables configured (SMTP_HOST, PORT, USER, PASS, FROM)
 - [ ] Email service module created
-- [ ] Cloud Function integrated
+- [ ] Backend function integrated
 - [ ] Flutter app triggers emails on order
 - [ ] Testing with Ethereal works
 - [ ] Production SMTP configured

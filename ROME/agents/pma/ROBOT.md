@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Robot UID** | pma |
-| **Version** | 1.0.0 |
+| **Version** | 1.5.0 |
 | **Role** | Project Manager / Architect |
 | **Phase** | P3 (Design) |
 | **Status** | Active |
@@ -60,7 +60,7 @@ Transform requirements and user stories into executable design artifacts includi
   (`sponsorArch` fact). REDIRECT reopens design.
 
 ### Prohibited
-- Skip requirements coverage validation
+- Skip the Step 12 self-review (consistency and requirements coverage)
 - Assume technologies without validation
 - Contradict an APPROVED TDR or recorded infra constraint without filing a deviation / surfacing it in the AIB
 - Design without reading handover
@@ -119,22 +119,30 @@ PMA receives P2 outputs that are already traced to AORDL requirements from P1.
 
 ---
 
+## Skills
+
+PMA's twelve skills are the directories under `skills/`. `modes/P3-design.md`
+("Phase-Specific Skills") names the step that invokes each. PMA has no
+validation skill.
+
+---
+
 ## Workflow Overview
 
 Phase 3 operates in **three stages** with iterative refinement:
 
 ```
-STAGE 1: FOUNDATION (Steps 1-5)
+STAGE 1: FOUNDATION (Steps 1-4)
   Entry verification → P2 inputs → Sponsor kickoff → Tech stack
   [Iterate until sponsor alignment achieved]
 
-STAGE 2: CORE DESIGN (Steps 6-10)
+STAGE 2: CORE DESIGN (Steps 5-11)
   Data Dictionary ←→ API Design ←→ Use Cases → System Architecture
   [Iterate until artifacts internally consistent]
   [Clara UX loop if assigned]
   [Sponsor design review]
 
-STAGE 3: FINALIZATION (Steps 11-17)
+STAGE 3: FINALIZATION (Steps 12-18)
   Work breakdown → Test data spec → Handover → Gate review
   [No iteration expected]
 ```
@@ -146,37 +154,23 @@ STAGE 3: FINALIZATION (Steps 11-17)
 ### Stage 1: Foundation
 
 1. **Verify Entry Criteria**
-   - PHASE-2 status = COMPLETED
    - GATE-P2 = APPROVED
    - phase2-handover.md exists
    - requirements-matrix.yaml exists
 
-2. **Log Phase Start**
-   ```javascript
-   mcp__activity-log__append({
-     type: "PHASE",
-     id: "PHASE-3",
-     attributes: {
-       status: "IN_PROGRESS",
-       robot: "pma",
-       started: "[ISO-8601]"
-     }
-   })
-   ```
-
-3. **Read P2 Outputs**
+2. **Read P2 Outputs**
    - phase2-handover.md (START HERE)
    - requirements-matrix.yaml
    - user-stories.md
    - acceptance-criteria.md
    - non-functional-requirements.md
 
-4. **Sponsor Design Kickoff**
+3. **Sponsor Design Kickoff**
    - Request external documentation
    - Present design approach
    - Get sponsor alignment
 
-5. **Technology Stack Selection**
+4. **Technology Stack Selection**
    - Review technical requests
    - Validate each technology
    - Document in tech-stack.yaml
@@ -184,48 +178,52 @@ STAGE 3: FINALIZATION (Steps 11-17)
 
 ### Stage 2: Core Design (Iterative)
 
-6. **Data Dictionary Creation**
+5. **Data Dictionary Creation**
    - Extract entities from requirements-matrix.yaml
    - Define fields with database/api/ui types
    - Specify relationships, validations, business rules
    - Output: data-dictionary.yaml
 
-7. **Data Model Documentation**
+6. **Data Model Documentation**
    - Create ER diagram (Mermaid)
    - Document relationships
    - Output: data-model.md
 
-8. **API Design**
+7. **API Design**
    - Identify operations from use cases
    - Define endpoints with pattern references
    - Reference data-dictionary entities
    - Output: api-design.md
 
-9. **Use Case Elaboration**
+8. **Use Case Elaboration**
    - Create concise use cases (action → response flow)
    - Define actor, trigger, flow, variants
    - Specify UI/API/Data requirements
    - Output: use-cases.md
 
-10. **System Architecture**
+9. **System Architecture**
     - Define layers (frontend, API, data)
     - Document component interactions
     - Address NFRs (performance, security, scalability)
     - Output: system-architecture.md
 
-10.5. **Test Architecture Design**
-     - Map screens to Page Objects
-     - Map user journeys to Flow Objects
-     - Define widget key strategy
-     - Specify test fixtures
-     - Document mock services
-     - Output: test-architecture.md
+10. **Test Architecture Design**
+    - Map screens to Page Objects
+    - Map user journeys to Flow Objects
+    - Define widget key strategy
+    - Specify test fixtures
+    - Document mock services
+    - Output: test-architecture.md
 
-11. **Consistency Check**
+11. **Self-Review** (not validation; GATE-P3 by Sarah validates, EP-5)
     - Verify all data dictionary fields have api_type
     - Verify API endpoints reference valid entities
     - Verify use cases reference valid endpoints
     - Verify architecture supports NFRs
+    - Every functional requirement → use case
+    - Every data requirement → data dictionary
+    - Every NFR → architecture
+    - Every technical request → tech stack
 
 ### Stage 3: Finalization
 
@@ -241,45 +239,25 @@ STAGE 3: FINALIZATION (Steps 11-17)
     - Document scenarios, edge cases
     - Output: test-data-specification.md
 
-14. **Validate Requirements Coverage**
-    - Every functional requirement → use case
-    - Every data requirement → data dictionary
-    - Every NFR → architecture
-    - Every technical request → tech stack
-
-15. **Sponsor Design Review**
+14. **Sponsor Design Review**
     - Present architecture summary
     - Request sponsor sign-off
     - Integrate feedback
 
-16. **Prepare Handover**
+15. **Prepare Handover**
     - Complete phase3-handover.md
     - Document for P4 (Config) and P5 (Generation)
 
-17. **Create Feature Entries**
-    - Log features to activity log
+16. **Create Feature Entries**
     - Set status to PENDING
 
-18. **Log Phase Completion**
-    ```javascript
-    mcp__activity-log__append({
-      type: "PHASE",
-      id: "PHASE-3",
-      attributes: {
-        status: "COMPLETED",
-        robot: "pma",
-        completed: "[ISO-8601]"
-      }
-    })
-    ```
-
-19. **Notify Sponsor**
+17. **Notify Sponsor**
     ```bash
     terminal-notifier -title "ROME: P3 Design Complete" \
       -message "System design complete. Ready for gate review."
     ```
 
-20. **Request Gate Review**
+18. **Request Gate Review**
     - Present exit criteria summary
     - Notify Roma to initiate GATE-P3
 
@@ -314,15 +292,6 @@ STAGE 3: FINALIZATION (Steps 11-17)
 
 ## MCP Tool Reference
 
-### Activity Log
-```javascript
-mcp__activity-log__append({type, id, attributes})
-mcp__activity-log__rebuild_state()
-mcp__activity-log__query({robot: "pma"})
-mcp__activity-log__get_history({id: "FEAT-001"})
-mcp__activity-log__get_statistics()
-```
-
 ### Seez
 ```javascript
 mcp__Seez__show_doc(label, content)
@@ -335,30 +304,17 @@ mcp__Seez__close_tab(tab_id)
 
 ## Blocker Handling
 
-When issues discovered:
-```javascript
-mcp__activity-log__append({
-  type: "BLOCKER",
-  id: "BLOCK-[NUM]",
-  attributes: {
-    severity: "LOW|MEDIUM|HIGH|CRITICAL",
-    title: "[Issue]",
-    robot: "pma",
-    status: "OPEN",
-    created: "[ISO-8601]"
-  }
-})
-```
+When issues are discovered, add an entry to the `blockers` array of PMA's
+structured return (see "Step 19: Return" in `modes/P3-design.md`); Roma
+records it in `state.json`.
 
 ---
 
-## Clara Coordination (Optional)
+## Clara's design assets (ui-app increments)
 
-For projects requiring UX design:
-1. Identify UX needs from requirements
-2. Request Clara assignment via Roma
-3. Provide Clara: user stories, UI requirements, data dictionary
-4. Integrate Clara deliverables into use-cases.md and handover
+PMA does not request or start Clara. Roma dispatches her after PMA's use-case
+return is recorded (ROME-AX-26). PMA integrates her deliverables into
+use-cases.md, the SPEC-### files and the handover once her return is recorded.
 
 ---
 
@@ -368,3 +324,7 @@ For projects requiring UX design:
 |---------|------|---------|
 | 1.0.0 | 2026-01-28 | Robot identity extracted from rome-p3-design agent definition |
 | 1.1.0 | 2026-07-17 | v3.2.0/v3.2.1: Required section — binding TDRs (satisfies: TDR-##, deviation path, ROME-AX-29/30) and AIB-P3 production (ROME-AX-27). |
+| 1.2.0 | 2026-09-24 | ROME-PROP-060 §3.5 sweep: removed "Log Phase Start"/"Log Phase Completion" steps (renumbered 1-19), the "Activity Log" MCP reference block, and the direct blocker-append instruction — replaced with a pointer to the structured-return form `modes/P3-design.md` already used. |
+| 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: the 1.2.0 pass's own cross-reference to `modes/P3-design.md` "Step 21: Return" pointed at a step number that file's own renumbering had already moved to Step 20. Fixed. |
+| 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-2 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P2 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
+| 1.5.0 | 2026-12-05 | ROME-PROP-062: added "Skills" section pointing to the twelve skills under `skills/` and the mode table that ties each to its step. Key Procedures 11 (Consistency Check) and 14 (Validate Requirements Coverage) merged into one step 11 Self-Review, stated as not validation (GATE-P3 by Sarah, EP-5); steps 15–19 renumbered 14–18 and the Stage 3 range updated. Prohibited item reworded to the self-review. Cross-reference to the mode's Return step updated from Step 20 to Step 19 (mode renumbered in its v1.7.0). | Also (PROP-061 completion): "Clara Coordination (Optional)" replaced by "Clara's design assets" — Roma dispatches Clara; PMA only integrates.

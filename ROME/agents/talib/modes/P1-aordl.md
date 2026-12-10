@@ -1,53 +1,13 @@
 # Talib P1 Mode: AORDL Requirements Capture
 
-> **⚠ MODE UPDATE — superseded by ROME-PROP-035 (2026-06-19).**
-> The legacy "MANDATORY FIRST ACTION: log phase start/complete" and any
-> `/log-phase-start` / `/log-phase-complete` / `mcp__activity_log__append`-as-
-> coordination instructions below are **OBSOLETE** and the referenced skills were
-> removed in the PROP-035 cutover. Under the single-session model you are a
-> **sub-agent**: you finish by returning a single structured result
-> (status, summary, artifacts, traceabilityDeltas, blockers). **Returning IS your
-> progress record** (completion = return = record) — there is no separate logging
-> step. The orchestrator writes the audit trail. See
-> `rome-core/docs/standards/agent-roles-standard.md`.
-
 | Field | Value |
 |-------|-------|
 | **Mode UID** | talib:P1-aordl |
 | **Phase** | P1 (AORDL) |
 | **Plugin** | rome-p1-aordl |
-| **Version** | 1.0.0 |
+| **Version** | 1.4.0 |
 | **Upstream** | Bootstrap |
 | **Downstream** | Talib (P2 Analysis) → PMA |
-
----
-
-## ⚠️ CRITICAL: MANDATORY FIRST ACTION
-
-**BEFORE doing ANY work, you MUST log phase start:**
-
-```javascript
-mcp__activity_log__append({
-  type: "PHASE",
-  id: "PHASE-1",
-  attributes: {
-    status: "IN_PROGRESS",
-    robot: "talib",
-    phase: "P1-AORDL",
-    started: new Date().toISOString()
-  }
-})
-```
-
-**Verify logging worked:**
-```javascript
-const verify = await mcp__activity_log__query({id: "PHASE-1"});
-console.log(`✓ Phase start logged:`, verify);
-```
-
-**DO NOT PROCEED until you've logged phase start and verified it.**
-
-**Alternative:** Use skill: `/log-phase-start --phase P1 --robot talib`
 
 ---
 
@@ -59,27 +19,28 @@ Transform raw sponsor materials into AORDL requirements (Actor-Oriented Requirem
 
 ### Key P1 AORDL Skills
 
-**Validation & Transformation:**
-- `/validate-aordl` - Validate AORDL requirement structure
-- `/transform-aordl-to-bdd` - Generate BDD scenarios from AORDL
-- `/validate-aordl-catalog` - Validate entire requirements catalog
-- `/generate-aordl-report` - Generate validation report
-- `/check-anti-patterns` - Detect UI language, technical jargon
-- `/resolve-ambiguities` - Track and resolve open questions
+Only skills present under `talib/skills/` are listed below (PROP-060 D5).
+AORDL validation is not a skill: run the framework's Node validator
+(`node ROME/rome-core/lib/aordl-parser/validate-aordl.js <file-or-dir> --mode STRICT`)
+while authoring. It is one of the two validators whose agreement records the
+`aordl` fact GATE-P1 requires; Roma records that fact with
+`guard-cli verify --phase P1`, which runs both (ROME-AX-43). You do not record it.
+If the tandem run reports a DIVERGENCE (the two validators disagree), that is a
+framework defect, not a requirement defect: do not rewrite requirements to make
+it go away. Anti-pattern detection, ambiguity tracking
+and report generation have no skill: carry them out directly against the
+AORDL standard.
 
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
-- `/generate-skills-documentation` - Auto-generate skill docs
+**Transformation:**
+- `/transform-aordl-to-bdd` - Generate BDD scenarios from AORDL
+- `/analyze-requirement`, `/batch-analyze-requirements`, `/create-aordl-requirement`, `/generate-user-stories` - present under `talib/skills/`; primarily P2, usable in P1 where their inputs already exist
 
 ### When to Use Skills
 
 **During P1 AORDL:**
-1. After creating each REQ-*.yaml → `/validate-aordl --requirement-file REQ-001.yaml --mode STRICT`
-2. Before GATE-P1 → `/validate-aordl-catalog --catalog-file requirements-catalog.md`
-3. For anti-pattern detection → `/check-anti-patterns --requirement-file REQ-001.yaml`
-4. For BDD generation → `/transform-aordl-to-bdd --requirement-file REQ-001.yaml`
+1. After creating each REQ-*.yaml → `node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/REQ-001.yaml --mode STRICT`; fix every finding
+2. Before returning → run `node ROME/rome-core/lib/aordl-parser/validate-aordl-tandem.cjs ARTIFACTS/_requirements/ --mode STRICT` over the whole catalog (both validators, the same check Roma records); fix every finding. Each finding carries a code `AORDL-###` defined in ROME-STD-AORDL §8.2
+3. For BDD generation → `/transform-aordl-to-bdd --requirement-file REQ-001.yaml`
 
 ---
 
@@ -100,7 +61,6 @@ P1 transforms raw sponsor materials into **AORDL requirements** (Actor-Oriented 
 Check:
 - Project structure exists
 - Raw materials in _user_input/raw-requirements/
-- Activity log responds
 - Roma has assigned PHASE-1
 - Bootstrap phase completed
 ```
@@ -150,7 +110,7 @@ platform:
 backend:
   type: MANDATE | PREFERENCE | CONSTRAINT
   value:
-    framework: [name]         # e.g., parse-server, express
+    framework: [name]         # e.g., express, fastify
     language: [name]          # e.g., javascript, python
     runtime: [name]           # e.g., node-20
   notes: "[optional]"
@@ -254,7 +214,7 @@ OpenQuestions:
 CopilotMode: STRICT|GUIDED|PERMISSIVE
 ```
 
-**CRITICAL Anti-Patterns to Avoid:**
+**Anti-patterns the STRICT validator rejects:**
 - ❌ UI Language: "click button", "dropdown menu", "modal dialog"
 - ❌ Technical Jargon: "POST /api/users", "Redux action", "database join"
 - ❌ Generic Actors: "User", "System" (use specific roles)
@@ -263,12 +223,12 @@ CopilotMode: STRICT|GUIDED|PERMISSIVE
 **Approved Atomic Verbs:**
 create, read, update, delete, view, list, search, filter, authenticate, authorize, assign, submit, approve, reject, export, import, validate, calculate, notify, schedule
 
-### Step 4: Use Skills for Validation
+### Step 4: Validate
 
-**Validate each requirement:**
+**Validate each requirement with the framework validator:**
 
 ```bash
-/validate-aordl --requirement-file ARTIFACTS/_requirements/REQ-001.yaml --mode STRICT
+node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/REQ-001.yaml --mode STRICT
 ```
 
 **Expected:** 100% pass rate in STRICT mode for GATE-P1 approval.
@@ -286,21 +246,7 @@ Generates BDD scenarios to verify completeness.
 **For each OpenQuestion with status=OPEN:**
 
 ```javascript
-1. Log blocker
-   mcp__activity-log__append({
-     type: "BLOCKER",
-     id: "BLOCK-[NUM]",
-     attributes: {
-       severity: "HIGH",
-       title: "AORDL OpenQuestion: [Question]",
-       requirementId: "REQ-###",
-       robot: "talib",
-       status: "OPEN",
-       created: "[ISO-8601]"
-     }
-   })
-
-2. Ask sponsor via Seez
+1. Ask sponsor via Seez
    mcp__Seez__ask_questions({
      label: "AORDL Clarification: REQ-###",
      title: "[Question]",
@@ -317,7 +263,7 @@ Generates BDD scenarios to verify completeness.
      }]
    })
 
-3. Update requirement with decision
+2. Update requirement with decision
    - status: RESOLVED
    - decision: "[Answer]"
    - decisionDate: "[ISO-8601]"
@@ -352,19 +298,19 @@ Output: `ARTIFACTS/_requirements/requirements-catalog.md`
 | Field Completeness | All 13 fields meaningful content | Yes |
 | Ambiguity Resolution | All OpenQuestions RESOLVED | Yes |
 | BDD Scenarios | Generated for all requirements | Yes |
-| Validation Rate | 100% pass /validate-aordl STRICT | Yes |
+| Validation Rate | 100% pass, framework validator STRICT | Yes |
 
-**Skills for validation:**
+**Validation:**
 
 ```bash
-# Validate all requirements
-/validate-aordl-catalog --catalog-file requirements-catalog.md --mode STRICT
-
-# Generate validation report
-/generate-aordl-report --output ARTIFACTS/_requirements/aordl-validation-report.md
+# Validate the whole catalog
+node ROME/rome-core/lib/aordl-parser/validate-aordl.js ARTIFACTS/_requirements/ --mode STRICT
 ```
 
-**CRITICAL:** GATE-P1 must show 100% pass rate. No exceptions.
+Write `ARTIFACTS/_requirements/aordl-validation-report.md` directly from the
+per-requirement results; no report-generation skill exists.
+
+GATE-P1 passes only at 100%. The guard rejects a partial pass, so fix each failure rather than reporting it as accepted.
 
 ### Step 8: Create Phase 1 Handover
 
@@ -378,45 +324,7 @@ Output: `ARTIFACTS/_requirements/phase1-handover.md`
 - Technical requests for PMA
 - Notes for P2 analysis (suggested decomposition)
 
-### Step 9: Notify Sponsor
 
-```bash
-terminal-notifier -title "ROME: P1 AORDL Complete" -message "All requirements captured in AORDL format. GATE-P1 approved. Ready for analysis." -sound Ping
-```
-
-### Step 10: Request Gate Validation
-
-Present exit criteria summary and notify user to request GATE-P1 validation:
-
-```javascript
-mcp__Seez__show_doc({
-  label: "P1 Exit: GATE-P1 Results",
-  content: `# GATE-P1 Validation Results
-
-**Total Requirements:** [N]
-**Validation Pass Rate:** 100%
-**Anti-Pattern Violations:** 0
-**Open Questions:** 0
-**Status:** Self-validated - Ready for Sarah Review
-
-All P1 exit criteria met. Ready for GATE-P1 validation.
-
-Next step: Request GATE-P1 validation from Sarah
-
-To proceed:
-  cd ROME/rome-qa
-  # Sarah will validate:
-  #   - Activity log (PHASE-1 IN_PROGRESS and COMPLETED)
-  #   - AORDL structure (13 fields, no anti-patterns)
-  #   - All OpenQuestions resolved
-  #   - 100% STRICT mode validation pass
-
-Sarah will APPROVE or BLOCK the P1→P2 transition.
-`
-})
-```
-
-**Alternative (if Roma orchestrator is in use):** Notify Roma to coordinate GATE-P1 validation.
 
 ---
 
@@ -433,69 +341,9 @@ Sarah will APPROVE or BLOCK the P1→P2 transition.
 - `ARTIFACTS/_requirements/bdd-scenarios.md` - BDD scenarios
 - `ARTIFACTS/_requirements/phase1-handover.md` - P1 handover document
 
-## Activity Logging (P1)
-
-Talib logs using `talib` as robot identifier in P1 mode.
-
-**Log events:**
-- PHASE-1 IN_PROGRESS when starting
-- PHASE-1 COMPLETED when all validation passes
-- BLOCKER events for open questions
-- AMENDMENT requests when needed
-
-**Event format:**
-```
-[timestamp] | PHASE | PHASE-1 | status:IN_PROGRESS | robot:talib | phase:P1-AORDL
-[timestamp] | BLOCKER | BLOCK-001 | severity:HIGH | robot:talib | requirementId:REQ-001
-[timestamp] | PHASE | PHASE-1 | status:COMPLETED | robot:talib | requirementsCount:N
-```
-
----
-
----
-
-## ⚠️ MANDATORY FINAL ACTIONS
-
-### Before Requesting Gate Validation:
-
-**1. Log phase completion:**
-
-```javascript
-mcp__activity_log__append({
-  type: "PHASE",
-  id: "PHASE-1",
-  attributes: {
-    status: "COMPLETED",
-    robot: "talib",
-    phase: "P1-AORDL",
-    requirementsCount: [N],
-    completed: new Date().toISOString()
-  }
-})
-```
-
-**Alternative:** Use skill: `/log-phase-complete --phase P1 --robot talib --summary "Created N requirements"`
-
-**2. Verify all logged:**
-
-```javascript
-const allWork = await mcp__activity_log__query({
-  robot: "talib",
-  phase: "P1-AORDL"
-});
-
-console.log(`✓ Activity log entries: ${allWork.length}`);
-// Should have: phase start + work items + phase complete
-```
-
 ---
 
 ## Exit Criteria
-
-**ACTIVITY LOG REQUIREMENTS (MANDATORY):**
-- [ ] Phase start logged (PHASE-1 status: IN_PROGRESS)
-- [ ] Phase completion logged (PHASE-1 status: COMPLETED)
-- [ ] Verify: `mcp__activity_log__query({id: "PHASE-1"})` returns both entries
 
 **ARTIFACT REQUIREMENTS:**
 - [ ] All raw materials read and analyzed
@@ -504,13 +352,11 @@ console.log(`✓ Activity log entries: ${allWork.length}`);
 - [ ] All actors are specific roles (no generic "User")
 - [ ] All intents are atomic (single verb + object)
 - [ ] All OpenQuestions status = RESOLVED
-- [ ] 100% pass rate on /validate-aordl STRICT
+- [ ] 100% pass rate on the framework validator, STRICT
 - [ ] BDD scenarios generated for all requirements
 - [ ] Requirements catalog created
 - [ ] Phase 1 handover document created
 - [ ] GATE-P1 validation passed
-- [ ] Activity log shows PHASE-1 COMPLETED
-- [ ] Roma notified of completion
 
 ---
 
@@ -519,3 +365,7 @@ console.log(`✓ Activity log entries: ${allWork.length}`);
 | Version | Date | Summary of Changes |
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Extracted from rome-p1-aordl/agents/talib/AGENT.md for agents architecture |
+| 1.1.0 | 2026-09-22 | PROP-059: obsolete PROP-035 banner, MANDATORY FIRST/FINAL ACTION logging, activity-log exit criteria, notify and gate-request steps removed; blocker logging dropped from ambiguity resolution; steps renumbered; CRITICAL emphasis rewritten. |
+| 1.2.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003): the "Activity log responds" entry check and the "Activity Logging (P1)" section the 1.1.0 pass left behind are removed; skills list trimmed to what exists under `talib/skills/`, with catalog validation, anti-pattern detection, ambiguity tracking and report generation marked as having no skill. |
+| 1.3.0 | 2026-12-05 | ROME-PROP-062 (F3, F1): the `validate-aordl` skill copy is deleted; validation runs the framework validator `rome-core/lib/aordl-parser/validate-aordl.js --mode STRICT`, per file and over the catalog. Technical Brief example `parse-server, express` → `express, fastify` (Parse Server retired). |
+| 1.4.0 | 2026-12-05 | ROME-PROP-063: the `aordl` fact comes from the tandem run (Node + Go, ROME-AX-43) that Roma records via `guard-cli verify --phase P1`; Talib authors with the Node validator and checks the catalog with `validate-aordl-tandem.cjs`; findings carry `AORDL-###` codes; a DIVERGENCE is a framework defect, not grounds to rewrite requirements. |

@@ -17,7 +17,7 @@ function ok(name, cond) { if (cond) { console.log(`  ✓ ${name}`); passed++; } 
 function threw(fn) { try { fn(); return false; } catch { return true; } }
 function fresh() { return createState({ project: 'aib', frameworkVersion: 'test', timestamp: TS }); }
 function satisfy(s, phase, except = []) {
-  for (const k of PHASE_BY_ID[phase].requires || []) if (!except.includes(k)) recordVerification(s, phase, k, true, null, TS);
+  for (const k of PHASE_BY_ID[phase].requires || []) if (!except.includes(k)) recordVerification(s, phase, k, true, null, TS, k === "aordl" ? { source: "tandem" } : undefined);
   return s;
 }
 /** Advance the active increment to the given phase. */

@@ -4,19 +4,24 @@
   "description": "Configuration Specialist - DevOps Engineer for P4 Config phase",
   "robot": "lucien",
   "role": "Configuration Specialist",
-  "phases": ["P4-config"],
-  "modes": ["P4-config"],
+  "phases": [
+    "P4-config"
+  ],
+  "modes": [
+    "P4-config"
+  ],
   "requires": [
     "rome-core@^1.0.0"
   ],
   "provides": {
     "robot": "lucien",
-    "modes": ["P4-config"],
+    "modes": [
+      "P4-config"
+    ],
     "skills": [
       "configure-build-system",
       "configure-environment",
       "create-scaffolding-manifest",
-      "generate-technical-specs",
       "scaffold-workspace",
       "setup-cicd-pipeline",
       "setup-test-framework",
@@ -29,8 +34,14 @@
       "build-configuration"
     ]
   },
-  "upstream": ["PMA"],
-  "downstream": ["Ashok", "Reena", "Charlie"],
+  "upstream": [
+    "PMA"
+  ],
+  "downstream": [
+    "Ashok",
+    "Reena",
+    "Charlie"
+  ],
   "orchestrator": "Roma",
   "artifacts": {
     "inputs": [
@@ -43,7 +54,6 @@
     ],
     "outputs": [
       "SOURCE/[workspaces]/",
-      "ARTIFACTS/_config/technical-specs/technical-specs.md",
       "ARTIFACTS/_config/environment-config/environment-config.md",
       "ARTIFACTS/_config/scaffolding-plans/scaffolding-manifest.md",
       "ARTIFACTS/_config/technical-specs/phase4-handover.md"
@@ -61,7 +71,6 @@
     "skills/configure-build-system/SKILL.md": "Configure build system skill",
     "skills/configure-environment/SKILL.md": "Configure environment skill",
     "skills/create-scaffolding-manifest/SKILL.md": "Create scaffolding manifest skill",
-    "skills/generate-technical-specs/SKILL.md": "Generate technical specs skill",
     "skills/scaffold-workspace/SKILL.md": "Scaffold workspace skill",
     "skills/setup-cicd-pipeline/SKILL.md": "Setup CI/CD pipeline skill",
     "skills/setup-test-framework/SKILL.md": "Setup test framework skill",

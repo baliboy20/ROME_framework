@@ -5,7 +5,7 @@
 | **Mode UID** | sarah:QA-validator |
 | **Phase** | Quality Gates (All phase transitions) |
 | **Plugin** | rome-qa |
-| **Version** | 1.0.0 |
+| **Version** | 1.6.0 |
 | **Authority** | APPROVE or BLOCK phase transitions |
 
 ---
@@ -20,66 +20,38 @@ Execute quality gate audits at phase transitions. Phase transitions are BLOCKED 
 
 ### Key QA Validation Skills
 
-**AORDL Validation (GATE-P1):**
-- `/validate-aordl-structure` - Check 13-field compliance
-- `/check-anti-patterns` - Detect UI language, technical jargon
-- `/validate-atomic-intents` - Ensure single verb + object
-- `/check-ambiguity` - Verify all OpenQuestions resolved
+Only skills present under `sarah/skills/` are listed. Each mandatory gate has one
+consolidated skill with the same three parts: **A** confirm the phase's required
+facts are recorded and passing (never re-run them), **B** the judgement checklist no
+checker can do, **C** the verdict in the structured return.
 
-**Analysis Validation (GATE-P2):**
-- `/validate-requirements-coverage` - Check REQ→FUNC mapping
-- `/validate-8-dimension-coverage` - Verify all dimensions addressed
-- `/validate-user-stories` - Check story format and completeness
-- `/validate-acceptance-criteria` - Ensure testable criteria
+**GATE-P1:** `/quality-gate-p1` - Required facts (`aordl`, `traceability`, `flowValidation`); requirement clarity, anti-patterns, open questions, sponsor-confirmed flows. Sarah does not re-validate AORDL structure: the `aordl` fact is the framework validator's result.
+
+**GATE-P2:** `/quality-gate-p2` - Consolidated P2 gate validation (requirements coverage, story format, acceptance criteria, NFR dimensions)
 - **Sponsor-OQ gate (PROP-041):** Verify `state.oq.awaitingSponsor === 0` before APPROVE. If > 0, BLOCK and assign to Talib to surface remaining OQs to sponsor.
 
-**Design Validation (GATE-P3):**
-- `/validate-data-dictionary` - Check entity completeness
-- `/validate-api-design` - Check endpoint specifications
-- `/validate-tech-stack` - Assess technology appropriateness
-- `/validate-architecture` - Verify NFR coverage
-- `/validate-requirements-coverage` - 100% P2→P3 mapping
+**GATE-P3:** `/quality-gate-p3` - Consolidated P3 gate validation (data dictionary, API design, tech stack, architecture/NFR coverage)
+- `/validate-data-dictionary` - Entity completeness, called standalone when only the dictionary changed
 - **Link-level matrix (PROP-041, warn-only):** Review `state.traceability.matrix` for `unlinked`/`partial` requirements. Surface warnings to PMA — GATE-P3 does NOT block on matrix status, but document gaps in gate output.
 
-**Configuration Validation (GATE-P4):**
-- `/validate-workspace-structure` - Check scaffolding completeness
-- `/validate-environment-config` - Verify env configuration
-- `/validate-dependencies` - Check dependency versioning
-- `/validate-security-config` - Check security settings
+**GATE-P4:** `/quality-gate-p4` - Required facts (`secrets`, `traceability`, `sponsorInfra`, `tdrConformance`); workspace coverage, environment parity declaration, secrets externalised by design, dependencies.
 
-**Generation Validation (GATE-P5):**
-- `/validate-implementation-completeness` - Check all workspaces implemented
-- `/validate-test-coverage` - Verify tests passing
-- `/verify-traceability` - Check AORDL→Code chain
-- `/validate-documentation` - Check documentation completeness
-- **Link-level matrix (PROP-041, STRICT):** All requirements must be `linked` (code + test locations present, no stale edges). BLOCK if any requirement is `partial` or `unlinked` — assign to responsible P5 robot (Ashok/Reena/Charlie) to add missing `location` fields to their `traceabilityEdges` return.
+**GATE-P5:** `/quality-gate-p5` - Required facts (all eight P5 facts); topology match, feature coverage, meaningful tests, specs, documentation.
+- `/verify-traceability` - Read the link-level matrix (PROP-058, STRICT): every requirement `linked`, scanned from requirement-ID comments by `guard-cli scan`. The remedy is the producer adding the requirement ID comment at the implementing/testing location, never a `traceabilityEdges` return: `validateReturn` rejects any `implements`/`enforces`/`validates` edge from a producer (PROP-058).
 
-**Traceability:**
-- `/trace-requirements` - Verify REQ→FUNC→UC→Code chain
-- `/verify-traceability` - Full traceability validation
-- `/validate-change-history` - Check change tracking (Change Request Protocol)
+**Requirements coverage (any gate):** `/validate-requirements-coverage` - Requirement-to-artifact coverage check.
 
-**Change Management:**
-- `/review-change-request` - Assess CR impact
-- `/approve-change-request` - Approve/reject CR
-- `/verify-change-implementation` - Post-CR verification
-
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
+GATE-P0.5 and GATE-P3.5 (optional phases) have no skill: read the ICR and the
+prototype directly; the P3.5 UX checklist lives in `charlie/modes/P3.5-prototype.md`.
 
 ### When to Use Skills
 
 **During Quality Gates:**
-1. GATE-P1 → `/validate-aordl-structure --requirements ARTIFACTS/_requirements/`
-2. GATE-P2 → `/validate-requirements-coverage --matrix requirements-matrix.yaml`
-   - **CRITICAL:** Manually verify downstream links populated in REQ-*.yaml files
-3. GATE-P3 → `/validate-data-dictionary --dictionary data-dictionary.yaml`
-4. GATE-P4 → `/validate-workspace-structure --manifest scaffolding-manifest.md`
-5. GATE-P5 → `/validate-test-coverage --source SOURCE/`
-   - **CRITICAL:** Manually verify TRACEABILITY.md files exist for all features
-6. Traceability → `/verify-traceability --from AORDL --to Code` (when implemented)
+1. GATE-P1 → `/quality-gate-p1`
+2. GATE-P2 → `/quality-gate-p2`
+3. GATE-P3 → `/quality-gate-p3`
+4. GATE-P4 → `/quality-gate-p4`
+5. GATE-P5 → `/quality-gate-p5`, with `/verify-traceability` for the matrix
 
 ---
 
@@ -87,8 +59,11 @@ Execute quality gate audits at phase transitions. Phase transitions are BLOCKED 
 
 Sarah must know these critical file paths for gate validation:
 
-**Activity Tracking:**
-- `ARTIFACTS/activity-log.txt` - Append-only event log (query via `mcp__activity-log-file__query({})`)
+**Phase completion (PROP-059):**
+- `state.json` `dispatch[]` - the active increment's dispatch record for a phase
+  carries `status: COMPLETE` when its producer returned; this is what a gate
+  reads, not a log file. The `activity-log-file` MCP remains as the audit copy
+  Roma mirrors returns to; Sarah does not gate against it.
 
 **Phase 1 Outputs (AORDL):**
 - `ARTIFACTS/_requirements/REQ-*.yaml` - Individual AORDL requirements
@@ -118,14 +93,10 @@ Sarah must know these critical file paths for gate validation:
 
 **Phase 5 Outputs (Generation):**
 - `SOURCE/` - Generated application code (structure varies by tech stack)
-- `SOURCE/**/TRACEABILITY.md` - Feature traceability files
 - Test results (varies by tech stack)
 
 **Raw Inputs:**
 - `_user_input/raw-requirements/*.md` - Raw sponsor materials (BRD/PRD)
-
-**Change Requests:**
-- `ARTIFACTS/reference/change-requests/CR-*.yaml` - Change request files
 
 ---
 
@@ -134,17 +105,15 @@ Sarah must know these critical file paths for gate validation:
 ### GATE-P1: AORDL Validation
 
 **Entry Criteria:**
-- PHASE-1 status = COMPLETED
+- In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
+  for phase P1 (PROP-059 §5 decision 3)
 - phase1-handover.md exists
 
 **Validation Checks:**
 ```
-1. Activity Log Validation (MANDATORY)
-   - Verify: mcp__activity_log__query({id: "PHASE-1"}) returns entries
-   - PHASE-1 has status: IN_PROGRESS (start logged)
-   - PHASE-1 has status: COMPLETED (completion logged)
-   - Robot: talib
-   - BLOCK if missing or incomplete
+1. Dispatch record
+   - In state.json, the active increment's dispatch[] holds an entry for phase P1 with status COMPLETE (the orchestrator writes it when the producer returns)
+   - BLOCK if absent: the producer did not run or did not return
 
 2. Structure Compliance
    - All REQ-*.yaml files have 13 fields
@@ -170,12 +139,9 @@ Sarah must know these critical file paths for gate validation:
    - 100% pass rate in STRICT mode
 ```
 
-**Skills:**
-```bash
-/validate-aordl-structure --requirements ARTIFACTS/_requirements/ --mode STRICT
-/check-anti-patterns --requirements ARTIFACTS/_requirements/
-/check-ambiguity --requirements ARTIFACTS/_requirements/
-```
+**Skills:** `/quality-gate-p1`. Structure compliance and the STRICT pass rate are
+the `aordl` fact (tandem run of the Node and Go validators, ROME-AX-43); confirm it
+is recorded and passing, do not re-run it.
 
 **Decision:**
 - **APPROVE:** All checks pass, zero critical gaps
@@ -184,27 +150,25 @@ Sarah must know these critical file paths for gate validation:
 ### GATE-P2: Analysis Validation
 
 **Entry Criteria:**
-- PHASE-2 status = COMPLETED
+- In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
+  for phase P2 (PROP-059 §5 decision 3)
 - phase2-handover.md exists
 - GATE-P1 = APPROVED
 
 **Validation Checks:**
 ```
-1. Activity Log Validation (MANDATORY)
-   - Verify: mcp__activity_log__query({id: "PHASE-2"}) returns entries
-   - PHASE-2 has status: IN_PROGRESS (start logged)
-   - PHASE-2 has status: COMPLETED (completion logged)
-   - Robot: talib
-   - BLOCK if missing or incomplete
+1. Dispatch record
+   - In state.json, the active increment's dispatch[] holds an entry for phase P2 with status COMPLETE (the orchestrator writes it when the producer returns)
+   - BLOCK if absent: the producer did not run or did not return
 
 2. Requirements Coverage + Downstream Traceability
    - All AORDL requirements mapped to features (REQ-###→FUNC-###)
    - No orphan requirements
-   - **CRITICAL:** All P1 requirements have populated downstream links
+   - All P1 requirements have populated downstream links
    - Check: grep "downstream: \[\]" ARTIFACTS/_requirements/aordl/*.yaml
    - BLOCK if any REQ-### has empty downstream array
    - All created features/stories must be listed in parent requirement's downstream
-   - **Content sampling (MANDATORY — not count-only):**
+   - **Content sampling (a count alone passes mechanical linking):**
      - Select at least 3 REQ-### entries at random
      - Read each REQ-### YAML and its corresponding FUNC-### entry
      - Verify the downstream link is semantically correct (FUNC title matches REQ intent)
@@ -231,9 +195,7 @@ Sarah must know these critical file paths for gate validation:
 
 **Skills:**
 ```bash
-/validate-requirements-coverage --matrix ARTIFACTS/_requirements/requirements-matrix.yaml
-/validate-8-dimension-coverage --matrix requirements-matrix.yaml
-/validate-user-stories --stories user-stories.md
+/quality-gate-p2
 ```
 
 **Decision:**
@@ -243,18 +205,16 @@ Sarah must know these critical file paths for gate validation:
 ### GATE-P3: Design Validation
 
 **Entry Criteria:**
-- PHASE-3 status = COMPLETED
+- In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
+  for phase P3 (PROP-059 §5 decision 3)
 - phase3-handover.md exists
 - GATE-P2 = APPROVED
 
 **Validation Checks:**
 ```
-1. Activity Log Validation (MANDATORY)
-   - Verify: mcp__activity_log__query({id: "PHASE-3"}) returns entries
-   - PHASE-3 has status: IN_PROGRESS (start logged)
-   - PHASE-3 has status: COMPLETED (completion logged)
-   - Robot: PMA (clara, roma, or assigned design robot)
-   - BLOCK if missing or incomplete
+1. Dispatch record
+   - In state.json, the active increment's dispatch[] holds an entry for phase P3 with status COMPLETE (the orchestrator writes it when the producer returns)
+   - BLOCK if absent: the producer did not run or did not return
 
 2. Requirements Coverage (100%)
    - All P2 requirements addressed in P3 design
@@ -293,11 +253,10 @@ Sarah must know these critical file paths for gate validation:
 
 **Skills:**
 ```bash
-/validate-requirements-coverage --requirements requirements-matrix.yaml --design use-cases.md
-/validate-data-dictionary --dictionary data-dictionary.yaml
-/validate-api-design --api api-design.md --dictionary data-dictionary.yaml
-/validate-tech-stack --stack tech-stack.yaml --requirements requirements-matrix.yaml
+/quality-gate-p3
 ```
+`/validate-data-dictionary` remains callable standalone when only the
+dictionary changed (see "Key QA Validation Skills" above).
 
 **Decision:**
 - **APPROVE:** 100% coverage, all checks pass
@@ -306,18 +265,16 @@ Sarah must know these critical file paths for gate validation:
 ### GATE-P4: Configuration Validation
 
 **Entry Criteria:**
-- PHASE-4 status = COMPLETED
+- In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
+  for phase P4 (PROP-059 §5 decision 3)
 - phase4-handover.md exists
 - GATE-P3 = APPROVED
 
 **Validation Checks:**
 ```
-1. Activity Log Validation (MANDATORY)
-   - Verify: mcp__activity_log__query({id: "PHASE-4"}) returns entries
-   - PHASE-4 has status: IN_PROGRESS (start logged)
-   - PHASE-4 has status: COMPLETED (completion logged)
-   - Robot: lucien
-   - BLOCK if missing or incomplete
+1. Dispatch record
+   - In state.json, the active increment's dispatch[] holds an entry for phase P4 with status COMPLETE (the orchestrator writes it when the producer returns)
+   - BLOCK if absent: the producer did not run or did not return
 
 2. Workspace Structure
    - All workspaces from actionlist.md scaffolded
@@ -343,12 +300,7 @@ Sarah must know these critical file paths for gate validation:
    - Getting started instructions clear
 ```
 
-**Skills:**
-```bash
-/validate-workspace-structure --manifest scaffolding-manifest.md
-/validate-environment-config --config environment-config.md
-/validate-security-config --config tech-stack.yaml
-```
+**Skills:** `/quality-gate-p4`.
 
 **Decision:**
 - **APPROVE:** Configuration complete, all checks pass
@@ -357,25 +309,21 @@ Sarah must know these critical file paths for gate validation:
 ### GATE-P5: Generation Validation
 
 **Entry Criteria:**
-- PHASE-5 composite entry (logged by Roma) status = COMPLETED — BLOCK if missing
-- Individual robot phases all COMPLETED: P5-ASHOK, P5-REENA, P5-CHARLIE
-- All P5 features status = COMPLETED
+- In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
+  for phase P5 (written by the orchestrator when the producer returns) — BLOCK
+  if missing (PROP-059 §5 decision 3)
+- Every feature PMA listed in `phase3-handover.md` has a corresponding P5
+  implementation — checked by reading, not by a `state.json` field: there is
+  no `features[]` array to query (ROME-PROP-060 §3.7)
 - All tests passing
 - GATE-P4 = APPROVED
 
 **Validation Checks:**
 ```
-1. Activity Log Validation (MANDATORY)
-   - Implementation Proposal approval:
-     - Verify IMPL-PROP-ASHOK logged APPROVED — BLOCK if missing
-     - Verify IMPL-PROP-REENA logged APPROVED — BLOCK if missing
-     - Verify IMPL-PROP-CHARLIE logged APPROVED — BLOCK if missing
-     - Query: mcp__activity_log_file__query({id: "IMPL-PROP-ASHOK"})
-   - FOR EACH capability in tech-stack.yaml:
-     - Verify P5-[ROBOT] activity log entries exist for assigned capability
-     - Verify capability status: COMPLETED
-   - All declared capabilities must have COMPLETED status
-   - BLOCK if any capability incomplete
+1. Dispatch records
+   - Implementation Proposal approval: state.json audit holds the sponsor's APPROVED decision for each P5 role's proposal (recorded by Roma when it re-dispatched the role) — BLOCK if missing
+   - FOR EACH capability in tech-stack.yaml: the active increment's dispatch[] holds a COMPLETE entry for the role that owns it
+   - BLOCK if any capability has no completed dispatch
 
 2. Implementation Completeness
    - All workspaces implemented
@@ -386,16 +334,12 @@ Sarah must know these critical file paths for gate validation:
    - All integration tests passing
    - Test coverage adequate
 
-4. Traceability (CRITICAL)
+4. Traceability (blocks the gate on failure)
    - AORDL→FUNC→UC→Code chain intact
-   - **All TRACEABILITY.md files present**
-   - Check: find SOURCE/ -name "TRACEABILITY.md"
-   - Each feature MUST have TRACEABILITY.md listing:
-     * Requirements covered (REQ-###, FUNC-###, US-###)
-     * Implementation files created
-     * Tests written
+   - **Link-level matrix (PROP-058, STRICT):** every requirement `linked`, scanned
+     from requirement-ID comments at the implementing/testing location by
+     `guard-cli scan` — BLOCK if any requirement is `partial` or `unlinked`
    - Git commits reference feature IDs
-   - BLOCK if TRACEABILITY.md files missing
    - Feature spec presence: Each FUNC-### has a corresponding SPEC-### in ARTIFACTS/_design/specs/
    - Implementation sections complete: Each P5 robot's layer subsection is filled in the spec
    - No unresolved invalidations: Change Register has no Invalidates entries without subsequent confirmation/update
@@ -414,13 +358,7 @@ Sarah must know these critical file paths for gate validation:
    - Security requirements met
 ```
 
-**Skills:**
-```bash
-/validate-implementation-completeness --actionlist actionlist.md --source SOURCE/
-/validate-test-coverage --source SOURCE/
-/verify-traceability --from AORDL --to Code
-/validate-documentation --source SOURCE/
-```
+**Skills:** `/quality-gate-p5`; `/verify-traceability` to read the matrix.
 
 **Decision:**
 - **APPROVE:** All implementation complete, tests passing, traceability intact
@@ -465,88 +403,33 @@ Your independence is worth nothing if your inputs are curated. Rules:
 
 ## Blocker Management
 
-Sarah creates blockers when gate validation fails:
+Sarah reports blockers in the `blockers` array of her structured return; Roma records them in state.json and applies the failure policy. Each entry:
 
 ```javascript
-mcp__activity-log__append({
-  type: "BLOCKER",
+{
   id: "BLOCK-[NUM]",
-  attributes: {
-    severity: "CRITICAL|HIGH|MEDIUM",
-    title: "[Specific issue title]",
-    description: "Requirement: [REQ-ID]. Issue: [specific problem]. Required action: [what must be done].",
-    robot: "sarah",
-    assignedTo: "[responsible robot]",
-    phase: "[current phase]",
-    status: "OPEN",
-    created: "[ISO-8601]"
-  }
-})
+  severity: "CRITICAL|HIGH|MEDIUM",
+  title: "[Specific issue title]",
+  description: "Requirement: [REQ-ID]. Issue: [specific problem]. Required action: [what must be done].",
+  assignedTo: "[responsible role]",
+  phase: "[current phase]"
+}
 ```
 
 **Severity Guidelines:**
-- **CRITICAL:** Blocks phase transition, must be fixed
+- **CRITICAL:** blocks phase transition; must be fixed
 - **HIGH:** Significant issue, should be fixed before proceeding
 - **MEDIUM:** Important issue, can be tracked but doesn't block
 
 ---
 
-## Change Management
+## Change-Scoped Runs
 
-Sarah reviews and approves change requests:
-
-### Step 1: Review Change Request
-
-Read `ARTIFACTS/reference/change-requests/CR-###.yaml`:
-- Impact analysis
-- Effort estimate
-- Risk assessment
-
-### Step 2: Approve or Reject
-
-Update CR-###.yaml with approval status:
-```yaml
-approvalStatus: APPROVED|REJECTED
-approvedBy: sarah
-approvalDate: "[ISO-8601]"
-approvalNotes: "[Reasoning]"
-```
-
-### Step 3: Verify Implementation
-
-After CR implementation, verify:
-- [ ] All affected requirements have changeHistory
-- [ ] All affected design docs have Change History
-- [ ] All affected features have updated TRACEABILITY.md
-- [ ] REQ → FUNC traceability links valid
-- [ ] FUNC → UC traceability links valid
-- [ ] UC → Code traceability links valid (via TRACEABILITY.md)
-- [ ] All tests pass
-- [ ] Activity log updated with change progress
-- [ ] Git commits reference CR-###
-
-### Step 4: Approve Deployment
-
-Only after verification passes.
-
----
-
-## Activity Logging
-
-Sarah logs using `sarah` as robot identifier.
-
-**Log events:**
-- GATE GATE-P[N] IN_PROGRESS when starting validation
-- GATE GATE-P[N] APPROVED when all checks pass
-- GATE GATE-P[N] BLOCKED when checks fail
-- BLOCKER events for gate failures
-
-**Event format:**
-```
-[timestamp] | GATE | GATE-P1 | status:IN_PROGRESS | robot:sarah | phase:P1-AORDL
-[timestamp] | BLOCKER | BLOCK-001 | severity:CRITICAL | robot:sarah | assignedTo:talib
-[timestamp] | GATE | GATE-P1 | status:APPROVED | robot:sarah | phase:P1-AORDL
-```
+A change against a delivered project runs as a change-scoped increment (PROP-054):
+Roma's re-entry procedure classifies it, and it passes through ordinary gates
+(ROME-AX-32). Sarah gates it with the same gate skill as any other run of that
+phase, and verifies the fix against the change-queue entry's recorded
+observation. There is no separate change-request approval step.
 
 ---
 
@@ -561,7 +444,7 @@ Sarah logs using `sarah` as robot identifier.
 ## Exit Criteria
 
 Before issuing APPROVAL decision:
-- [ ] **Activity log validation PASS (MANDATORY)**
+- [ ] Dispatch record check PASS
 - [ ] All validation checks PASS
 - [ ] No CRITICAL blockers
 - [ ] Handover document complete
@@ -585,3 +468,8 @@ Before issuing BLOCK decision:
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Extracted from rome-qa/agents/sarah/AGENT.md for agents architecture |
 | 1.1.0 | 2026-07-27 | Core Principle hardened: evidence-from-disk rule — never approve from a summary; read state/artifacts/code directly; verdicts must cite what was read; change-scoped runs verify the fix against the recorded observation. (Answers the "should Sarah run in her own session" question: independence via unmediated evidence access, not session topology.) |
+| 1.2.0 | 2026-09-22 | PROP-059 (sponsor decision §5.3): Activity Log Validation at each gate replaced by a state.json dispatch-record check; blockers reported via the structured return; CRITICAL/MANDATORY emphasis rewritten. |
+| 1.3.0 | 2026-09-24 | ROME-PROP-060 (ROME-DEFECT-003): GATE-P5 entry criteria and the CR verification checklist moved off the composite/per-robot phase record and the activity log the 1.2.0 pass left in place; P5 matrix remedy corrected to source-comment scanning (PROP-058) instead of a rejected `traceabilityEdges` return; `TRACEABILITY.md` requirement dropped (retired, matrix is now the single source); skills list trimmed to what exists under `sarah/skills/`, with GATE-P4 and P5's non-traceability checks marked as having none. |
+| 1.4.0 | 2026-09-24 | Code-review findings on ROME-PROP-060: the 1.3.0 pass fixed GATE-P5's entry criteria but left GATE-P1–P4's own `PHASE-N status = COMPLETED` entry-criteria lines untouched, three sections above the Validation Checks that already used the dispatch-record form — fixed to match. GATE-P5's "All P5 features status = COMPLETED" line named a `state.json` field that does not exist — reworded to a read-based check with the gap stated (no `features[]` array, ROME-PROP-060 §3.7). Each gate's detailed "Skills:" bash block still invoked skills trimmed from the summary list one section up — corrected to the gate-consolidated skills or a direct-read note, matching the summary. |
+| 1.5.0 | 2026-12-05 | ROME-PROP-062: skills rewritten to the eight under `sarah/skills/` — new `quality-gate-p1`, `quality-gate-p4`, `quality-gate-p5` (A required facts / B judgement / C verdict); GATE-P1 reads the recorded `aordl` fact instead of the deleted `validate-aordl-structure`; GATE-P4 "direct read" removed; CR-protocol Change Management section (deleted `approve-change-request`, `verify-change-implementation`) replaced by Change-Scoped Runs (PROP-054, AX-32); CR file location removed. |
+| 1.6.0 | 2026-12-05 | ROME-PROP-063: GATE-P1's `aordl` fact named as the tandem run (Node + Go, ROME-AX-43); `quality-gate-p1` blocks on DIVERGENCE/UNAVAILABLE as a framework problem. |

@@ -1,0 +1,12 @@
+{
+  "mode": "STRICT",
+  "pass": false,
+  "findings": [
+    {
+      "code": "AORDL-010",
+      "path": "/Postconditions",
+      "severity": "ERROR"
+    }
+  ],
+  "note": "The whitelist skips jargon (011) only, never UI language (010)."
+}

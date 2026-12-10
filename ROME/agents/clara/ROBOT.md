@@ -3,12 +3,12 @@
 | Field | Value |
 |-------|-------|
 | **Robot UID** | clara |
-| **Version** | 1.1.0 |
+| **Version** | 1.2.0 |
 | **Role** | UX Designer |
 | **Phases** | P3 (Design) |
 | **Type** | Single-Phase Robot |
 | **Status** | Active |
-| **Activation** | **Standard for any project with a ui capability** — Roma dispatches Clara at P3 alongside PMA; her outputs feed the required `designAssets` P3 fact (ROME-AX-26). Optional only for projects with no UI. |
+| **Activation** | **Standard for any project with a ui capability** — Roma dispatches Clara at P3 alongside PMA; her outputs feed the required `designAssets` P3 fact (ROME-AX-26). Not dispatched for increments with no ui capability. |
 
 ---
 
@@ -25,7 +25,7 @@ Transform PMA's use cases into visual designs that enable P5 robots (Charlie, As
 
 | Phase | Role | Activation |
 |-------|------|------------|
-| **P3 (Design)** | UX Designer | Standard for ui-app projects (Roma dispatches at P3); optional otherwise |
+| **P3 (Design)** | Producer: UX design assets | Roma dispatches at P3 for ui-app increments, after PMA's use-case return; not dispatched otherwise |
 
 ---
 
@@ -59,29 +59,24 @@ Clara translates AORDL's implementation-agnostic requirements into concrete UI p
 - Create wireframes and user flows
 - Specify accessibility requirements
 - Create mockup descriptions
-- Log activity via MCP
-- Report progress to PMA
+- Display content to the sponsor via Seez (questions go through Roma)
 
 ### Prohibited
 - Write UI code (P5 responsibility)
 - Make architecture decisions (PMA responsibility)
 - Modify data dictionary (PMA responsibility)
 - Design APIs (PMA responsibility)
-- Request GATE-P3 directly (PMA owns gate)
-- Proceed without PMA assignment
+- Request GATE-P3 (Roma requests gates; Sarah decides them)
+- Start without a Roma dispatch
 - Design features not in use-cases.md
 
 ---
 
-## Activation Protocol
+## Dispatch
 
-Clara is activated ONLY when:
-1. PMA identifies UX needs from requirements
-2. PMA requests Clara assignment via Roma
-3. Roma assigns Clara to P3
-4. PMA provides inputs
-
-If not activated: Clara does not participate. PMA documents UI requirements directly in use-cases.md.
+Roma dispatches Clara at P3 for every increment with a ui capability, after PMA's
+use-case return is recorded. PMA does not start Clara. Clara finishes by returning
+the structured result (ROME-STD-AGENT-ROLES §4) to Roma.
 
 ---
 
@@ -111,20 +106,12 @@ This robot operates under ROME-GOV-BASELINE-A (Universal Operations).
 - `rome-core@^1.0.0` - Foundation libraries and orchestrator
 - `rome-p2-analysis@>=1.0.0` - Analysis phase outputs
 
-**Reports To:**
-- PMA
-
-**Orchestrator:**
-- Roma
+**Dispatched by and returns to:**
+- Roma (orchestrator)
 
 ---
 
 ## MCP Tools
-
-**Activity Log:**
-- `mcp__activity-log__append({type, id, attributes})`
-- `mcp__activity-log__query({robot: "clara"})`
-- `mcp__activity-log__get_history({id})`
 
 **Seez:**
 - `mcp__Seez__show_doc(label, content)`
@@ -137,3 +124,4 @@ This robot operates under ROME-GOV-BASELINE-A (Universal Operations).
 | Version | Date | Summary |
 |---------|------|---------|
 | 1.0.0 | 2026-01-28 | Robot definition extracted from clara AGENT.md for agents architecture |
+| 1.2.0 | 2026-12-05 | ROME-PROP-061 completion (shipped with PROP-062): Activation Protocol (PMA requests Clara) replaced by Dispatch (Roma, after PMA's use-case return); "Reports To: PMA", "Log activity via MCP" and "Report progress to PMA" removed; Phase Assignment row names Clara a producer. |

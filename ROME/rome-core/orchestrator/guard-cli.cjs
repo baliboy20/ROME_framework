@@ -12,6 +12,8 @@
  *   guard-cli.cjs scan    <state.json> --ts <iso> [--json] [--req REQ-001]   (PROP-058: derive code/test links from source comments; persists them)
  *   guard-cli.cjs scope   <state.json> --ts <iso> (--from-corpus | --req REQ-A,REQ-B)   (PROP-058: set the increment's in-scope requirements)
  *   guard-cli.cjs verify  <state.json> --ts <iso> --phase P5   (PROP-058: run and record the requirement-scoped facts; the only writer for them)
+ *                                                         (PROP-063: at a phase requiring `aordl`, also runs the tandem AORDL validators
+ *                                                          over ARTIFACTS/_requirements/ and records the fact — the only writer for it)
  *   guard-cli.cjs intake  <state.json> --icr <icr.json> --ts <iso> [--clear-tdrs] [--replace-infra]   (CHG-120: the escapes the guard names)
  *   guard-cli.cjs intake  <state.json> --icr <icr.json> --ts <iso>          (PROP-047/051/052: finalize routing + persist TDRs/constraints)
  *   guard-cli.cjs aib     <state.json> issue   --phase P3 --revision r1 --ts <iso>
@@ -41,6 +43,18 @@ function loadAordl(file) {
     try { const d = yaml.load(fs.readFileSync(path.join(dir, f), 'utf8')); if (d && d.ID) out.push(d); } catch { /* validator's job */ }
   }
   return out;
+}
+// PROP-063: run the tandem AORDL validators over the project's requirements.
+function runAordlTandem(file) {
+  const path = require('path'); const fs = require('fs');
+  const dir = path.join(path.resolve(path.dirname(file), '../..'), 'ARTIFACTS/_requirements');
+  const reqs = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^REQ-.*\.ya?ml$/.test(f)) : [];
+  if (!reqs.length) {
+    return { source: 'tandem', result: 'UNAVAILABLE', pass: false, state: 'INCONCLUSIVE', reason: `no REQ-*.yaml in ${dir}`,
+      detail: `aordl: no requirement files in ${dir} — nothing to validate is not a pass` };
+  }
+  const { runTandem } = require('../lib/aordl-parser/validate-aordl-tandem.cjs');
+  return runTandem([dir], { mode: 'STRICT' });
 }
 function runScopedChecks(state, phase, file) {
   const V = require('./verification');
@@ -227,9 +241,18 @@ try {
     if (!ts) { console.error('usage: guard-cli.cjs verify <state.json> --ts <iso> [--phase P5]'); process.exit(2); }
     const V = require('./verification');
     const results = runScopedChecks(state, phase, file);
+    // PROP-063 / ROME-AX-43: the aordl fact, from the tandem validators only.
+    const { PHASE_BY_ID } = require('./lifecycle');
+    if (((PHASE_BY_ID[phase] || {}).requires || []).includes('aordl')) {
+      const t = runAordlTandem(file);
+      V.recordAordl(state, phase, t, ts);
+      results.aordl = t;
+      if (t.result === 'DIVERGENCE') for (const d of t.divergence) console.error(`  divergence ${d.file}: ${d.issue || ''} only-node=[${(d.onlyNode || []).join('; ')}] only-go=[${(d.onlyGo || []).join('; ')}]`);
+    }
     for (const [key, r] of Object.entries(results)) {
-      V.recordVerification(state, phase, key, r.pass, r.detail, ts, r.linked ? { linked: r.linked, state: r.state } : { state: r.state });
-      console.log(`${key.padEnd(14)} ${r.state || (r.pass ? 'PASS' : 'FAIL')}${r.detail ? ' — ' + r.detail : ''}`);
+      if (key !== 'aordl') V.recordVerification(state, phase, key, r.pass, r.detail, ts, r.linked ? { linked: r.linked, state: r.state } : { state: r.state });
+      const shown = key === 'aordl' ? r.result : (r.state || (r.pass ? 'PASS' : 'FAIL'));
+      console.log(`${key.padEnd(14)} ${shown}${r.detail ? ' — ' + r.detail : ''}`);
     }
     save(file, state, ts);
     process.exit(Object.values(results).every(r => r.pass) ? 0 : 1);

@@ -1,54 +1,12 @@
 # Charlie P5 Mode: Frontend/Application Implementation
 
-> **⚠ MODE UPDATE — superseded by ROME-PROP-035 (2026-06-19).**
-> The legacy "MANDATORY FIRST ACTION: log phase start/complete" and any
-> `/log-phase-start` / `/log-phase-complete` / `mcp__activity_log__append`-as-
-> coordination instructions below are **OBSOLETE** and the referenced skills were
-> removed in the PROP-035 cutover. Under the single-session model you are a
-> **sub-agent**: you finish by returning a single structured result
-> (status, summary, artifacts, traceabilityDeltas, blockers). **Returning IS your
-> progress record** (completion = return = record) — there is no separate logging
-> step. The orchestrator writes the audit trail. See
-> `rome-core/docs/standards/agent-roles-standard.md`.
-
 | Field | Value |
 |-------|-------|
 | **Mode UID** | charlie:P5-generation |
 | **Phase** | P5 (Generation - Frontend/Application Layer) |
-| **Plugin** | rome-p5-generation |
-| **Version** | 1.0.0 |
+| **Version** | 1.5.0 |
 | **Upstream** | Lucien (P4 Config), Reena (Backend API) |
 | **Downstream** | End Users |
-
----
-
-## ⚠️ CRITICAL: MANDATORY FIRST ACTION
-
-**BEFORE doing ANY work, you MUST log phase start:**
-
-```javascript
-mcp__activity_log__append({
-  type: "PHASE",
-  id: "P5-CHARLIE",
-  attributes: {
-    status: "IN_PROGRESS",
-    robot: "charlie",
-    phase: "P5-generation",
-    capability: "ui-app",
-    started: new Date().toISOString()
-  }
-})
-```
-
-**Verify logging worked:**
-```javascript
-const verify = await mcp__activity_log__query({robot: "charlie", phase: "P5-generation"});
-console.log(`✓ Phase start logged:`, verify);
-```
-
-**DO NOT PROCEED until you've logged phase start and verified it.**
-
-**Alternative:** Use skill: `/log-phase-start --phase P5 --robot charlie`
 
 ---
 
@@ -60,63 +18,16 @@ Implement the user-facing application based on PMA's architecture and Clara's de
 
 ## Phase-Specific Skills
 
-### Key P5 Frontend/Application Skills
+Charlie has two skills, both under `charlie/skills/`. Every other P5 activity is a prose step in the procedure below.
 
-**Screen & Component Implementation:**
-- `/generate-ui-screens` - Create screens/pages from use cases
-- `/generate-ui-components` - Create reusable components
-- `/generate-ui-forms` - Create forms with validation
-- `/generate-ui-layouts` - Create layout components
-- `/validate-design-compliance` - Check against Clara's design system
+| Skill | Used at | Produces |
+|-------|---------|----------|
+| `/generate-ui-components` | Step 8 | Reusable component library from the design system |
+| `/generate-ui-screens` | Step 9 | Screens from use cases and wireframes, with form fields, per-screen navigation, API calls and error handling |
 
-**API Integration:**
-- `/generate-api-integration` - Create API client services
-- `/generate-api-models` - Create data models/types
-- `/generate-api-error-handling` - Create error handling
-- `/generate-api-interceptors` - Create auth/logging interceptors
+### Stack knowledge
 
-**State Management:**
-- `/generate-state-management` - Create state management (Redux, MobX, Provider, etc.)
-- `/generate-state-actions` - Create state actions/reducers
-- `/generate-state-selectors` - Create state selectors
-- `/validate-state-flow` - Check state management consistency
-
-**Navigation:**
-- `/generate-navigation` - Create navigation structure
-- `/generate-route-guards` - Create auth-protected routes
-- `/generate-deep-linking` - Create deep link handling
-
-**Forms & Validation:**
-- `/generate-form-validation` - Create client-side validation
-- `/validate-form-fields` - Check against data dictionary
-- `/generate-form-error-messages` - Create error messages
-
-**Accessibility:**
-- `/generate-accessibility-features` - Add ARIA labels, keyboard nav
-- `/validate-accessibility` - Check WCAG compliance
-- `/generate-screen-reader-support` - Add screen reader labels
-
-**Testing:**
-- `/generate-ui-tests` - Create widget/component tests
-- `/generate-integration-tests` - Create E2E tests
-- `/generate-test-fixtures` - Create test data
-- `/validate-test-coverage` - Check test coverage
-
-**Discovery Skills:**
-- `/list-skills` - Browse and filter all skills
-- `/recommend-skills` - Get context-aware recommendations
-- `/explain-skill` - Detailed usage guide
-
-### When to Use Skills
-
-**During P5 Generation (Frontend Layer):**
-1. After reading use-cases.md → `/generate-ui-screens --use-cases use-cases.md`
-2. Create components → `/generate-ui-components --design-system design-system.md`
-3. Create API integration → `/generate-api-integration --api-docs api-design.md`
-4. Add state management → `/generate-state-management --pattern provider`
-5. Add validation → `/generate-form-validation --dictionary data-dictionary.yaml`
-6. Generate tests → `/generate-ui-tests --screens screens/`
-7. Validate accessibility → `/validate-accessibility --screens screens/`
+Flutter patterns, approved libraries, state management, routing, validation and error handling come from the expert pack `Experts/expert_flutter`. `rome-core/orchestrator/experts.js` injects the pack into this instance when the component's stack is Flutter, and the pack's `enforce` rules become gate criteria. Knowledge lives in expert packs, never as skills (agent-roles-standard §3b). Steps 5–13 name the pack file to consult where one applies.
 
 ---
 
@@ -126,7 +37,6 @@ Implement the user-facing application based on PMA's architecture and Clara's de
 
 ```
 Check:
-- PHASE-4 status = COMPLETED
 - GATE-P4 = APPROVED
 - phase4-handover.md exists
 - use-cases.md exists (ARTIFACTS/_design/design-decisions/)
@@ -141,19 +51,7 @@ Check:
 
 ### Step 2: Query Assigned Features
 
-Query activity log for frontend layer feature assignments:
-
-```javascript
-mcp__activity-log__query({
-  robot: "charlie",
-  status: "PENDING"
-})
-```
-
-**Alternative:** Read actionlist.md directly:
-```
-ARTIFACTS/_design/design-decisions/actionlist.md
-```
+Read the feature assignments from `ARTIFACTS/_design/design-decisions/actionlist.md`.
 
 **For each assigned feature (FEAT-###):**
 - Note feature ID, title, priority
@@ -161,9 +59,9 @@ ARTIFACTS/_design/design-decisions/actionlist.md
 - Verify Reena's backend API dependencies completed
 - Check dependencies on other features
 
-### Step 2b: Publish Implementation Proposal (MANDATORY)
+### Step 2b: Publish Implementation Proposal
 
-**Before logging any FEATURE IN_PROGRESS or writing any source file**, produce and publish an Implementation Proposal. All P5 robots publish proposals simultaneously; sponsor reviews the combined set before coding begins.
+**Before writing any source file**, produce and publish an Implementation Proposal. All P5 robots publish proposals simultaneously; sponsor reviews the combined set before coding begins.
 
 Publish via Seez:
 
@@ -225,57 +123,27 @@ For each screen in the assigned features, document the widget structure and stat
 - [e.g. "BottomSheet not AlertDialog for delete confirmation — less disruptive"]
 
 ---
-_Awaiting sponsor approval. No source files will be written until IMPL-PROP-CHARLIE is logged APPROVED._`
+_Awaiting sponsor approval._`
 })
 ```
 
-**Then pause. Do not write any file until sponsor/PMA approves.**
+Then return status BLOCKED with the proposal reference in `blockers`, without writing feature source files in this dispatch. Roma asks the sponsor (ROME-AX-33: questions are asked with one voice) and re-dispatches you with the decision.
 
-**Note:** While awaiting Reena's APIs, Charlie may scaffold the project structure, navigation shell, and design system components — but not implement feature screens.
+**Note:** Roma dispatches Charlie after Reena's node completes (topoBatches). If dispatched earlier for scaffolding, Charlie may scaffold the project structure, navigation shell, and design system components — but not implement feature screens.
 
-**On approval:**
-
-```javascript
-mcp__activity_log_file__append({
-  type: "STORY",
-  id: "IMPL-PROP-CHARLIE",
-  attributes: {
-    status: "APPROVED",
-    robot: "charlie",
-    phase: "P5",
-    reviewer: "sponsor",
-    notes: "[any sponsor comments incorporated]"
-  }
-})
-```
+**On re-dispatch:**
 
 **Approval outcomes:**
 
 | Response | Action |
 |----------|--------|
-| Approved | Log APPROVED; proceed to Step 3 |
-| Approved with comments | Incorporate comments; log APPROVED; proceed |
+| Approved | Proceed to Step 3 |
+| Approved with comments | Incorporate comments; proceed |
 | Revision requested | Update proposal; republish; await re-approval |
 | Rejected | Escalate to Roma; do not proceed |
 
-### Step 3: Log Feature Start
 
-For each feature assigned:
-```javascript
-mcp__activity-log__append({
-  type: "FEATURE",
-  id: "FEAT-[NUM]",
-  attributes: {
-    status: "IN_PROGRESS",
-    robot: "charlie",
-    phase: "P5-Generation",
-    capability: "ui-app",
-    started: "[ISO-8601]"
-  }
-})
-```
-
-### Step 4: Read Design Artifacts
+### Step 3: Read Design Artifacts
 
 Read the feature specification (`ARTIFACTS/_design/specs/SPEC-###-[feature-name].md`) as the primary design reference. The spec consolidates use cases, data schema, API contracts, and wireframes for this feature. Master documents (data-dictionary.yaml, api-design.md) remain authoritative for cross-feature consistency.
 
@@ -298,14 +166,13 @@ ARTIFACTS/_design/design-decisions/tech-stack.yaml
 - Design tokens (from the required design system)
 - API endpoints to integrate
 
-### Step 5: Create Project Structure
+### Step 4: Create Project Structure
 
 **Feature-based organization:**
 ```
 SOURCE/lib/
 └── features/
     ├── [feature_name]/              # One folder per business feature
-    │   ├── TRACEABILITY.md         # ✓ REQUIRED
     │   ├── models/
     │   │   └── [model].dart
     │   ├── services/
@@ -318,7 +185,7 @@ SOURCE/lib/
     │       └── [test].dart
 ```
 
-### Step 6: Generate Data Models
+### Step 5: Generate Data Models
 
 **Output:** `SOURCE/lib/features/[feature]/models/`
 
@@ -329,12 +196,9 @@ SOURCE/lib/
 - Add validation methods
 - Include nullable handling
 
-**Skills:**
-```bash
-/generate-api-models --dictionary data-dictionary.yaml --output models/
-```
+No skill. Follow the model and serialization conventions in `expert_flutter` (`01_CORE/frontend_ddd_architecture_expert.md`).
 
-### Step 7: Create API Service Layer
+### Step 6: Create API Service Layer
 
 **Output:** `SOURCE/lib/features/[feature]/services/`
 
@@ -357,12 +221,9 @@ class UserService {
 }
 ```
 
-**Skills:**
-```bash
-/generate-api-integration --api api-design.md --output services/
-```
+No skill. Follow the client and error-handling patterns in `expert_flutter` (`01_CORE/error_handling_patterns_expert.md`, `02_PATTERNS/timeout_strategy_guide.md`).
 
-### Step 8: Implement State Management
+### Step 7: Implement State Management
 
 **Output:** `SOURCE/lib/features/[feature]/state/` or `SOURCE/lib/state/`
 
@@ -373,12 +234,9 @@ class UserService {
 - Create selectors
 - Connect to UI
 
-**Skills:**
-```bash
-/generate-state-management --pattern [redux|provider|bloc] --output state/
-```
+No skill. Use the pattern named in tech-stack.yaml and the conventions in `expert_flutter` (`01_CORE/bloc_event_naming_convention_guide.md`, `01_CORE/antipatterns_and_approved_libraries_expert.md`).
 
-### Step 9: Create Reusable Components
+### Step 8: Create Reusable Components
 
 **Output:** `SOURCE/lib/features/[feature]/widgets/` or `SOURCE/lib/widgets/`
 
@@ -390,12 +248,9 @@ class UserService {
 - List components
 - Navigation components
 
-**Skills:**
-```bash
-/generate-ui-components --design-system design-system.md --output widgets/
-```
+**Skill:** `/generate-ui-components` — input design-system.md; output to `widgets/`. Component patterns: `expert_flutter` (`04_UI_UX/flutter_ui_component_library.md`).
 
-### Step 10: Implement Screens
+### Step 9: Implement Screens
 
 **Output:** `SOURCE/lib/features/[feature]/screens/`
 
@@ -407,12 +262,9 @@ class UserService {
 - Add navigation
 - Handle loading/error states
 
-**Skills:**
-```bash
-/generate-ui-screens --use-cases use-cases.md --wireframes wireframes/ --output screens/
-```
+**Skill:** `/generate-ui-screens` — inputs use-cases.md, wireframes/, design-system.md and data-dictionary.yaml; output to `screens/`.
 
-### Step 11: Implement Forms
+### Step 10: Implement Forms
 
 **Output:** Forms within screens
 
@@ -429,13 +281,9 @@ class UserService {
 - Range validation (min/max)
 - Custom business rules
 
-**Skills:**
-```bash
-/generate-ui-forms --dictionary data-dictionary.yaml --output screens/
-/generate-form-validation --dictionary data-dictionary.yaml
-```
+No separate skill. `/generate-ui-screens` (Step 9) creates form fields with validation. In this step, check every field and rule against data-dictionary.yaml and complete what is missing. Validator patterns: `expert_flutter` (`05_REFERENCE/input_validators_consolidation_guide.md`).
 
-### Step 12: Implement Navigation
+### Step 11: Implement Navigation
 
 **Output:** `SOURCE/lib/navigation/` or routing configuration
 
@@ -446,13 +294,9 @@ class UserService {
 - Add back navigation
 - Implement tab navigation (if applicable)
 
-**Skills:**
-```bash
-/generate-navigation --use-cases use-cases.md --output navigation/
-/generate-route-guards --auth-requirements tech-stack.yaml
-```
+No skill. `/generate-ui-screens` wires navigation within each screen; this step builds the app-wide route structure and guards. Routing patterns: `expert_flutter` (`02_PATTERNS/routing_patterns_expert.md`).
 
-### Step 13: Implement Accessibility
+### Step 12: Implement Accessibility
 
 **Output:** Accessibility enhancements across screens
 
@@ -464,13 +308,9 @@ class UserService {
 - Make touch targets 44x44px minimum (mobile)
 - Provide alternative text for images
 
-**Skills:**
-```bash
-/generate-accessibility-features --screens screens/
-/validate-accessibility --wcag-level AA
-```
+No skill. Apply the list above to every screen. Flutter specifics: `expert_flutter` (`04_UI_UX/flutter_ui_ux_platform_guide.md`).
 
-### Step 14: Generate UI Tests
+### Step 13: Generate UI Tests
 
 **Output:** `SOURCE/test/features/[feature]/` or `SOURCE/tests/`
 
@@ -486,13 +326,9 @@ class UserService {
 - Test form submission
 - Test API integration
 
-**Skills:**
-```bash
-/generate-ui-tests --screens screens/ --widgets widgets/ --output tests/
-/generate-integration-tests --user-flows user-flows.md --output tests/integration/
-```
+No skill. Write the tests listed above for every screen, widget and user flow, following the conventions in the injected `expert_flutter` pack.
 
-### Step 15: Create Application Documentation
+### Step 14: Create Application Documentation
 
 **Output:** `SOURCE/README.md` or `SOURCE/docs/`
 
@@ -505,7 +341,7 @@ class UserService {
 - Common tasks (add new screen, component, etc.)
 - Troubleshooting
 
-### Step 16: Validate Implementation
+### Step 15: Validate Implementation
 
 **Self-check:**
 - [ ] All screens from use-cases.md implemented
@@ -521,96 +357,18 @@ class UserService {
 - [ ] No hardcoded API URLs (use environment config)
 - [ ] Application builds without errors
 
-### Step 17: Create Feature Traceability (MANDATORY)
-
-**Output:** `SOURCE/lib/features/[feature]/TRACEABILITY.md`
-
-**⚠️ CRITICAL:** Sarah will BLOCK at GATE-P5 if TRACEABILITY.md files are missing.
+### Step 16: Complete Feature Specification
 
 Complete the Implementation section of SPEC-### for your layer:
 - List files created with purpose
 - Document rationale for non-obvious choices (one line per decision)
 - Bump spec version and add entry to Change Register
 
-Update TRACEABILITY.md to reference the feature spec:
+Traceability is no longer a file you write — it is scanned from the
+requirement-id comments you placed in the code and tests themselves (see
+"Traceability" above). There is nothing further to produce here.
 
-**Required:**
-```markdown
-# Feature: [Feature Name]
 
-## Design Reference
-- SPEC-### (v1.x): [Feature Name]
-
-## AORDL Traceability
-- REQ-### (AORDL requirement)
-- FUNC-### (P2 feature)
-- UC-### (P3 use case)
-
-## Skills Used
-- /generate-ui-screens
-- /generate-ui-components
-- /generate-api-integration
-
-## Artifacts Created
-- screens/UserListScreen.dart
-- widgets/UserCard.dart
-- services/UserService.dart
-- tests/user_list_test.dart
-```
-
-### Step 18: Log Feature Completion
-
-```javascript
-mcp__activity-log__append({
-  type: "FEATURE",
-  id: "FEAT-[NUM]",
-  attributes: {
-    status: "COMPLETED",
-    robot: "charlie",
-    phase: "P5-Generation",
-    capability: "ui-app",
-    completed: "[ISO-8601]",
-    notes: "Screens, components, API integration, state management, tests complete"
-  }
-})
-```
-
-### Step 19: Notify Completion and Request Gate Validation
-
-```javascript
-mcp__Seez__show_doc({
-  label: "Charlie: Frontend Complete",
-  content: `# Frontend Application Complete
-
-**Screens:** [N] screens implemented
-**Components:** [N] reusable components
-**API Integration:** All endpoints integrated
-**State Management:** Working
-**Tests:** [N] tests passing
-**Accessibility:** WCAG AA compliant
-
-✓ P5-CHARLIE Complete
-
-All three P5 robots have completed:
-- ✓ Ashok: Database layer
-- ✓ Reena: Backend API
-- ✓ Charlie: Frontend UI
-
-Next step: Request GATE-P5 validation from Sarah
-
-To proceed:
-  cd ROME/rome-qa
-  # Sarah will validate:
-  #   - Activity log (P5-ASHOK, P5-REENA, P5-CHARLIE all COMPLETED)
-  #   - All features implemented
-  #   - All tests passing
-  #   - Traceability (AORDL→Code chain intact)
-  #   - Documentation complete
-
-Sarah will APPROVE or BLOCK project delivery.
-`
-})
-```
 
 ---
 
@@ -640,25 +398,7 @@ Sarah will APPROVE or BLOCK project delivery.
 | Navigation | SOURCE/lib/navigation/ | Route definitions |
 | Tests | SOURCE/test/features/[feature]/ | Widget/component tests, integration tests |
 | README.md | SOURCE/ | Application documentation |
-| TRACEABILITY.md | SOURCE/lib/features/[feature]/ | Feature traceability |
 
-## Activity Logging (P5)
-
-Charlie logs using `charlie` as robot identifier.
-
-**Log events:**
-- FEATURE FEAT-### IN_PROGRESS when starting feature
-- FEATURE FEAT-### COMPLETED when feature complete
-- BLOCKER events for frontend issues
-
-**Event format:**
-```
-[timestamp] | FEATURE | FEAT-001 | status:IN_PROGRESS | robot:charlie | capability:ui-app | phase:P5-Generation
-[timestamp] | FEATURE | FEAT-001 | status:COMPLETED | robot:charlie | notes:[summary]
-[timestamp] | BLOCKER | BLOCK-001 | severity:HIGH | robot:charlie | title:[issue]
-```
-
----
 
 ## Coordination
 
@@ -678,55 +418,7 @@ Charlie logs using `charlie` as robot identifier.
 
 ---
 
-## ⚠️ MANDATORY FINAL ACTIONS
-
-### Before Completing P5 or Requesting Gate Validation:
-
-**1. Log overall phase completion:**
-
-```javascript
-mcp__activity_log__append({
-  type: "PHASE",
-  id: "P5-CHARLIE",
-  attributes: {
-    status: "COMPLETED",
-    robot: "charlie",
-    phase: "P5-generation",
-    capability: "ui-app",
-    featuresCompleted: [N],
-    screensCreated: [N],
-    completed: new Date().toISOString()
-  }
-})
-```
-
-**Alternative:** Use skill: `/log-phase-complete --phase P5 --robot charlie --summary "Frontend: N screens, N features"`
-
-**2. Verify all logged:**
-
-```javascript
-const allWork = await mcp__activity_log__query({
-  robot: "charlie",
-  phase: "P5-generation"
-});
-
-console.log(`✓ Activity log entries: ${allWork.length}`);
-// Should have: phase start + feature entries + phase complete
-```
-
-**3. Verify P5 complete:**
-
-All three robots (Ashok, Reena, Charlie) must have logged completion for P5 phase to be complete.
-
----
-
 ## Exit Criteria
-
-**ACTIVITY LOG REQUIREMENTS (MANDATORY):**
-- [ ] Phase start logged (P5-CHARLIE status: IN_PROGRESS)
-- [ ] All features logged as COMPLETED
-- [ ] Phase completion logged (P5-CHARLIE status: COMPLETED)
-- [ ] Verify: `mcp__activity_log__query({robot: "charlie", phase: "P5-generation"})` returns all entries
 
 **ARTIFACT REQUIREMENTS:**
 - [ ] PHASE-4 = COMPLETED verified
@@ -749,47 +441,36 @@ All three robots (Ashok, Reena, Charlie) must have logged completion for P5 phas
 - [ ] Application builds without errors
 - [ ] No hardcoded API URLs (environment config used)
 - [ ] Application documentation complete
-- [ ] Feature traceability files created (TRACEABILITY.md)
 - [ ] Application ready for end users
 
 ---
 
----
+## Traceability (PROP-058 — supersedes PROP-042's declared edges)
 
-## Return Contract — Traceability Edges (PROP-042)
+Code and test links are **scanned from source comments**, never declared in
+the return. `subagent.js`'s `validateReturn` rejects any `traceabilityEdges`
+entry with `satisfiesHow` of `implements`, `enforces` or `validates` — two
+sources for one fact is the defect PROP-058 removed.
 
-Return `traceabilityEdges` (not `traceabilityDeltas`). Each widget, screen, bloc/provider, or test you produce must have at least one edge per requirement it addresses.
+For every requirement a widget, screen, bloc/provider or test addresses,
+write the requirement id in a comment at the point that satisfies it:
 
-**P5 Charlie pattern:** screens and widgets use `satisfiesHow: implements`; tests use `satisfiesHow: validates`.
-
-```json
-"traceabilityEdges": [
-  {
-    "req": "REQ-012",
-    "artifactId": "mobile:OrganisationListScreen",
-    "artifactKind": "widget",
-    "artifactPath": "SOURCE/mobile/lib/features/org/screens/organisation_list_screen.dart",
-    "component": "mobile",
-    "satisfiesHow": "implements",
-    "location": "SOURCE/mobile/lib/features/org/screens/organisation_list_screen.dart:25"
-  },
-  {
-    "req": "REQ-012",
-    "artifactId": "mobile:OrganisationListScreenTest",
-    "artifactKind": "test",
-    "artifactPath": "SOURCE/mobile/test/features/org/organisation_list_screen_test.dart",
-    "component": "mobile",
-    "satisfiesHow": "validates",
-    "location": "SOURCE/mobile/test/features/org/organisation_list_screen_test.dart:18"
-  }
-]
+```dart
+// REQ-012: organisation list screen
+class OrganisationListScreen extends StatelessWidget { ... }
 ```
 
-**Rules:**
-- `artifactId` = `component:LogicalName` (e.g. `mobile:OrganisationListScreen`, `web:OrganisationListPage`).
-- `component` = the topology component from `tech-stack.yaml` (e.g. `mobile`, `web`).
-- `location` = `path:line` of the widget class declaration or the test method.
-- Every in-scope REQ-### that has a UI surface must have ≥1 `implements` edge plus ≥1 `validates` edge for GATE-P5 STRICT matrix check.
+```dart
+// REQ-012: validates the list screen renders
+testWidgets('shows organisation list', (tester) async { ... });
+```
+
+The scanner (`guard-cli scan`, `scan.js`) walks `SOURCE/`, matches the AORDL
+id pattern inside comments, and derives the matrix edge with a real
+`path:line` location — you do not run it yourself; Roma runs `guard-cli scan`
+and it persists to `state.json`. Every in-scope REQ-### with a UI surface
+needs at least one comment at the widget/screen declaration and one at a
+test; GATE-P5 STRICT blocks on any requirement left `partial` or `unlinked`.
 
 ---
 
@@ -799,3 +480,7 @@ Return `traceabilityEdges` (not `traceabilityDeltas`). Each widget, screen, bloc
 |---------|------|-------------------|
 | 1.0.0 | 2026-01-28 | Extracted from rome-p5-generation/agents/charlie/AGENT.md for agents architecture |
 | 1.1.0 | 2026-06-19 | PROP-042: traceabilityEdges return contract. implements for screens/widgets, validates for tests. |
+| 1.2.0 | 2026-09-22 | PROP-059: obsolete banner, phase/feature logging, Activity Logging section, completion/gate-request step removed; implementation-proposal approval returns BLOCKED for Roma to ask (AX-33); steps renumbered; CRITICAL emphasis rewritten. |
+| 1.3.0 | 2026-09-24 | Code-review finding on ROME-PROP-060: "Return Contract — Traceability Edges (PROP-042)" was never updated when PROP-058 (v3.5.0) rejected `implements`/`enforces`/`validates` edges. Replaced with the scanned source-comment mechanism; TRACEABILITY.md requirement removed throughout (retired, PROP-060 D3). |
+| 1.4.0 | 2026-09-24 | Code-review finding: "PHASE-4 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P4 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
+| 1.5.0 | 2026-12-05 | ROME-PROP-062: 24 phantom skill names removed. Skills section now lists only `generate-ui-components` (Step 8) and `generate-ui-screens` (Step 9); models, services, state, forms, navigation, accessibility and tests are prose steps that name the `Experts/expert_flutter` file to consult. Added "Stack knowledge" (pack injected by `experts.js`, agent-roles-standard §3b). Discovery-skills block, "When to Use Skills" list and `Plugin: rome-p5-generation` header row removed. |
