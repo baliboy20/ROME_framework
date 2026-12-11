@@ -23,7 +23,7 @@
  */
 
 const { STATUS, VERDICT, PHASE_BY_ID } = require('./lifecycle');
-const { active } = require('./state');
+const { active, checkRecordSource, harnessMode, HARNESS_MODE, HARNESS_SOURCES } = require('./state');
 
 function phaseDef(phaseId) {
   const def = PHASE_BY_ID[phaseId];
@@ -59,7 +59,14 @@ function latestVerdict(state, phaseId) {
  * Rejects: ungated phase, unknown verdict, wrong (derived or supplied) role,
  * and — in bound form — any dispatch-binding failure. Mutates and returns state.
  */
-function recordGateVerdict(state, { phase, verdict, role, dispatchId, timestamp, note }) {
+/**
+ * PROP-067 (AX-03, AX-45): a verdict from the harness (`source` hook|runner)
+ * must cite a COMPLETE gate-role dispatch the harness itself recorded. Any
+ * other writer (the orchestrator's `guard-cli verdict`) is refused in enforce
+ * mode; in shadow mode it is accepted and flagged `SOURCE_UNVERIFIED`, and the
+ * unbound form keeps its `VERDICT_LEGACY_UNBOUND` flag.
+ */
+function recordGateVerdict(state, { phase, verdict, role, dispatchId, timestamp, note, source }) {
   const def = phaseDef(phase);
   if (!def.gate) throw new Error(`Phase ${phase} has no gate; cannot record a verdict`);
   if (verdict !== VERDICT.APPROVE && verdict !== VERDICT.BLOCK) {
@@ -68,6 +75,16 @@ function recordGateVerdict(state, { phase, verdict, role, dispatchId, timestamp,
   if (!timestamp) throw new Error('recordGateVerdict: timestamp required');
   const inc = active(state);
   if (inc.sealed) throw new Error(`Increment ${inc.id} is sealed — its ledger is immutable (ROME-AX-19)`);
+
+  const harnessSource = HARNESS_SOURCES.includes(source);
+  if (harnessSource) {
+    const d = dispatchId && (inc.dispatch || []).find(x => x.agent === dispatchId);
+    if (!d || !HARNESS_SOURCES.includes(d.source)) throw new Error(`Harness verdict must cite a harness-recorded gate dispatch (ROME-AX-03); "${dispatchId}" is not one`);
+  }
+  const src = harnessSource ? source : checkRecordSource(state, 'verdict', source, { phase, gate: def.gate.id }, timestamp);
+  if (!dispatchId && harnessMode(state) === HARNESS_MODE.ENFORCE) {
+    throw new Error(`Unbound verdict refused: a verdict must cite the gate role's dispatch (ROME-AX-03, PROP-067 §2.3)`);
+  }
 
   let resolvedRole = role;
   let boundDispatch = null;
@@ -90,7 +107,7 @@ function recordGateVerdict(state, { phase, verdict, role, dispatchId, timestamp,
       `(self-approval / wrong-approver blocked).`
     );
   }
-  inc.gateLedger.push({ gate: def.gate.id, phase, verdict, role: resolvedRole, ...(boundDispatch ? { dispatchId: boundDispatch } : {}), timestamp, ...(note ? { note } : {}) });
+  inc.gateLedger.push({ gate: def.gate.id, phase, verdict, role: resolvedRole, ...(boundDispatch ? { dispatchId: boundDispatch } : {}), source: src, timestamp, ...(note ? { note } : {}) });
   // reflect a BLOCK in phase status immediately
   if (verdict === VERDICT.BLOCK && inc.phases[phase]) {
     inc.phases[phase].status = STATUS.BLOCKED;

@@ -56,7 +56,7 @@ try {
   const inc = active(state);
   const budgetFlag = arg('--budget');
   if (budgetFlag) inc.budget.ceiling = Number(budgetFlag);
-  if (budgetFlag) console.log('Note: the spend limit is recorded but not enforced in this release; nothing measures spend yet (PROP-066).');
+  if (budgetFlag) console.log('Note: the spend limit counts the tokens of ROME role agents, measured by the hooks (PROP-066). The orchestrator session itself is not counted. Until the first role finishes, the budget reports INACTIVE.');
   save(statePath, state, ts);
 
   const na = nextAction(state);

@@ -67,5 +67,18 @@ The orchestrator MUST route every transition through `guard-cli.cjs` /
 All modules built, unit-tested, and integration-tested; live-proven via M2
 (design triad), M3 (parallel build + real executability), 036 (intake), 037
 (prototype). Operation is **Path A** (a live Claude session drives the loop using
-the Agent tool; no programmatic SDK runner — by decision). The single outstanding
+the Agent tool; no programmatic SDK runner — by decision, reaffirmed by
+PROP-067). Since 4.0.0 the records the guard trusts (dispatch, return, gate
+verdict, spend) are written by Claude Code hooks (`hooks/rome-hook.cjs`), not by
+the orchestrator, and each role runs as a generated agent file with its own
+model and tool limits (`agents-build.cjs`). Projects start in shadow mode
+(`guard-cli harness`). The single outstanding
 validation is a full real application generated end-to-end through the live loop.
+
+---
+
+## Revision History
+
+| Rev | Date (ISO 8601) | Summary |
+|-----|------------------|---------|
+| 1.1 | 2026-12-11T00:00:00Z | ROME-PROP-067: Path A reaffirmed; records written by hooks; roles as generated agent files; projects start in shadow mode. |

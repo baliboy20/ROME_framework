@@ -34,7 +34,7 @@ function nextAction(state) {
 
   if (!producedFor(state, phase)) {
     return { phase, owner, gateRole, step: 'DISPATCH',
-      instruction: `dispatch ${owner} for ${phase} (${def.name}); process its structured return` };
+      instruction: `dispatch ${owner} for ${phase} (${def.name}) by agent name (agent-files.json), first prompt line "ROME-PROJECT: <dir>"; the hooks record the dispatch and return` };
   }
   // mechanical facts must be recorded+passing before requesting the gate / advancing
   const outstanding = outstandingChecks(state, phase);
@@ -46,7 +46,7 @@ function nextAction(state) {
     const v = latestVerdict(state, phase);
     if (!v || v.verdict !== 'APPROVE') {
       return { phase, owner, gateRole, step: 'REQUEST_GATE',
-        instruction: `request ${def.gate.id} verdict from ${gateRole}; record via guard` };
+        instruction: `dispatch rome-${gateRole}-gate for ${def.gate.id}; the hook records the verdict from its return` };
     }
   }
   // final safety: only ADVANCE when the guard agrees

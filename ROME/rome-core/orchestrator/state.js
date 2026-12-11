@@ -19,6 +19,28 @@ const path = require('path');
 const { STATUS, resolveRouting } = require('./lifecycle');
 
 const SCHEMA_VERSION = 2;
+// PROP-067 (AX-45): who may write dispatch/return/verdict/spend records.
+const HARNESS_MODE = Object.freeze({ SHADOW: 'shadow', ENFORCE: 'enforce' });
+const HARNESS_SOURCES = Object.freeze(['hook', 'runner']);
+
+/** The project's harness mode; absent (pre-4.0.0 state) reads as shadow. */
+function harnessMode(state) {
+  return (state.harness && state.harness.mode) === HARNESS_MODE.ENFORCE ? HARNESS_MODE.ENFORCE : HARNESS_MODE.SHADOW;
+}
+
+/**
+ * Gate a record write on its source (PROP-067, AX-45). A harness source passes.
+ * Any other source: refused in enforce mode; accepted with a
+ * `SOURCE_UNVERIFIED` audit event in shadow mode. Returns the source to store.
+ */
+function checkRecordSource(state, kind, source, detail, timestamp) {
+  if (HARNESS_SOURCES.includes(source)) return source;
+  if (harnessMode(state) === HARNESS_MODE.ENFORCE) {
+    throw new Error(`${kind}: source "${source || 'none'}" refused — in enforce mode only the harness (hook or runner) writes ${kind} records (ROME-AX-45)`);
+  }
+  state.audit.push({ event: 'SOURCE_UNVERIFIED', kind, source: source || null, ...detail, timestamp: timestamp || null });
+  return source || 'orchestrator';
+}
 
 /** Build one increment's lifecycle record (per-increment state, PROP-048). */
 function newIncrement({ id, intent = 'greenfield', stage = null, routing, timestamp, awaitingIntake = false, change = null }) {
@@ -89,6 +111,10 @@ function createState({ project, frameworkVersion = 'unknown', frameworkCommit = 
     conventionLevel: frameworkVersion,
     upgrade: null,      // PROP-055: { target, pending:[gapId] } while an upgrade has open gaps
     changeQueue: [],    // PROP-054 B.2: append-only triage queue — { id, description, source?, status, ct?, blastRadius?, timestamp }
+    // PROP-067: dispatch, return, verdict and spend records are written by the
+    // harness (hooks). `shadow`: a record from any other writer is accepted and
+    // flagged, and hook denials are logged, not applied. `enforce`: refused.
+    harness: { mode: HARNESS_MODE.SHADOW },
     audit: [],          // append-only, project-wide
   };
 }
@@ -442,6 +468,8 @@ function load(file) {
     state.audit.push({ event: 'MATRIX_FIELD_DROPPED', rows, timestamp: state.updatedAt || null, note: 'PROP-058: stored matrix had no writer; trace/checks compute from edges' });
   }
   if (state.traceability && !state.traceability.testCoverage) state.traceability.testCoverage = {};
+  // PROP-067 (MIG-3.6.3→4.0.0): pre-4.0.0 states run in shadow mode.
+  if (!state.harness) state.harness = { mode: HARNESS_MODE.SHADOW };
   // PROP-058 §2.5 backfill: coverage is the union of every increment's manifest.
   // Without this an existing project starts INCONCLUSIVE on every requirement.
   if (state.traceability && Object.keys(state.traceability.testCoverage).length === 0) {
@@ -472,11 +500,43 @@ function load(file) {
   return state;
 }
 
+/**
+ * Save atomically (PROP-066 §3.3 / PROP-067 §3.4): write a temporary file in
+ * the same folder, then rename it over state.json, so a reader never sees a
+ * half-written file.
+ */
 function save(file, state, timestamp) {
   if (timestamp) state.updatedAt = timestamp;
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(state, null, 2) + '\n');
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(state, null, 2) + '\n');
+  fs.renameSync(tmp, file);
   return file;
 }
 
-module.exports = { SCHEMA_VERSION, CHANGE_STATUS, CHANGE_PRIORITY, createState, newIncrement, active, sealActive, beginIncrement, finalizeIntake, recordAib, recordAibResponse, recordFlowsOmission, queueChange, classifyChange, confirmChange, prioritizeChange, reopenChange, beginChange, setScope, migrateV1, load, save };
+/**
+ * Exclusive lock around a load-modify-save (PROP-066 §3.3). Every CLI and hook
+ * that writes state.json takes it, so two concurrent writers lose neither
+ * write. A lock older than `staleMs` is from a dead process and is broken.
+ * Returns a release function (idempotent).
+ */
+function lock(file, { waitMs = 10000, staleMs = 30000 } = {}) {
+  const lf = `${file}.lock`;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const until = Date.now() + waitMs;
+  const nap = new Int32Array(new SharedArrayBuffer(4));
+  for (;;) {
+    try {
+      fs.writeFileSync(lf, String(process.pid), { flag: 'wx' });
+      let held = true;
+      return () => { if (held) { held = false; try { fs.unlinkSync(lf); } catch { /* already gone */ } } };
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      try { if (Date.now() - fs.statSync(lf).mtimeMs > staleMs) { fs.unlinkSync(lf); continue; } } catch { continue; }
+      if (Date.now() > until) throw new Error(`state.json is locked by another writer (${lf}); retry`);
+      Atomics.wait(nap, 0, 0, 25);
+    }
+  }
+}
+
+module.exports = { SCHEMA_VERSION, HARNESS_MODE, HARNESS_SOURCES, harnessMode, checkRecordSource, lock, CHANGE_STATUS, CHANGE_PRIORITY, createState, newIncrement, active, sealActive, beginIncrement, finalizeIntake, recordAib, recordAibResponse, recordFlowsOmission, queueChange, classifyChange, confirmChange, prioritizeChange, reopenChange, beginChange, setScope, migrateV1, load, save };

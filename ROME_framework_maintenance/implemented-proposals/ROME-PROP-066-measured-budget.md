@@ -4,7 +4,7 @@
 |-------|-------|
 | **UID** | ROME-PROP-066 |
 | **Title** | Spend is recorded only from a harness measurement (hook or runner), never reported by the orchestrator; `guard-cli budget` exposes the policy; until measurement exists the budget is declared inactive |
-| **Status** | Draft |
+| **Status** | Implemented (v3.6.3, v4.0.0) |
 | **Author** | Archie |
 | **Created** | 2026-12-10T00:00:00Z |
 | **Origin** | ROME-DISC-005 finding 7 and recheck correction 4 |
@@ -174,3 +174,4 @@ existing budgets get `measured: false`; no gaps.
 | v1.0 | 2026-12-10T00:00:00Z | Draft from ROME-DISC-005 finding 7. Budget never records spend; three options (hook, runner, declare inactive); inactive status ships first; AX-44 proposed; spike required before the hook option. |
 | v1.1 | 2026-12-10T00:00:00Z | Recheck: EP-4 is "no silent recovery" in the ontology; `budget.js` reads it as "no silent overrun" — both stated. Alignment row cites AX-40 and AX-42. |
 | v1.2 | 2026-12-10T00:00:00Z | §3.2 implemented (v3.6.3). `budget.policy` returns INACTIVE for a ceiling without measured spend (no ceiling still returns PROCEED); `guard-cli budget` (exit 0/1/3); `--budget` notes; Roma step 2a. Deviation: no-ceiling case kept as PROCEED (nothing to enforce). §3.1 spike and §3.3 measured path wait for the PROP-067 decision; AX-44 not yet added. |
+| v1.3 | 2026-12-11T00:00:00Z | Implemented (v4.0.0) with PROP-067 option A: §2.1 A (hook), §2.2 tokens. §3.1 spike done under PROP-067 §3.1.1 (payload carries `agent_transcript_path`; `usage` per message, counted once per id). §3.3: `budget.record` takes `{input, output, cacheRead, cacheWrite, source}`, source hook\|runner only (AX-44, ENFORCED, tagged tests); SubagentStop hook records the transcript sum, audits `SPEND_UNMEASURED` and warns when there is none; atomic save and `state.json.lock`. Deviation: the ceiling counts all four token kinds, not input + output (spike: input + output was under a tenth of tokens processed). Not measured: the orchestrator's own session. Verified live: a real sub-agent run moved `budget.tokens` by its transcript sum. |

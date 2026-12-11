@@ -2,6 +2,99 @@
 
 All notable changes to the ROME Framework will be documented in this file.
 
+## [2026-12-11] - v4.0.0 "Trajan" — the harness writes the records; roles become agent files; spend is measured (PROP-066 §3.3, PROP-067) (MAJOR)
+
+MAJOR. Convention change: YES (MIG-3.6.3→4.0.0: two gaps, orchestrator and operator).
+
+### Why
+The guard decides phase transitions from records the orchestrator wrote itself:
+who was dispatched, what they returned, and the gate verdict (ROME-DISC-005
+findings 1–2). Nothing checked those records, every role had every tool, and no
+spend was ever measured (finding 7). Claude Code hooks can now write the records
+at the moment a sub-agent starts and stops (spike, PROP-067 §3.1.1).
+
+### Added
+- **Role Agent Files**: `.claude/agents/rome-*.md`, 13 files generated from
+  `ROME/agents/` by `orchestrator/agents-build.cjs` (list in `agent-files.json`).
+  Each fixes the role's model tier. Sarah (`rome-sarah-gate`) has Read, Grep,
+  Glob and Bash only; producers have every tool except Agent.
+- **Harness hooks** (`orchestrator/hooks/rome-hook.cjs`, wired in the root
+  `.claude/settings.json`): PreToolUse on Agent checks the `ROME-PROJECT: <dir>`
+  line; SubagentStart records the dispatch; SubagentStop validates and records the
+  return, the gate verdict and the measured spend, and sends a malformed return
+  back once; PreToolUse on Write/Edit/Bash denies record forgery and limits
+  Sarah's shell commands.
+- **Harness mode** per project (`state.harness.mode`, `guard-cli harness`):
+  `shadow` (default) logs what would be denied and flags records from other
+  writers; `enforce` denies and refuses. The sponsor switches; only the sponsor
+  switches back.
+- `state.js#lock` and atomic `save`: every writing CLI and hook holds
+  `state.json.lock`.
+- Axioms AX-44 (spend only from a measurement), AX-45 (records only from the
+  harness), AX-46 (tools fixed by agent file; gate cannot write). Lexicon: Role
+  Agent File, Harness Record, Harness Mode, Measured Spend.
+- Fidelity check 10 (agent files match a fresh build; hooks wired). 6b demands
+  tagged tests for AX-14, AX-44, AX-45.
+- `tests/harness.test.cjs` (40 cases: hook events, denials in both modes,
+  engine source checks, agent files, concurrent-write lock).
+
+### Changed
+- `budget.record(state, {input, output, cacheRead, cacheWrite, source}, ts)`:
+  `source` must be `hook` or `runner`; sets `measured`; the ceiling applies to
+  all four token kinds.
+- `recordDispatch`, `processReturn`, `recordGateVerdict` take `source`; other
+  writers are refused in enforce mode, flagged in shadow mode. A harness verdict
+  must cite a harness-recorded gate dispatch. An unbound verdict is refused in
+  enforce mode.
+- Gate-role returns must carry `verdict {gate, decision, reasons}`.
+  `subagent.js#extractReturn` reads the last JSON object of the final message.
+- AX-03 restated; AX-14 ENFORCED in enforce mode.
+- `rome-start` / `rome-increment --budget` note: spend is measured for role
+  agents, not the orchestrator session. GETTING-STARTED example ceiling raised
+  from 400,000 to 20,000,000 tokens (a first guess: two minimal test dispatches
+  used 176,000 tokens, mostly prompt re-reads).
+- Roma's loop (orchestrator.md 5.8): dispatch by agent name with the project
+  line; never record a dispatch, return or verdict; report `guard-cli harness` at
+  each gate. Sarah's mode, ROBOT.md and gate skills: the verdict goes in the
+  return; she runs `guard-cli scan` only without `--ts`.
+- agent-roles-standard 1.7 §2 and §4; gate-decision-standard §2–§3; orchestrator
+  README (Path A reaffirmed, hooks).
+
+### Verified live (Claude Code 2.1.341, headless, haiku)
+On a throwaway project: a `rome-bootstrap-p0` dispatch and return were recorded
+by the hooks with measured spend; in enforce mode the orchestrator's `guard-cli
+verdict` and its Edit of `state.json` were denied, and `rome-sarah-gate`'s `touch`
+was denied; her BLOCK verdict was recorded from her return, bound to her
+dispatch.
+
+### Deviation from the proposals
+- Shadow mode first (sponsor decision 2026-12-10): AX-45 and the refusal of
+  unbound verdicts (PROP-067 §2.3) apply in enforce mode only.
+- Spend ceiling counts input, output, cache-read and cache-write tokens
+  (PROP-066 §2.2 said input + output; the spike showed that is under a tenth of
+  the tokens processed).
+- The project is queued at PreToolUse on the Agent call, not read at
+  SubagentStart: that event carries no prompt.
+- Sarah's Bash allow-list is applied by the shared PreToolUse hook keyed on
+  agent name, not by a hook in her agent file (the shared mechanism was tested;
+  agent-file hooks were not).
+- Producers keep every tool except Agent (`disallowedTools`) instead of a listed
+  set: a list would remove Seez, which Talib uses to ask the sponsor questions.
+- Agent names use hyphens for dots (`rome-surveyor-p0-5`); skills are listed as
+  file paths in the body, not in `skills:` frontmatter (they are not Claude Code
+  skills).
+- `SOURCE/` writes allowed in P3.5, P4 and P5 (Lucien scaffolds in P4).
+- No `guard-cli dispatch|return --from-hook` commands: the hook calls the engine
+  directly. Existing records are not rewritten to `source: legacy`; an absent
+  source means pre-4.0.0.
+- `model-tiers.json` is kept; tool profiles live in the new `agent-files.json`.
+
+### Honest limits
+The orchestrator's own shell is not sandboxed; the hooks catch the direct ways
+to write a record, not every way (AX-45 note). Roma's own session's spend is not
+measured. Hooks govern only sessions rooted at the framework folder and fail open
+on an internal error.
+
 ## [2026-12-10] - v3.6.3 — the budget stops claiming to enforce an unmeasured limit (PROP-066 §3.2)
 
 PATCH. Convention change: NO (MIG-3.6.2→3.6.3 is a declared no-op).

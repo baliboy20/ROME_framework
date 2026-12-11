@@ -33,8 +33,40 @@ is **retired**. A robot is now a role the orchestrator instantiates.
 
 `subagent.js#loadRoleSpec(role, phase)` assembles, from `agents/<role>/`:
 
-- **system prompt** = `ROBOT.md` (identity) + the matching `modes/<phase>*.md` (active mode) + the return contract (§4)
+- **system prompt** = `ROBOT.md` (identity) + the matching `modes/<phase>*.md` (active mode) + the shared operating rules + the return contract (§4)
 - **scoped skills** = the subdirectories of `skills/` (native skills per D1; the custom SkillInvoker/SkillRegistry is retired)
+
+**Role Agent Files (PROP-067).** `orchestrator/agents-build.cjs` writes one
+Claude Code agent file per role and mode into the repo root `.claude/agents/`
+(13 files, listed in `orchestrator/agent-files.json`): body = the system prompt
+above plus the skill paths; frontmatter = `name` (`rome-<role>-<phase>`, dots
+as hyphens; the gate role is `rome-sarah-gate`), `model` (tier, §3) and the
+role's tool profile:
+
+| Profile | Roles | Tools |
+|---------|-------|-------|
+| gate | Sarah | `tools: Read, Grep, Glob, Bash` — no file-writing tool (AX-46); Bash narrowed to reading and running checks by the PreToolUse hook |
+| producer | every other role | every tool, including MCP tools (Seez), except `Agent` (`disallowedTools`): an instance cannot spawn another (AX-14) |
+
+`ROME/agents/` stays the source. The generated files are committed and never
+edited; fidelity check 10 fails when they differ from a fresh build.
+
+**Harness Records (PROP-067, AX-45).** Hooks in the repo root
+`.claude/settings.json` (`orchestrator/hooks/rome-hook.cjs`) write the records
+the guard trusts; the orchestrator writes none of them:
+
+| Event | Record |
+|-------|--------|
+| PreToolUse on Agent | checks the first prompt line `ROME-PROJECT: <dir>`; queues the project for the session |
+| SubagentStart | the dispatch (`source: hook`, role and phase from the agent file, model tier) |
+| SubagentStop | the return (validated; a malformed one is sent back once, a second closes the dispatch FAILED); for the gate role, the verdict from the return (§4); measured spend (AX-44) |
+| PreToolUse on Write/Edit/Bash | denies writing `state.json`, the orchestrator's `guard-cli verdict` and engine-record scripts, a sub-agent's guard-cli record commands, `SOURCE/` writes outside P3.5–P5, and gate-role commands off its allow-list |
+
+**Harness mode** (`state.harness.mode`, `guard-cli harness`): `shadow` (default
+in 4.0.0) logs each rule a call breaks (`HARNESS_WOULD_DENY`) and accepts a
+record from another writer with a `SOURCE_UNVERIFIED` flag; `enforce` denies
+and refuses. The sponsor moves a project to `enforce` after a shadow run shows
+no false denials; only the sponsor moves it back.
 
 No `SessionStart` hooks, no `switch-robot`, no per-robot MCP setup. The
 orchestrator session holds one consolidated MCP set (D3): `Seez` (sponsor) and
@@ -97,8 +129,8 @@ producers on Sonnet safe — the system verifies their work rather than trusting
   per sub-agent (the Agent tool / subagent definitions support a per-agent model).
 - Tiers are Claude Code model aliases (`opus`, `sonnet`, `haiku`); the standard
   names no model version. The machine source is
-  `rome-core/orchestrator/model-tiers.json`, read by `loadRoleSpec` and passed by
-  Roma at dispatch; this table mirrors it (fidelity 8b/8c). `fable` may replace
+  `rome-core/orchestrator/model-tiers.json`, read by `loadRoleSpec` and written
+  into each Role Agent File's `model` (PROP-067); this table mirrors it (fidelity 8b/8c). `fable` may replace
   `opus` by sponsor decision (PROP-059 §5.1: declined for v3.5.1 because its
   safety classifiers can refuse benign security work in P4/P5 and at gates).
 - Effort is not settable per sub-agent through the Agent tool. Run the Roma
@@ -115,18 +147,25 @@ producers on Sonnet safe — the system verifies their work rather than trusting
 
 A sub-agent **finishes by returning** a validated result — returning IS its
 progress record; there is no separate logging step and no silent-finish path.
+The result is the last JSON object in the sub-agent's final message; the
+SubagentStop hook reads it (`subagent.js#extractReturn`) and fills `agent`,
+`role` and `phase` from the dispatch record.
 
 ```json
 { "agent": "<id>", "role": "<role>", "phase": "<phase>",
   "status": "COMPLETE|FAILED|BLOCKED",
   "summary": "<one sentence>",
   "artifacts": [{ "path": "...", "kind": "..." }],
-  "traceabilityDeltas": [{ "requirement": "REQ-###", "produces": "...", "component": "<opt>" }],
-  "blockers": [] }
+  "traceabilityEdges": [{ "req": "REQ-###", "artifactId": "...", "satisfiesHow": "documents" }],
+  "blockers": [],
+  "verdict": { "gate": "GATE-P3", "decision": "APPROVE|BLOCK", "reasons": ["..."] } }
 ```
 
+`verdict` is required from the gate role, with `status: COMPLETE`, and only
+from it (PROP-067 §2.2); the hook records it bound to the gate dispatch.
 `subagent.js#validateReturn` rejects malformed returns (failure policy, PROP-039 B).
-`processReturn` records the return into `state.json` and merges traceability deltas.
+`processReturn` records the return into `state.json` (`source: hook`) and merges
+traceability.
 
 ## 5. Migration note for existing robot docs
 
@@ -156,3 +195,4 @@ Every producer that writes or edits a source or test file writes the requirement
 | 1.5 | 2026-12-05 | PROP-062: §3b — role documents cite only skills present under the role's `skills/` (fidelity 8d). |
 | 1.2 | 2026-07-27 | PROP-054 Part C: consolidated MCP set inherited by every sub-agent (fidelity 7a); §2.1 sponsor communication — plain-English register (ROME-AX-33) + hybrid channel split (display direct via Seez, questions one-voice through Roma). |
 | 1.6 | 2026-12-10 | ROME-PROP-065: §2 consolidated MCP set is Seez and Mermaid; `activity-log-file` retired; audit is `state.json#audit`. |
+| 1.7 | 2026-12-11 | ROME-PROP-067: §2 Role Agent Files (generated, tool profiles), Harness Records (hook table), harness mode; §3 tier written into agent files; §4 return read from the final message, gate `verdict` field. |

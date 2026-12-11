@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-LEX-001 |
-| **Version** | 1.15 |
+| **Version** | 1.16 |
 | **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Draft |
 | **Document Type** | Foundation |
@@ -130,6 +130,10 @@ Gate ownership and enforcement: ROME-STD-GATE. Structure and invariants: ROME-ON
 | **Annotation** | A requirement id, matching `id_pattern`, inside a comment in a source or test file. Any comment form counts; ids in code or string literals do not. The producer's duty; the scanner's input. | ROME-STD-TRACE §6 | Traceability |
 | **Increment Scope** | The list of requirement ids an increment is assessed against, recorded on the increment (`scope.requirements`) at intake, change-begin or by the sponsor. Every requirement-scoped fact reads it; none takes scope from its caller. | `state.js#setScope`, `guard-cli scope` | Verification |
 | **INCONCLUSIVE** | Third state of a requirement-scoped fact: scope unset or empty, or nothing assessed. Recorded as not passing. Distinguishes an absent assessment from a clean one. | `verification.js` (PROP-058 §2.5) | Verification |
+| **Role Agent File** | A Claude Code agent definition for one role and mode (`.claude/agents/rome-<role>-<phase>.md`), generated from `ROME/agents/` by `agents-build.cjs`. Fixes the role's model tier and tools. Never edited by hand. | `orchestrator/agents-build.cjs`, `agent-files.json` (PROP-067) | Dispatch (ROME-AX-46) |
+| **Harness Record** | A dispatch, return, gate-verdict or spend record written by the harness (Claude Code hooks; `source: hook`), not by the orchestrator. The only records the guard trusts in enforce mode. | `orchestrator/hooks/rome-hook.cjs`, `state.js#checkRecordSource` (PROP-067) | Audit (ROME-AX-45) |
+| **Harness Mode** | Per-project setting `state.harness.mode`: `shadow` logs what the hooks would deny and accepts other writers' records with a flag; `enforce` denies and refuses. New projects start in `shadow`; the sponsor switches to `enforce`, and only the sponsor switches back. | `guard-cli harness` (PROP-067) | Enforcement rollout |
+| **Measured Spend** | Token usage recorded from the harness's own accounting (sub-agent transcript `usage`, each message once; input, output, cache-read, cache-write kept separately). The only input to the budget policy; a declared figure is refused. | `budget.js#record`, SubagentStop hook (PROP-066) | Budget (ROME-AX-44) |
 | **Single Source of Truth** | Principle requiring critical shared resources to maintain singular authoritative versions | Data Dictionary, Technical Specifications, Action Lists, Lexicon | Information consistency control |
 | **Atomic Requirement** | Indivisible logical requirement unit produced during Analysis phase; cannot be further decomposed without losing semantic coherence | - | Minimum granularity unit for requirements |
 | **Terminological Integrity** | Property ensuring framework terms are distinct, non-overlapping, and unambiguous | Centralized lexicon and conflict detection | Framework-wide vocabulary management |
@@ -253,6 +257,7 @@ Per ROME-GOV-011 (Git Conventions). All branch names and commit messages in ROME
 | Version | Date/Time (ISO 8601) | Summary |
 |---------|----------------------|---------|
 | 1.0 | — | Initial issue. (Predates revision logging on this document; reconstructed entry.) |
+| 1.16 | 2026-12-11T00:00:00Z | PROP-066/067 (v4.0.0): added **Role Agent File**, **Harness Record**, **Harness Mode**, **Measured Spend**. |
 | 1.15 | 2026-12-10T00:00:00Z | ROME-PROP-065: **Logging Trigger** removed: the activity log and ROME-GOV-008 are retired (PROP-065); the audit record is `state.json#audit`. |
 | 1.14 | 2026-12-05T00:00:00Z | PROP-064: Migration Step location restated (shipped tree holds the current step only; earlier steps from release tags). |
 | 1.13 | 2026-12-05T00:00:00Z | PROP-063 companion additions: Tandem Validation, Validator Divergence (cross-linked to AX-43, ROME-STD-AORDL §9). |

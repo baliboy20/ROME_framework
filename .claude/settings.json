@@ -5,5 +5,51 @@
       "Bash(flutter analyze *)",
       "Bash(flutter test *)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/ROME/rome-core/orchestrator/hooks/rome-hook.cjs\" pre-agent",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/ROME/rome-core/orchestrator/hooks/rome-hook.cjs\" pre-tool",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/ROME/rome-core/orchestrator/hooks/rome-hook.cjs\" start",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/ROME/rome-core/orchestrator/hooks/rome-hook.cjs\" stop",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
   }
 }

@@ -45,6 +45,14 @@ P4 requires `secrets`, `traceability`, `sponsorInfra`, `tdrConformance`
 ## C. Verdict
 
 Return APPROVE only when A and B pass. Otherwise return BLOCK with one blocker per
-failure, assigned to Lucien. Cite the files and records read. Roma records the
-verdict through the guard, bound to this dispatch (ROME-AX-03); Sarah does not
+failure, assigned to Lucien. Cite the files and records read. Put the verdict in
+the return's `verdict` field (`{gate: "GATE-P4", decision, reasons}`); the harness records the verdict from your return, bound to this dispatch (ROME-AX-03, PROP-067). Sarah does not
 write `state.json`.
+
+---
+
+## Revision History
+
+| Rev | Date (ISO 8601) | Summary |
+|-----|------------------|---------|
+| 1.1 | 2026-12-11T00:00:00Z | ROME-PROP-067: verdict goes in the return's `verdict` field; the harness records it bound to the dispatch (PROP-067). |

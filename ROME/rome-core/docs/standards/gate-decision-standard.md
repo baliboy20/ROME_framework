@@ -34,17 +34,26 @@ the guard rejects any other role — self-approval is structurally impossible (E
 
 ```json
 { "gate": "GATE-P3", "phase": "P3", "verdict": "APPROVE|BLOCK",
-  "role": "sarah", "timestamp": "<iso8601>", "note": "<optional>" }
+  "role": "sarah", "dispatchId": "<gate instance id>", "source": "hook",
+  "timestamp": "<iso8601>", "note": "<the verdict's reasons>" }
 ```
 
-Recorded via `guard.recordGateVerdict` / `guard-cli.cjs verdict`. Appended to
-`state.gateLedger`. A BLOCK sets the phase status to BLOCKED; an APPROVE to GATE.
+Recorded by the SubagentStop hook from the gate role's structured return
+(`verdict` field, agent-roles-standard §4), through `guard.recordGateVerdict`
+with `source: hook` (PROP-067). `guard-cli.cjs verdict` is the orchestrator's
+path: flagged `SOURCE_UNVERIFIED` in shadow mode, refused in enforce mode.
+Appended to the increment's `gateLedger`. A BLOCK sets the phase status to
+BLOCKED; an APPROVE to GATE.
 
 ## 3. Enforced rules (deterministic — not model discretion)
 
 1. Only the **current** routed phase may advance.
 2. A gated phase advances only on an **APPROVE** for its gate…
-3. …recorded by the phase's **designated gate role** (wrong role → rejected).
+3. …recorded by the phase's **designated gate role** (wrong role → rejected),
+   bound to that role's completed dispatch for the phase. In enforce mode the
+   verdict must come from the harness (the gate role's own return on a
+   harness-recorded dispatch); an unbound or orchestrator-written verdict is
+   refused (AX-03, AX-45). In shadow mode both are accepted and flagged.
 4. **Latest verdict wins** — a later BLOCK overrides an earlier APPROVE.
 5. **Open blockers** on the phase prevent advance.
 6. No routed phase may be **jumped**, and phases may never be **reordered**; advance
@@ -150,3 +159,4 @@ EP-4). Exhaustion escalates to the sponsor (failure policy, PROP-039 B).
 | 1.3 | 2026-07-17 | v3.1.0 (D5 fix + PROP-037 completion): P3 gains `designAssets` (ROME-AX-26 — Clara's design system required for ui-app projects); P3.5 owner clarified reena|charlie; P3 owner pma|clara. |
 | 1.2 | 2026-07-17 | v3.0.0 (PROP-048/049): lifecycle fields live on the ACTIVE increment (state.js#active); sealed increments immutable (ROME-AX-19). P2 gains `stageConsistency` (ROME-AX-22, STRICT at P2). Stub expiry (ROME-AX-24) enforced by the guard at the P5 delivery edge. |
 | 1.1 | 2026-07-15 | Drift correction (found while verifying PROP-043's axiom provenance). §3 rule 8 (mechanical preconditions) was added in v2.1.0 without a revision entry — logged retrospectively. `requires` table corrected to match `lifecycle.js`, which had diverged when PROP-041/042 landed in v2.3.0: P2 gains `sponsorOq`, P3/P3.5 gain `matrix`, P5 gains `matrix` as a sixth fact; P0/P0.5 stated explicitly. Added `matrix` and `sponsorOq` definitions. Named `lifecycle.js` (`PHASES[].requires`) authoritative for the table. |
+| 1.7 | 2026-12-11 | ROME-PROP-067: §2 verdict recorded by the SubagentStop hook from the gate role's return (`dispatchId`, `source`); §3 r3 harness-only verdicts in enforce mode (AX-03, AX-45). |

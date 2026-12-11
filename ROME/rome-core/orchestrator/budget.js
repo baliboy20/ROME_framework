@@ -3,23 +3,46 @@
  * applies a degrade-before-abort policy as a ceiling is approached. No silent
  * overrun (EP-4). Pure functions over active(state).budget. No deps.
  *
- * active(state).budget = { tokens, ceiling, degradeAt?, measured? }
+ * active(state).budget = { tokens, ceiling, degradeAt?, measured?, spend? }
  *
- * PROP-066 §3.2: nothing in the framework measures spend yet, so `tokens` stays
- * 0 on a real project. A ceiling with no measured spend reports INACTIVE — never
+ * PROP-066: spend is measured by the SubagentStop hook from each ROME role
+ * agent's transcript (§3.3, v4.0.0); the orchestrator's own session is not
+ * counted. A ceiling with no measured spend yet reports INACTIVE — never
  * PROCEED — so the policy does not claim a protection it cannot give.
- * `measured: true` is set only by a harness measurement (PROP-066 §3.3, pending).
+ * `measured: true` is set only by `record`, from a harness measurement (§3.3).
  */
 
-const { active } = require('./state');
+const { active, HARNESS_SOURCES } = require('./state');
 
 const DEFAULT_DEGRADE_FRACTION = 0.8; // begin degrading at 80% of ceiling
 
-/** Add spend. Returns the budget. */
-function record(state, tokens) {
-  if (!(tokens >= 0)) throw new Error('record: tokens must be >= 0');
-  active(state).budget.tokens += tokens;
-  return active(state).budget;
+const SPEND_KEYS = Object.freeze(['input', 'output', 'cacheRead', 'cacheWrite']);
+
+/**
+ * Record measured spend (PROP-066 §3.3, ROME-AX-44). Only the harness measures:
+ * `source` must be 'hook' or 'runner' in every harness mode — a spend figure an
+ * agent declares is not a measurement. Tokens are kept by kind; the ceiling
+ * applies to their sum (all four kinds: the 2026-12-10 spike showed input +
+ * output alone was under a tenth of the tokens processed). Sets
+ * `measured = true`. Returns the budget.
+ */
+function record(state, usage, timestamp) {
+  if (!usage || typeof usage !== 'object') throw new Error('record: usage {input, output, cacheRead, cacheWrite, source} required (PROP-066)');
+  if (!HARNESS_SOURCES.includes(usage.source)) throw new Error(`record: spend source "${usage.source || 'none'}" refused — spend is recorded only from a harness measurement (ROME-AX-44)`);
+  const b = active(state).budget;
+  const add = {};
+  for (const k of SPEND_KEYS) {
+    const v = usage[k] == null ? 0 : usage[k];
+    if (!(Number.isFinite(v) && v >= 0)) throw new Error(`record: ${k} must be a number >= 0`);
+    add[k] = v;
+  }
+  const total = SPEND_KEYS.reduce((t, k) => t + add[k], 0);
+  b.spend = b.spend || { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+  for (const k of SPEND_KEYS) b.spend[k] += add[k];
+  b.tokens += total;
+  b.measured = true;
+  state.audit.push({ event: 'SPEND', source: usage.source, ...(usage.agent ? { agent: usage.agent } : {}), ...add, total, timestamp: timestamp || null });
+  return b;
 }
 
 function remaining(state) {
@@ -46,4 +69,4 @@ function policy(state) {
   return { action: 'PROCEED', reason: `within budget (${tokens}/${ceiling})` };
 }
 
-module.exports = { DEFAULT_DEGRADE_FRACTION, record, remaining, policy };
+module.exports = { DEFAULT_DEGRADE_FRACTION, SPEND_KEYS, record, remaining, policy };

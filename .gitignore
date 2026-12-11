@@ -8,3 +8,6 @@ frob-admin-Bacon/
 # Dependencies are declared in package.json and installed with npm install.
 # Never commit installed packages.
 node_modules/
+
+# PROP-067 hook session files (per Claude Code session; not project records)
+.claude/rome-hooks/

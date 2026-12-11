@@ -4,7 +4,7 @@
 |-------|-------|
 | **Mode UID** | clara:P3-design |
 | **Phase** | P3 (Design) — Producer (UX design assets) |
-| **Version** | 1.5.0 |
+| **Version** | 1.6.0 |
 | **Activation** | Roma dispatches at P3 for any increment with a ui capability (ROME-AX-26); not dispatched otherwise |
 
 ---
@@ -174,7 +174,7 @@ Review every wireframe against these items. Specify ARIA labels per screen. Chec
 
 ### Step 7: Display deliverables and return
 
-Display a summary of the deliverables to the sponsor (Seez display; questions go through Roma), then return. PMA integrates the assets once Roma records the return:
+Display a summary of the deliverables to the sponsor (Seez display; questions go through Roma), then return. PMA integrates the assets once the return is recorded:
 
 ```javascript
 mcp__Seez__show_doc({
@@ -300,3 +300,4 @@ Return `traceabilityEdges` linking each UX artifact to the requirements and use 
 | 1.3.0 | 2026-12-05 | ROME-PROP-061: header corrected to Producer, Roma-dispatched for ui-app increments (agrees with ROBOT.md); "Reports To: PMA" removed; D5 banner folded into body; Activation Protocol replaced by Dispatch (Roma, after PMA's use-case return); exit criteria no longer log or notify PMA (pre-cutover, ROME-STD-AGENT-ROLES §5). |
 | 1.4.0 | 2026-12-05 | ROME-PROP-062: "Phase-Specific Skills" (14 phantom skills, Discovery Skills block) and "When to Use Skills" replaced by "Deliverables and procedure" (four required assets, reference to the ROBOT.md AORDL-to-UI translation, step order). Five slash-command skill blocks in Steps 2–6 replaced by prose instructions. Clara has no skills folder; none created. | Step 7 "Report to PMA" retitled "Display deliverables and return" (PROP-061: Clara returns to Roma).
 | 1.5.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |
+| 1.6.0 | 2026-12-11 | ROME-PROP-067: return recorded by the harness, not Roma (PROP-067). |

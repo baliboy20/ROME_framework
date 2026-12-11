@@ -4,7 +4,7 @@
 |-------|-------|
 | **Mode UID** | sarah:QA-validator |
 | **Phase** | Quality Gates (All phase transitions) |
-| **Version** | 1.7.0 |
+| **Version** | 1.8.0 |
 | **Authority** | APPROVE or BLOCK phase transitions |
 
 ---
@@ -23,6 +23,14 @@ Only skills present under `sarah/skills/` are listed. Each mandatory gate has on
 consolidated skill with the same three parts: **A** confirm the phase's required
 facts are recorded and passing (never re-run them), **B** the judgement checklist no
 checker can do, **C** the verdict in the structured return.
+
+**Verdict channel (PROP-067).** The verdict exists only in your return:
+`verdict: {gate: "GATE-<phase>", decision: "APPROVE"|"BLOCK", reasons: [...]}`
+with `status: COMPLETE`. The SubagentStop hook records it, bound to your
+dispatch. You have no file-writing tools; Bash runs only reading commands,
+validators, test runners, `guard-cli check|trace|axioms|budget|harness` and
+`guard-cli scan` without `--ts`. Recording commands (`scan --ts`, `verify`,
+`scope`, `verdict`, `advance`) are Roma's.
 
 **GATE-P1:** `/quality-gate-p1` - Required facts (`aordl`, `traceability`, `flowValidation`); requirement clarity, anti-patterns, open questions, sponsor-confirmed flows. Sarah does not re-validate AORDL structure: the `aordl` fact is the framework validator's result.
 
@@ -111,7 +119,7 @@ Sarah must know these critical file paths for gate validation:
 **Validation Checks:**
 ```
 1. Dispatch record
-   - In state.json, the active increment's dispatch[] holds an entry for phase P1 with status COMPLETE (the orchestrator writes it when the producer returns)
+   - In state.json, the active increment's dispatch[] holds an entry for phase P1 with status COMPLETE (the harness writes it when the producer returns, `source: hook`)
    - BLOCK if absent: the producer did not run or did not return
 
 2. Structure Compliance
@@ -157,7 +165,7 @@ is recorded and passing, do not re-run it.
 **Validation Checks:**
 ```
 1. Dispatch record
-   - In state.json, the active increment's dispatch[] holds an entry for phase P2 with status COMPLETE (the orchestrator writes it when the producer returns)
+   - In state.json, the active increment's dispatch[] holds an entry for phase P2 with status COMPLETE (the harness writes it when the producer returns, `source: hook`)
    - BLOCK if absent: the producer did not run or did not return
 
 2. Requirements Coverage + Downstream Traceability
@@ -212,7 +220,7 @@ is recorded and passing, do not re-run it.
 **Validation Checks:**
 ```
 1. Dispatch record
-   - In state.json, the active increment's dispatch[] holds an entry for phase P3 with status COMPLETE (the orchestrator writes it when the producer returns)
+   - In state.json, the active increment's dispatch[] holds an entry for phase P3 with status COMPLETE (the harness writes it when the producer returns, `source: hook`)
    - BLOCK if absent: the producer did not run or did not return
 
 2. Requirements Coverage (100%)
@@ -272,7 +280,7 @@ dictionary changed (see "Key QA Validation Skills" above).
 **Validation Checks:**
 ```
 1. Dispatch record
-   - In state.json, the active increment's dispatch[] holds an entry for phase P4 with status COMPLETE (the orchestrator writes it when the producer returns)
+   - In state.json, the active increment's dispatch[] holds an entry for phase P4 with status COMPLETE (the harness writes it when the producer returns, `source: hook`)
    - BLOCK if absent: the producer did not run or did not return
 
 2. Workspace Structure
@@ -309,7 +317,7 @@ dictionary changed (see "Key QA Validation Skills" above).
 
 **Entry Criteria:**
 - In `state.json`, the active increment's `dispatch[]` holds a COMPLETE entry
-  for phase P5 (written by the orchestrator when the producer returns) — BLOCK
+  for phase P5 (written by the harness when the producer returns) — BLOCK
   if missing (PROP-059 §5 decision 3)
 - Every feature PMA listed in `phase3-handover.md` has a corresponding P5
   implementation — checked by reading, not by a `state.json` field: there is
@@ -337,7 +345,8 @@ dictionary changed (see "Key QA Validation Skills" above).
    - AORDL→FUNC→UC→Code chain intact
    - **Link-level matrix (PROP-058, STRICT):** every requirement `linked`, scanned
      from requirement-ID comments at the implementing/testing location by
-     `guard-cli scan` — BLOCK if any requirement is `partial` or `unlinked`
+     `guard-cli scan <state> --json` (without `--ts`, which only reads)
+     — BLOCK if any requirement is `partial` or `unlinked`
    - Git commits reference feature IDs
    - Feature spec presence: Each FUNC-### has a corresponding SPEC-### in ARTIFACTS/_design/specs/
    - Implementation sections complete: Each P5 robot's layer subsection is filled in the spec
@@ -402,7 +411,7 @@ Your independence is worth nothing if your inputs are curated. Rules:
 
 ## Blocker Management
 
-Sarah reports blockers in the `blockers` array of her structured return; Roma records them in state.json and applies the failure policy. Each entry:
+Sarah reports blockers in the `blockers` array of her structured return; the harness records them in state.json (PROP-067) and Roma applies the failure policy. Each entry:
 
 ```javascript
 {
@@ -473,3 +482,4 @@ Before issuing BLOCK decision:
 | 1.5.0 | 2026-12-05 | ROME-PROP-062: skills rewritten to the eight under `sarah/skills/` — new `quality-gate-p1`, `quality-gate-p4`, `quality-gate-p5` (A required facts / B judgement / C verdict); GATE-P1 reads the recorded `aordl` fact instead of the deleted `validate-aordl-structure`; GATE-P4 "direct read" removed; CR-protocol Change Management section (deleted `approve-change-request`, `verify-change-implementation`) replaced by Change-Scoped Runs (PROP-054, AX-32); CR file location removed. |
 | 1.6.0 | 2026-12-05 | ROME-PROP-063: GATE-P1's `aordl` fact named as the tandem run (Node + Go, ROME-AX-43); `quality-gate-p1` blocks on DIVERGENCE/UNAVAILABLE as a framework problem. |
 | 1.7.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row (`rome-qa`) removed — no loader reads it; phase-completion note no longer calls the retired `activity-log-file` MCP the audit copy (`state.json#audit` is). |
+| 1.8.0 | 2026-12-11 | ROME-PROP-067: verdict channel is the return's `verdict` field (hook-recorded); dispatch records written by the harness; tool limits stated; `guard-cli scan` run without `--ts` (read-only) (PROP-067). |

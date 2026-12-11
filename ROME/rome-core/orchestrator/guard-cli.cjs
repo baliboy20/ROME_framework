@@ -21,10 +21,16 @@
  *   guard-cli.cjs deviation <state.json> file    --tdr TDR-1 --phase P3 [--scope <component>] --reason "..." --alt "..." --ts <iso>
  *   guard-cli.cjs deviation <state.json> resolve --id DEV-1 --approved true|false --sponsor --ts <iso>
  *   guard-cli.cjs budget  <state.json>   (PROP-066: spend policy; exit 0 PROCEED/INACTIVE, 1 ESCALATE, 3 DEGRADE)
+ *   guard-cli.cjs harness <state.json>   (PROP-067: harness mode, records by source, denials by rule)
+ *   guard-cli.cjs harness <state.json> --mode enforce|shadow --ts <iso> [--sponsor]   (enforce → shadow needs --sponsor)
+ *
+ * PROP-067: `verdict` is the orchestrator's path and is refused in enforce mode;
+ * the harness records the gate verdict from the gate role's return. Every
+ * command that writes holds state.json.lock for its load-modify-save.
  *
  * Exit codes: 0 = allowed/done, 1 = BLOCKED/invalid, 2 = usage error.
  */
-const { load, save, active, finalizeIntake, recordAib, recordAibResponse } = require('./state');
+const { load, save, lock, active, harnessMode, HARNESS_MODE, finalizeIntake, recordAib, recordAibResponse } = require('./state');
 const guard = require('./guard');
 const axioms = require('./axioms');
 
@@ -84,10 +90,44 @@ function driftedFacts(state, file) {
 
 const cmd = process.argv[2];
 const file = process.argv[3];
-if (!cmd || !file) { console.error('usage: guard-cli.cjs <check|verdict|advance|trace|scan|scope|verify|axioms|intake|aib|deviation|budget> <state.json> [opts]'); process.exit(2); }
+if (!cmd || !file) { console.error('usage: guard-cli.cjs <check|verdict|advance|trace|scan|scope|verify|axioms|intake|aib|deviation|budget|harness> <state.json> [opts]'); process.exit(2); }
+
+// PROP-066 §3.3: writers take the lock before loading, so no write is lost.
+const WRITERS = ['verdict', 'advance', 'intake', 'aib', 'deviation', 'scan', 'scope', 'verify', 'harness'];
+if (WRITERS.includes(cmd)) { const release = lock(file); process.on('exit', release); }
 
 try {
   const state = load(file);
+  if (cmd === 'harness') {
+    const mode = arg('--mode');
+    if (mode) {
+      if (![HARNESS_MODE.SHADOW, HARNESS_MODE.ENFORCE].includes(mode) || !arg('--ts')) { console.error('usage: guard-cli.cjs harness <state.json> --mode enforce|shadow --ts <iso> [--sponsor]'); process.exit(2); }
+      const from = harnessMode(state);
+      if (from === HARNESS_MODE.ENFORCE && mode === HARNESS_MODE.SHADOW && !process.argv.includes('--sponsor')) {
+        console.log('BLOCK: leaving enforce mode is the sponsor\'s decision (--sponsor)'); process.exit(1);
+      }
+      state.harness = { ...(state.harness || {}), mode };
+      state.audit.push({ event: 'HARNESS_MODE', from, to: mode, ...(process.argv.includes('--sponsor') ? { by: 'sponsor' } : {}), timestamp: arg('--ts') });
+      save(file, state, arg('--ts'));
+      console.log(`harness mode: ${from} → ${mode}`);
+      process.exit(0);
+    }
+    const tally = (xs, key) => xs.reduce((m, x) => { const k = x[key] || 'none'; m[k] = (m[k] || 0) + 1; return m; }, {});
+    const fmt = m => Object.entries(m).map(([k, v]) => `${k} ${v}`).join(', ') || 'none';
+    const dispatch = state.increments.flatMap(i => i.dispatch || []);
+    const ledger = state.increments.flatMap(i => i.gateLedger || []);
+    const ev = name => state.audit.filter(a => a.event === name);
+    console.log(`harness mode: ${harnessMode(state)}`);
+    console.log(`dispatches by source: ${fmt(tally(dispatch, 'source'))}`);
+    console.log(`returns by source: ${fmt(tally(dispatch.filter(d => d.status !== 'RUNNING'), 'returnSource'))}`);
+    console.log(`verdicts by source: ${fmt(tally(ledger, 'source'))}`);
+    console.log(`unverified records (SOURCE_UNVERIFIED): ${fmt(tally(ev('SOURCE_UNVERIFIED'), 'kind'))}`);
+    console.log(`would deny (shadow): ${fmt(tally(ev('HARNESS_WOULD_DENY'), 'rule'))}`);
+    console.log(`denied (enforce): ${fmt(tally(ev('HARNESS_DENIED'), 'rule'))}`);
+    console.log(`returns sent back: ${ev('RETURN_REJECTED').length}; closed FAILED as invalid: ${ev('RETURN_INVALID').length}; verdicts refused: ${ev('VERDICT_REFUSED').length}`);
+    console.log(`spend: ${active(state).budget.measured ? `${active(state).budget.tokens} tokens measured` : 'not measured'}; sub-agents with no usage found: ${ev('SPEND_UNMEASURED').length}`);
+    process.exit(0);
+  }
   if (cmd === 'check' || cmd === 'advance') {
     // PROP-058 / AX-40: a recorded requirement-scoped fact must agree with a
     // fresh computation. A record that disagrees is refused, whatever it says.

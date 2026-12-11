@@ -47,19 +47,22 @@ console.log('routing + budget regression:');
 
   active(s).budget.ceiling = 1000;
   ok('ceiling with unmeasured spend → INACTIVE, never PROCEED (PROP-066)', budget.policy(s).action === 'INACTIVE');
-  active(s).budget.measured = true; // stands in for a harness measurement (PROP-066 §3.3)
-  budget.record(s, 500);
+  budget.record(s, { output: 500, source: 'hook' }, '2026-12-11T00:00:00Z');
   ok('half-spent → PROCEED', budget.policy(s).action === 'PROCEED');
   ok('remaining computed', budget.remaining(s) === 500);
 
-  budget.record(s, 350); // 850/1000 = 85% > 80% degrade band
+  budget.record(s, { output: 350, source: 'hook' }, '2026-12-11T00:00:00Z'); // 850/1000 = 85% > 80% degrade band
   ok('degrade band → DEGRADE', budget.policy(s).action === 'DEGRADE');
 
-  budget.record(s, 200); // 1050/1000 over
+  budget.record(s, { output: 200, source: 'hook' }, '2026-12-11T00:00:00Z'); // 1050/1000 over
   ok('over ceiling → ESCALATE', budget.policy(s).action === 'ESCALATE');
   ok('remaining clamps to 0', budget.remaining(s) === 0);
 
-  ok('negative spend rejected', threw(() => budget.record(s, -5)));
+  ok('negative spend rejected', threw(() => budget.record(s, { output: -5, source: 'hook' })));
+  // ROME-AX-44: spend is recorded only from a harness measurement.
+  ok('AX-44 spend from the orchestrator refused', threw(() => budget.record(s, { output: 10, source: 'roma' })));
+  ok('AX-44 a bare number (no source) refused', threw(() => budget.record(s, 10)));
+  ok('AX-44 SPEND audit event carries source and kinds', s.audit.filter(a => a.event === 'SPEND').every(a => a.source === 'hook' && a.total === a.input + a.output + a.cacheRead + a.cacheWrite));
 })();
 
 // --- guard-cli budget (PROP-066 §3.2) ---

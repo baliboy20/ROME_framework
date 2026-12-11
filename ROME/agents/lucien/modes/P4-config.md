@@ -4,7 +4,7 @@
 |-------|-------|
 | **Mode UID** | lucien:P4-config |
 | **Phase** | P4 (Config) |
-| **Version** | 1.4.0 |
+| **Version** | 1.5.0 |
 | **Upstream** | PMA (P3 Design) |
 | **Downstream** | Ashok/Reena/Charlie (P5 Generation) |
 
@@ -340,7 +340,7 @@ no user-notification step and no path outside the orchestrator.
 ## Blocker Handling
 
 When an issue is discovered, add an entry to the `blockers` array of Lucien's
-structured return (Step 12: Return); Roma records it in `state.json`.
+structured return (Step 12: Return); the harness records it in `state.json` (PROP-067).
 
 **Common blockers:**
 - Missing technology specification in tech-stack.yaml
@@ -387,3 +387,4 @@ Before marking P4 complete:
 | 1.2.0 | 2026-09-24 | Code-review finding: "PHASE-3 status = COMPLETED" entry criterion named a state.json field that does not exist — removed; "GATE-P3 = APPROVED" (already present, a stronger and sufficient condition) is the real check. |
 | 1.3.0 | 2026-12-05 | ROME-PROP-062: skill list rewritten to the seven skills under `skills/` — phantoms mapped per PROP-062 §3.6 (`configure-environments`, `create-env-templates`, `create-config-files`, `create-db-connection-template` → `configure-environment`; `configure-build-stages` → `configure-build-system`; `validate-env-config`, `validate-pipeline-syntax`, `validate-db-structure` → `validate-workspace-structure`; `document-environment-setup`, `document-pipeline` → `create-scaffolding-manifest`), `init-project`/`install-dependencies` → `scaffold-workspace`, build/test config split to `configure-build-system`/`setup-test-framework`, `prepare-data-workspace` kept as prose (Step 5); Discovery Skills block removed; skill cited at each step that uses it. Step 3 no longer produces `technical-specs.md` — workspace details go into the scaffolding manifest; output row and exit criterion updated. |
 | 1.4.0 | 2026-12-10 | ROME-PROP-065: `**Plugin**` header row removed (no loader reads it; most named a never-built plugin). |
+| 1.5.0 | 2026-12-11 | ROME-PROP-067: blockers recorded by the harness from the return (PROP-067). |

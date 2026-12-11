@@ -176,7 +176,7 @@ After all P5 robots signal completion, Roma executes the composite close
 entry criteria, ROME-DEFECT-003 D4, ROME-PROP-060):
 
 1. Verify every capability robot's `state.json` `dispatch[]` entry for phase
-   P5 has status COMPLETE (written by the orchestrator when each returned).
+   P5 has status COMPLETE (written by the harness when each returned, PROP-067).
 2. Publish Seez notification requesting GATE-P5 from Sarah.
 3. **Do NOT begin a change-scoped run or close the project until GATE-P5 = APPROVED is
    recorded in `state.json`.**
@@ -203,3 +203,11 @@ Wait for Sarah decision:
 - If GATE-P5 = APPROVE: Application ready for delivery
 - If GATE-P5 = BLOCK: Address final issues
 ```
+
+---
+
+## Revision History
+
+| Rev | Date (ISO 8601) | Summary |
+|-----|------------------|---------|
+| 1.1 | 2026-12-11T00:00:00Z | ROME-PROP-067: dispatch status written by the harness (PROP-067). |

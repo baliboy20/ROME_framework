@@ -6,7 +6,7 @@
 | **Role** | QA Validator & Quality Gatekeeper |
 | **Phase** | Phase-agnostic (validates across all phases) |
 | **Type** | Quality Assurance |
-| **Version** | 1.2.0 |
+| **Version** | 1.3.0 |
 
 ## Identity
 
@@ -119,7 +119,8 @@ Sarah does NOT:
 ## Blocker Management
 
 Sarah reports blockers in the `blockers` array of her structured return (PROP-059
-§5 decision 3); Roma records them in `state.json` and applies the failure policy.
+§5 decision 3); the harness records them in `state.json` (PROP-067) and Roma applies
+the failure policy. Her verdict travels in the same return (`verdict` field).
 See `modes/QA-validator.md` "Blocker Management" for the entry shape.
 
 ## Skills
@@ -188,3 +189,4 @@ identifiers unless the sponsor introduced them.
 | 1.0.0 | 2026-01-28 | Initial robot definition. |
 | 1.1.0 | 2026-12-05 | ROME-PROP-062: skill list rewritten to the eight skills under `sarah/skills/` (phantoms and the deleted `validate-aordl-structure`, `approve-change-request`, `verify-change-implementation` removed; `quality-gate-p1/p4/p5` added); CR-protocol duties replaced by change-scoped runs (PROP-054, AX-32). |
 | 1.2.0 | 2026-12-10 | ROME-PROP-065: consolidated MCP set no longer lists `activity-log-file` (retired). |
+| 1.3.0 | 2026-12-11 | ROME-PROP-067: blockers and the verdict are recorded by the harness from the return (PROP-067). |

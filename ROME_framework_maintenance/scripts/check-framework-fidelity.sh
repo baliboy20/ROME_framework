@@ -3,8 +3,8 @@
 # ROME-PROP-026 §G10 — Automates fidelity checks from ROME-GOV-007
 #
 # Usage:
-#   ./check-framework-fidelity.sh           # Full check (all 4 checks)
-#   ./check-framework-fidelity.sh --quick   # Quick check (checks 1 and 2 only)
+#   ./check-framework-fidelity.sh           # Full check (checks 1-10)
+#   ./check-framework-fidelity.sh --quick   # Quick check (skips checks 3 and 4)
 #
 # Output:
 #   Prints results to stdout.
@@ -285,7 +285,7 @@ else
   # increments.test.cjs — AX-20 is CHECKED, its tagged test exists but is not
   # demanded here).
   TESTS_DIR="$ROME_CORE/orchestrator/tests"
-  ENFORCED_AXIOMS="AX-01 AX-02 AX-03 AX-04 AX-05 AX-06 AX-07 AX-08 AX-17 AX-18 AX-19 AX-21 AX-22 AX-23 AX-24 AX-26 AX-27 AX-29 AX-30 AX-31 AX-32 AX-34 AX-35 AX-36 AX-37 AX-38 AX-39 AX-43"
+  ENFORCED_AXIOMS="AX-01 AX-02 AX-03 AX-04 AX-05 AX-06 AX-07 AX-08 AX-14 AX-17 AX-18 AX-19 AX-21 AX-22 AX-23 AX-24 AX-26 AX-27 AX-29 AX-30 AX-31 AX-32 AX-34 AX-35 AX-36 AX-37 AX-38 AX-39 AX-43 AX-44 AX-45"
   if [ ! -d "$TESTS_DIR" ]; then
     fail "6b: orchestrator/tests not found — ENFORCED axioms have no behavioural provenance"
   else
@@ -449,6 +449,31 @@ if [ -z "$UNCOVERED" ]; then
   pass "9c: every finding code ($(echo $CODES | wc -w | tr -d ' ')) has a positive conformance case"
 else
   fail "9c: finding code(s) with no positive conformance case:$UNCOVERED"
+fi
+echo ""
+
+# ─────────────────────────────────────────────────────────
+# Check 10: PROP-067 Role Agent Files. Runs in both quick and full mode.
+# 10a: the committed .claude/agents/rome-*.md match a fresh build from ROME/agents/,
+#      and the gate profile holds no file-writing tool (AX-46).
+# 10b: the root settings wire the harness hooks (AX-45).
+# ─────────────────────────────────────────────────────────
+bold "Check 10: Role Agent Files & Harness Hooks (PROP-067, AX-45/46)"
+AGENTS_OUT=$(node "$ROME_CORE/orchestrator/agents-build.cjs" --check 2>&1)
+if [ $? -eq 0 ]; then
+  pass "10a: $AGENTS_OUT; gate profile cannot write files"
+else
+  fail "10a: Role Agent Files out of date or gate can write — $(echo "$AGENTS_OUT" | head -3 | tr '\n' ' ') (run node ROME/rome-core/orchestrator/agents-build.cjs)"
+fi
+HOOK_OUT=$(node -e '
+const s = require(process.argv[1]); const h = s.hooks || {};
+const need = [["PreToolUse","pre-agent"],["PreToolUse","pre-tool"],["SubagentStart","start"],["SubagentStop","stop"]];
+const miss = need.filter(([ev, a]) => !(h[ev] || []).some(g => (g.hooks || []).some(x => /rome-hook\.cjs/.test(x.command) && new RegExp(" " + a + "$").test(x.command))));
+if (miss.length) { console.log(miss.map(m => m.join(" ")).join(", ")); process.exit(1); }' "$ROME_ROOT/.claude/settings.json" 2>&1)
+if [ $? -eq 0 ]; then
+  pass "10b: root .claude/settings.json wires the four harness hooks"
+else
+  fail "10b: harness hook missing from root .claude/settings.json — $HOOK_OUT (PROP-067)"
 fi
 echo ""
 

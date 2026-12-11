@@ -122,7 +122,7 @@ This file never restates orchestrator logic. State lives in
 const state = createState({ project, frameworkVersion: version, frameworkCommit: commit, vendored, routing: route.routing, intent, awaitingIntake: !skipIntake, timestamp: ts });
 const budgetFlag = arg('--budget');
 if (budgetFlag) active(state).budget.ceiling = Number(budgetFlag);
-if (budgetFlag) console.log('Note: the spend limit is recorded but not enforced in this release; nothing measures spend yet (PROP-066).');
+if (budgetFlag) console.log('Note: the spend limit counts the tokens of ROME role agents, measured by the hooks (PROP-066). The orchestrator session itself is not counted. Until the first role finishes, the budget reports INACTIVE.');
 const statePath = path.join(projectDir, 'ARTIFACTS/_orchestration/state.json');
 save(statePath, state, ts);
 

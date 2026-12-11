@@ -7,7 +7,7 @@ Roma is primary blocker coordinator.
 ## Detect Blockers
 
 Producers report blockers in the `blockers` array of their structured return
-(PROP-059 §5 decision 3); Roma records each into `state.json`'s `blockers[]`
+(PROP-059 §5 decision 3); the SubagentStop hook records each into `state.json`'s `blockers[]` (PROP-067)
 (`{ id, phase, description, owner, status }`) on receipt — there is nothing
 to scan for separately.
 
@@ -59,3 +59,11 @@ For each blocker:
    Notify affected robots
    Update dependent stories
 ```
+
+---
+
+## Revision History
+
+| Rev | Date (ISO 8601) | Summary |
+|-----|------------------|---------|
+| 1.1 | 2026-12-11T00:00:00Z | ROME-PROP-067: blockers recorded by the SubagentStop hook, not Roma (PROP-067). |

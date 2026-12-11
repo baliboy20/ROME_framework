@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document UID** | ROME-ONT-001 |
-| **Version** | 1.13 |
+| **Version** | 1.14 |
 | **Date** | 2026-12-05T00:00:00Z |
 | **Status** | Active |
 | **Document Type** | Foundation |
@@ -114,7 +114,7 @@ contiguous with its siblings.)
 |----|-------|------------|
 | AX-01 | Only the current routed phase may advance. | ENFORCED (`guard.js#canAdvance`; STD-GATE §3 r1) |
 | AX-02 | A gated phase advances only on an APPROVE verdict for its gate. | ENFORCED (`guard.js#canAdvance`; STD-GATE §3 r2) |
-| AX-03 | A verdict is accepted only when bound to a completed dispatch of the gate's designated role for that phase; the role is derived from the dispatch, not trusted from a parameter. Self-approval requires forging a gate-role dispatch, not a string (EP-5). | ENFORCED (`guard.js#recordGateVerdict`; STD-GATE §3 r3; PROP-045). *Transitional: a legacy unbound verdict is accepted with a `VERDICT_LEGACY_UNBOUND` audit flag; a fully dishonest orchestrator can still fabricate a dispatch — transcript-level proof is out of scope (PROP-045 non-goal).* |
+| AX-03 | A verdict is accepted only when bound to a completed dispatch of the gate's designated role for that phase; the role is derived from the dispatch, not trusted from a parameter. In enforce mode (PROP-067) the verdict must also come from the harness: the gate role's own structured return on a harness-recorded dispatch; an unbound or orchestrator-written verdict is refused. Self-approval then requires bypassing a hook, not writing a string (EP-5). | ENFORCED (`guard.js#recordGateVerdict`; `subagent.js#validateReturn` verdict field; `hooks/rome-hook.cjs` SubagentStop; STD-GATE §3 r3; PROP-045, PROP-067). *In shadow mode (default from 4.0.0) an orchestrator-written or unbound verdict is still accepted, flagged `SOURCE_UNVERIFIED` / `VERDICT_LEGACY_UNBOUND`. Honest limit: see AX-45.* |
 | AX-04 | Latest verdict wins — a later BLOCK overrides an earlier APPROVE. | ENFORCED (`guard.js#latestVerdict`; STD-GATE §3 r4) |
 | AX-05 | Open blockers on a phase prevent advance. | ENFORCED (`guard.js#canAdvance`; STD-GATE §3 r5) |
 | AX-06 | Routing is a subset of the canonical phase catalog in canonical relative order; advance moves exactly one step along the routing. Phases may not be **reordered**. Optional phases (P0.5, P3.5) may be **omitted** at routing time — see the note below. | ENFORCED (`lifecycle.js#resolveRouting` rejects reordering; `guard.js#advance` moves one step; STD-GATE §3 r6) |
@@ -161,6 +161,9 @@ contiguous with its siblings.)
 | P4 | `secrets`, `traceability`, `sponsorInfra`, `tdrConformance` |
 | P5 | `executability`, `integration`, `testAdequacy`, `secrets`, `contracts`, `traceability`, `matrix`, `tdrConformance` |
 
+| AX-44 | Spend is recorded only from a harness measurement (`source: hook\|runner`); the orchestrator cannot add spend. A budget with a ceiling and no measured spend reports INACTIVE, never PROCEED. | ENFORCED (`budget.js#record` source check; `budget.js#policy`; SubagentStop hook sums the sub-agent transcript; PROP-066) |
+| AX-45 | Dispatch, return, gate-verdict and spend records are written only by the harness (Claude Code hooks, or a future runner), never by the orchestrator. In enforce mode any other writer is refused and the hooks deny the direct ways to write them (state.json edits, `guard-cli verdict`, engine-record scripts). | ENFORCED in enforce mode (`state.js#checkRecordSource`, called by `subagent.js#recordDispatch`, `subagent.js#processReturn`, `guard.js#recordGateVerdict`; `hooks/rome-hook.cjs` PreToolUse; PROP-067). In shadow mode: CHECKED — accepted with `SOURCE_UNVERIFIED`, reported by `guard-cli harness`. |
+
 **AX-43 — what agreement proves (honest limit).** Two implementations agreeing shows they read the standard the same way, not that the reading is right. They can share a misreading only where the conformance corpus also does; the corpus (`lib/aordl-parser/conformance/`) is the guard against that, and it is authored and reviewed, never generated from either implementation. The Go implementation's independence (written from the standard, manifest and corpus only) is a process claim recorded in its README and the PROP-063 log; no check can verify it.
 
 ### Tier 2 — CHECKED
@@ -172,11 +175,14 @@ contiguous with its siblings.)
 | AX-11 | Every axiom's cited enforcement module and function exists, and every ENFORCED axiom retains a tagged violation test. | CHECKED (fidelity check 6) |
 | AX-12 | Every Instance fills exactly one Role for its lifetime; roles do not blend within an instance. | CHECKED (`axioms.js#checkOneRolePerInstance`) |
 | AX-13 | Separation of duties at Role level: a producing Role does not also hold gate authority in the same phase. | CHECKED (`axioms.js#checkSeparationOfDuties`); gate-verdict portion also ENFORCED via AX-03 |
-| AX-14 | Every Instance is spawned by the Orchestrator; no instance spawns peers. | CHECKED (`axioms.js#checkOrchestratorSpawns` over `dispatch[].spawnedBy`) |
+| AX-14 | Every Instance is spawned by the Orchestrator; no instance spawns peers. | CHECKED (`axioms.js#checkOrchestratorSpawns` over `dispatch[].spawnedBy`). From 4.0.0 (PROP-067): the dispatch is written by the SubagentStart hook, so a `rome-*` spawn cannot go unrecorded; producer agent files disallow the Agent tool; in enforce mode the PreToolUse hook refuses a non-ROME spawn while a ROME project is active — ENFORCED in that mode. |
 | AX-15 | P5 introduces no requirement absent upstream: every requirement on a P5 code edge (`implements`\|`enforces`, per `CODE_SATISFIES`) appears on an upstream (P0–P4) edge. | CHECKED (`axioms.js#checkP5NoNewRequirements`); contract-drift portion also ENFORCED via AX-08 `contracts` |
 | AX-16 | No silent recovery (EP-4): a phase does not complete over a non-terminal blocker, and every blocker is in a recorded lifecycle state. | CHECKED (`axioms.js#checkNoSilentRecovery`) |
+| AX-46 | A role's tools are fixed by its Role Agent File; the gate role holds no file-writing tool, and its shell commands are limited to reading, validators, test runners and read-only guard commands. | CHECKED (fidelity check 10: `agents-build.cjs --check` — generated files match the source, gate profile has no Write/Edit/NotebookEdit); the gate's Bash allow-list is applied by the PreToolUse hook in enforce mode (PROP-067). |
 
-**Scope of AX-13..16 (honest limits).** AX-13 binds at Role level (sponsor decision, PROP-044 OQ-2), not instance level. AX-14's spawner is `dispatch[].spawnedBy`, stamped by `recordDispatch` — it catches a dispatch constructed with a non-orchestrator spawner, not an out-of-band spawn that never calls `recordDispatch`. AX-16 covers the blocker lifecycle; uniform retry/escalation *audit-event* coverage is a later extension. None of AX-12..16 is ENFORCED — the guard does not refuse advance on their basis (AX-16 target = CHECKED, PROP-044 OQ-1). Surfaced by `guard-cli.cjs axioms`.
+**AX-45 — what the hooks cannot stop (honest limit).** The orchestrator's own shell is not sandboxed. The hooks deny the direct ways to write a record, not every way: a script built to evade the patterns can still write `state.json`. Such a write leaves a record with no matching hook event, which `guard-cli harness` and the audit show. Only a runner that owns the loop (PROP-067 option B, not adopted) removes this. Hooks govern only sessions rooted at the framework folder and only `rome-*` agents; a hook defect fails open (the call proceeds, the error is printed).
+
+**Scope of AX-13..16 (honest limits).** AX-14's unrecorded-spawn gap is closed for `rome-*` agents from 4.0.0 (see AX-14 provenance). AX-13 binds at Role level (sponsor decision, PROP-044 OQ-2), not instance level. AX-14's spawner is `dispatch[].spawnedBy`, stamped by `recordDispatch` — it catches a dispatch constructed with a non-orchestrator spawner, not an out-of-band spawn that never calls `recordDispatch`. AX-16 covers the blocker lifecycle; uniform retry/escalation *audit-event* coverage is a later extension. None of AX-12..16 is ENFORCED — the guard does not refuse advance on their basis (AX-16 target = CHECKED, PROP-044 OQ-1). Surfaced by `guard-cli.cjs axioms`.
 
 ### Tier 3 — ASSERTED (enforcement backlog)
 
@@ -194,6 +200,7 @@ contiguous with its siblings.)
 
 | Version | Date/Time (ISO 8601) | Summary |
 |---------|----------------------|---------|
+| 1.14 | 2026-12-11T00:00:00Z | PROP-066 §3.3 and PROP-067 implemented (v4.0.0): AX-03 restated (verdict from the gate role's return on a harness-recorded dispatch; transitional clause now applies only in shadow mode); AX-14 provenance gains hook-recorded dispatches and Agent-disallowed producers, ENFORCED in enforce mode; AX-44 (spend from a harness measurement only) ENFORCED; AX-45 (harness-only records) ENFORCED in enforce mode, CHECKED in shadow; AX-46 (tools fixed by agent file; gate cannot write) CHECKED; AX-45 honest limit. |
 | 1.13 | 2026-12-05T00:00:00Z | PROP-064 implemented (v3.6.1): AX-35 restated — every release tagged `rome-vX.Y.Z`; the shipped tree carries only its own step; earlier steps come from release tags; refusals state the reason. |
 | 1.12 | 2026-12-05T00:00:00Z | PROP-063 implemented (v3.6.0): AX-43 (tandem AORDL validation; divergence/unavailability INCONCLUSIVE; divergence files a blocker) ENFORCED with tagged test; honest-limit note; AX-41 known-missing list drops `aordl`. |
 | 1.11 | 2026-09-22T00:00:00Z | PROP-059 implemented (v3.5.1). Added REL-27 Role has-model-tier Model Tier. No axiom change. |

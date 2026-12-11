@@ -19,7 +19,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const { active } = require('./state');
+const { active, checkRecordSource } = require('./state');
+const { PHASES, PHASE_BY_ID, VERDICT } = require('./lifecycle');
+
+// PROP-067 §2.2: a gate role's return carries its verdict. Gate roles come from lifecycle.js.
+const GATE_ROLES = Object.freeze([...new Set(PHASES.filter(p => p.gate).map(p => p.gate.role))]);
 
 // Repo-relative default location of role definitions.
 const DEFAULT_ROLES_DIR = path.join(__dirname, '..', '..', 'agents');
@@ -71,17 +75,60 @@ function loadRoleSpec(role, phaseOrMode, rolesDir = DEFAULT_ROLES_DIR) {
     identity,
     mode ? `\n---\n# Active Mode\n\n${mode}` : '',
     `\n---\n# Operating Rules\n\n${rules}`,
-    `\n---\n# Return Contract\n` +
-    `You FINISH by returning a single structured result (agent, role, phase, status, ` +
-    `summary, artifacts, traceabilityEdges, blockers). \`agent\` MUST be your dispatch ` +
-    `instance id — it is how your return closes your dispatch. Returning IS your ` +
-    `progress record — there is no separate logging step and no silent-finish path. ` +
-    `If APPROVED TDRs bind your phase (state.tdrs), include tdrCitations: ` +
-    `[{tdr:"TDR-##", artifact:"<element>"}] — one per TDR you satisfied (ROME-AX-29); ` +
-    `to depart from one, file a deviation via the orchestrator instead (never deviate silently).`,
+    `\n---\n# Return Contract\n${returnContract(role)}`,
   ].join('');
 
   return { role, model: modelTier(role), systemPrompt, skills, modeFile: modeFile || null, sourceDir: dir };
+}
+
+/** The return contract appended to every role prompt (PROP-067: harness-read). */
+function returnContract(role) {
+  return (
+    `You FINISH by ending your final message with ONE JSON object, your structured ` +
+    `result: {agent, role, phase, status, summary, artifacts, traceabilityEdges, blockers}. ` +
+    `The harness reads the last JSON object in your final message, fills \`agent\`, ` +
+    `\`role\` and \`phase\` from your dispatch record, validates it and records it. ` +
+    `An invalid result is sent back to you with the errors; correct it and finish again. ` +
+    `Returning IS your progress record — there is no separate logging step and no ` +
+    `silent-finish path. You never write state.json. ` +
+    `If APPROVED TDRs bind your phase (state.tdrs), include tdrCitations: ` +
+    `[{tdr:"TDR-##", artifact:"<element>"}] — one per TDR you satisfied (ROME-AX-29); ` +
+    `to depart from one, file a deviation via the orchestrator instead (never deviate silently).` +
+    (GATE_ROLES.includes(role)
+      ? ` As the gate role, your result MUST include verdict: {gate:"GATE-<phase>", ` +
+        `decision:"APPROVE"|"BLOCK", reasons:["<what you read and found>"]}, with status ` +
+        `COMPLETE. The verdict is recorded from this result only; no other channel exists ` +
+        `(PROP-067, ROME-AX-03).`
+      : '')
+  );
+}
+
+/**
+ * Extract the structured return from a sub-agent's final message (PROP-067):
+ * the last top-level JSON object in the text that parses and has a `status`.
+ * Returns null when there is none.
+ */
+function extractReturn(text) {
+  if (typeof text !== 'string') return null;
+  const found = [];
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== '{') continue;
+    let depth = 0, inStr = false, esc = false, end = -1;
+    for (let j = i; j < text.length; j++) {
+      const c = text[j];
+      if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true;
+      else if (c === '{') depth++;
+      else if (c === '}') { depth--; if (depth === 0) { end = j; break; } }
+    }
+    if (end < 0) continue;
+    try {
+      const obj = JSON.parse(text.slice(i, end + 1));
+      if (obj && typeof obj === 'object' && !Array.isArray(obj) && 'status' in obj) found.push(obj);
+      i = end;
+    } catch { /* not JSON here; keep scanning */ }
+  }
+  return found.length ? found[found.length - 1] : null;
 }
 
 /**
@@ -136,6 +183,18 @@ function validateReturn(ret) {
       }
     }
   }
+  // PROP-067 §2.2: the gate role's verdict travels in its return.
+  if (GATE_ROLES.includes(ret.role)) {
+    const v = ret.verdict;
+    if (!v || typeof v !== 'object') errs.push('gate-role return must include verdict {gate, decision, reasons[]}');
+    else {
+      if (![VERDICT.APPROVE, VERDICT.BLOCK].includes(v.decision)) errs.push(`verdict.decision "${v.decision}" must be APPROVE|BLOCK`);
+      if (!/^GATE-P[0-9.]+$/.test(v.gate || '')) errs.push('verdict.gate must name the gate (GATE-<phase>)');
+      else if (ret.phase && PHASE_BY_ID[ret.phase] && PHASE_BY_ID[ret.phase].gate && v.gate !== PHASE_BY_ID[ret.phase].gate.id) errs.push(`verdict.gate ${v.gate} is not the gate of ${ret.phase} (${PHASE_BY_ID[ret.phase].gate.id})`);
+      if (!Array.isArray(v.reasons) || !v.reasons.length) errs.push('verdict.reasons must list what was read and found');
+      if (ret.status !== RETURN_STATUS.COMPLETE) errs.push('a gate-role return with a verdict must have status COMPLETE');
+    }
+  }
   if (ret.status === RETURN_STATUS.BLOCKED && !(Array.isArray(ret.blockers) && ret.blockers.length)) {
     errs.push('BLOCKED return must include blockers[]');
   }
@@ -161,18 +220,22 @@ function validateReturn(ret) {
 
 /**
  * Record a dispatch (sub-agent launched). Mutates + returns state.
- * `spawnedBy` defaults to the orchestrator role — recordDispatch IS the
- * orchestrator's spawn action (ROME-AX-14). Pass it explicitly only to record a
+ * `spawnedBy` defaults to the orchestrator role — the orchestrator's Agent call
+ * is the spawn (ROME-AX-14). Pass it explicitly only to record a
  * non-orchestrator spawner, which the AX-14 check will then flag.
+ * PROP-067 (AX-45): `source` is 'hook' or 'runner' when the harness writes the
+ * record; anything else is refused in enforce mode, flagged in shadow mode.
  */
-function recordDispatch(state, { agent, role, phase, timestamp, spawnedBy = 'roma', model }) {
+function recordDispatch(state, { agent, role, phase, timestamp, spawnedBy = 'roma', model, agentFile, source }) {
   if (!agent || !role || !phase || !timestamp) throw new Error('recordDispatch: agent, role, phase, timestamp required');
+  const src = checkRecordSource(state, 'dispatch', source, { agent, role, phase }, timestamp);
   const inc = active(state);
   // PROP-059: `model` (tier alias) is recorded when passed so the audit shows which tier ran.
-  const rec = { agent, role, phase, status: 'RUNNING', timestamp, spawnedBy };
+  const rec = { agent, role, phase, status: 'RUNNING', timestamp, spawnedBy, source: src };
   if (model) rec.model = model;
+  if (agentFile) rec.agentFile = agentFile;
   inc.dispatch.push(rec);
-  state.audit.push({ event: 'DISPATCH', agent, role, phase, timestamp, spawnedBy, ...(model ? { model } : {}) });
+  state.audit.push({ event: 'DISPATCH', agent, role, phase, timestamp, spawnedBy, source: src, ...(model ? { model } : {}), ...(agentFile ? { agentFile } : {}) });
   return state;
 }
 
@@ -232,14 +295,15 @@ function upsertEdge(traceability, edge) {
  * blockers, appends an audit entry. Throws on invalid return.
  * Mutates + returns state.
  */
-function processReturn(state, ret, timestamp) {
+function processReturn(state, ret, timestamp, { source } = {}) {
   const errs = validateReturn(ret);
   if (errs.length) throw new Error(`Invalid sub-agent return: ${errs.join('; ')}`);
   if (!timestamp) throw new Error('processReturn: timestamp required');
+  const src = checkRecordSource(state, 'return', source, { agent: ret.agent, role: ret.role, phase: ret.phase }, timestamp);
 
   const inc = active(state);
   const d = [...inc.dispatch].reverse().find(x => x.agent === ret.agent && x.status === 'RUNNING');
-  if (d) { d.status = ret.status; }
+  if (d) { d.status = ret.status; d.returnSource = src; if (ret.verdict) d.verdict = { gate: ret.verdict.gate, decision: ret.verdict.decision }; }
   else {
     // No matching RUNNING dispatch — the return can't be reconciled to a launch.
     // Surface it rather than silently no-op (fob-admin defect D6): a return whose
@@ -333,7 +397,7 @@ function processReturn(state, ret, timestamp) {
   state.audit.push({
     event: 'RETURN', agent: ret.agent, role: ret.role, phase: ret.phase,
     status: ret.status, artifacts: ret.artifacts.length,
-    deltas: deltaCount, edges: edgeCount, timestamp,
+    deltas: deltaCount, edges: edgeCount, source: src, timestamp,
   });
   return state;
 }
@@ -380,7 +444,7 @@ function coverage(state) {
 }
 
 module.exports = {
-  RETURN_STATUS, DEFAULT_ROLES_DIR, MODEL_TIERS_FILE, OPERATING_RULES_FILE,
-  modelTier, loadRoleSpec, validateReturn, recordDispatch, processReturn, coverage,
+  RETURN_STATUS, DEFAULT_ROLES_DIR, MODEL_TIERS_FILE, OPERATING_RULES_FILE, GATE_ROLES,
+  modelTier, loadRoleSpec, returnContract, extractReturn, validateReturn, recordDispatch, processReturn, coverage,
   canonicalId, rebuildIndexes, upsertArtifact, upsertEdge,
 };

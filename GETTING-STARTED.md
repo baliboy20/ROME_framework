@@ -74,10 +74,12 @@ node ROME/rome-core/orchestrator/rome-start.cjs my-app --intent greenfield --ts 
   - `--prototype` (adds a UI mock-up + sponsor approval step; if you stage
     wireframes or images, Surveyor recommends this automatically — v3.1)
   - `--no-intake` (skip the input check — only if your inputs are clean and complete)
-  - `--budget 400000` (token ceiling — recorded, but not yet enforced: nothing measures spend)
+  - `--budget 20000000` (token ceiling for the role agents' work, measured by the hooks; counts all
+    tokens, including the prompt re-read on every turn, so a small app needs millions. The
+    orchestrator session itself is not counted. 20 million is a first guess, not a measured figure.)
 - Example with options (note: no `[ ]` — those mean "optional" in docs, don't type them):
   ```bash
-  node ROME/rome-core/orchestrator/rome-start.cjs my-app --intent greenfield --ts "$(date -u +%FT%TZ)" --prototype --budget 400000
+  node ROME/rome-core/orchestrator/rome-start.cjs my-app --intent greenfield --ts "$(date -u +%FT%TZ)" --prototype --budget 20000000
   ```
 - This creates `my-app/`, **vendors a frozen framework copy into `my-app/.rome/`** (so the project is self-contained), writes `my-app/ARTIFACTS/_orchestration/state.json`, and prints your **next action**.
 
@@ -182,6 +184,15 @@ reversible.
 2. **Pick a buildable tech stack.** ROME actually *runs and tests* the generated
    code before delivery — so a mainstream stack (e.g. Node/TypeScript) gives you a
    clean "it really works" guarantee.
+
+3. **The records are kept by the framework, not by the orchestrator.** From
+   4.0.0, hooks in this folder's `.claude/settings.json` record each role's start,
+   result, the quality reviewer's verdict and the tokens spent. This works only in
+   a session opened in this folder. A new project starts in *shadow* mode: the
+   hooks log what they would have blocked but block nothing. At each gate Roma
+   shows you that log. When it shows no false blocks, switch the project on:
+   `node ROME/rome-core/orchestrator/guard-cli.cjs harness my-app/ARTIFACTS/_orchestration/state.json --mode enforce --ts "$(date -u +%FT%TZ)"`.
+   Only you can switch it back (add `--sponsor`).
 
 ## One-liner
 Setup once → `rome-start my-app` → drop PRD in `_user_input/` → tell the session
