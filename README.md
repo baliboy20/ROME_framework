@@ -1,4 +1,9 @@
-<p align="center"><img src="docs/assets/rome-logo.png" width="140" alt="ROME logo: a Roman arch with a keystone"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rome-logo-dark.png">
+    <img src="docs/assets/rome-logo.png" width="140" alt="ROME logo: a laurel wreath of connected nodes around a check mark">
+  </picture>
+</p>
 
 <h1 align="center">ROME</h1>
 
