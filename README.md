@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/rome-logo.png" width="140" alt="ROME logo: a Roman arch with a keystone"></p>
+
 <h1 align="center">ROME</h1>
 
 <p align="center">
